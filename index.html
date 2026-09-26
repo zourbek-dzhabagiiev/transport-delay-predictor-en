@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      Политика безопасности контента (CSP): страница может грузить скрипты и стили только со своего
+      origin. Запросы (connect-src) разрешены на свой origin и на адрес backend/тайлов, если он
+      понадобится: добавьте его сюда и в vite.config.ts (dev-сервер). 'unsafe-inline' для стилей нужен
+      MapLibre (он выставляет inline-стили у маркеров). worker-src нужен MapLibre. frame-ancestors в <meta> браузеры игнорируют: его (и X-Frame-Options) надо отдавать HTTP-заголовком с сервера, см. docs/security.md.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self'; connect-src 'self' https://tile.openstreetmap.org; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <!-- origin без пути: тайл-серверу OSM нужен Referer, но полный адрес страницы мы не раскрываем -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Транспорт · Диспетчер</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
