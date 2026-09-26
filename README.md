@@ -1,0 +1,91 @@
+# Диспетчерский дашборд: раннее прогнозирование задержек транспорта
+
+Фронтенд хакатонного проекта (Москва): карта, карточка инцидента, алерты, транспорт, сценарии «что если».
+Стек: **React 19 + TypeScript + Vite**, карта на **MapLibre GL**, тесты на **Vitest**. Данные пока из мока, собранного из настоящего датасета.
+
+## Быстрый старт
+
+Нужен [Node.js](https://nodejs.org) версии из файла `.nvmrc` или новее (проверка: `node -v`).
+
+```bash
+npm install        # один раз, ставит зависимости
+npm run dev        # запускает сервер разработки
+```
+
+Откройте в браузере **http://127.0.0.1:5173**.
+
+> **Важно: не открывайте `index.html` двойным кликом.** Это шаблон Vite, а не готовая страница: внутри TypeScript и JSX,
+> которые браузер не понимает, а адрес `file://` блокирует модули. Приложение работает только через `npm run dev`.
+> Готовую сборку смотрите так: `npm run build && npm run preview` (http://127.0.0.1:4173).
+
+## Команды
+
+| Команда | Что делает |
+|---|---|
+| `npm run dev` | сервер разработки с горячей перезагрузкой |
+| `npm run build` | проверка типов и сборка в `dist/` |
+| `npm run preview` | локальный просмотр сборки |
+| `npm run typecheck` | проверка типов TypeScript |
+| `npm run lint` | ESLint (в том числе правила безопасности) |
+| `npm test` | все тесты (юнит и безопасность) |
+| `npm run security` | линтер + `npm audit` + тесты безопасности |
+| `npm run security:full` | плюс поиск секретов (gitleaks) и semgrep, если установлены |
+| `npm run mock` | пересобрать мок-данные из датасета (нужен Python 3 и папка `dataset`) |
+
+## Что открыть в браузере
+
+| Адрес | Экран |
+|---|---|
+| `/` | Карта: KPI, карта с ТС, список по убыванию риска |
+| `/incident/7001` | Карточка инцидента (клик по ТС на карте или в списке) |
+| `/alerts` | Активные алерты и история |
+| `/transport` | Таблица по ТС |
+| `/scenarios` | Сценарии «что если» |
+| `/?state=offline` | Демо: нет связи с эмулятором |
+| `/?state=modelDown` | Демо: модель прогноза недоступна |
+
+## Структура проекта
+
+```
+src/
+  styles/        tokens.css (цвета, шрифты, отступы из Figma), base.css, components.css, screens.css
+  types/         domain.ts: типы данных, общий контракт с backend и ML
+  lib/           risk.ts (пороги и классы риска), format.ts (задержки, время), useAsync.ts
+  data/          api.ts (интерфейс), mockApi.ts (данные из датасета), httpApi.ts (backend), mock/*.json
+  components/    RiskBadge, RiskIcon, Button, KpiCard, VehicleRow, ConnectionStatus, Toast, Modal, DeviationChart
+  features/map/  MapView (MapLibre), MapLegend
+  layout/        AppShell: меню, шапка, баннеры состояний
+  screens/       Dashboard, Incident, Alerts, Transport, Scenarios
+  security/      тесты безопасности (проверяют исходники и CSP)
+scripts/         build_mock_data.py (мок из датасета), security-scan.sh
+docs/            frontend-guide.md, api-contract.md, security.md
+```
+
+## Как это устроено (главное за минуту)
+
+1. **Данные.** Экраны вызывают `api.getSnapshot()`, `api.getAlerts()`, `api.getStatus()` из `src/data`. Сейчас это мок.
+   Чтобы подключить backend: `.env.local` с `VITE_API_MODE=http` и `VITE_API_BASE_URL` (пример в `.env.example`).
+2. **Риск.** Пороги (−60 / +120 / +300 с) и классы в `src/lib/risk.ts`. Риск всегда показывается значком (форма) и словом, не только цветом.
+3. **Карта.** Один компонент `src/features/map/MapView.tsx`. Подложка по умолчанию OpenStreetMap (только для демо).
+   Для Яндекс Карт или 2ГИС переписывается только этот файл.
+4. **Стили.** Значения (цвета, шрифты, отступы) только в `src/styles/tokens.css`. Шрифты (Oswald, Source Sans 3, Overpass Mono)
+   лежат в проекте (пакеты `@fontsource`), из интернета не грузятся.
+5. **Адаптивность.** Целевой размер 1440 px. До 1279 px меню сворачивается, сетки идут в колонку. Меньше 1024 px показывается заглушка.
+
+## Что ещё не сделано
+
+Список в [docs/frontend-guide.md](docs/frontend-guide.md): продовая подложка Москвы (план: [docs/basemap-plan.md](docs/basemap-plan.md)), реальный backend, ML-поля вместо правил,
+упрощённые экраны «Транспорт» и «Сценарии».
+
+## Документация
+
+- [docs/frontend-guide.md](docs/frontend-guide.md): руководство и список задач
+- [docs/api-contract.md](docs/api-contract.md): какие данные нужны интерфейсу (для backend и ML)
+- [docs/basemap-plan.md](docs/basemap-plan.md): план подложки Москвы (PMTiles), пока не реализован
+- [docs/security.md](docs/security.md): что сделано по безопасности и что нужно на сервере
+- [CONTRIBUTING.md](CONTRIBUTING.md): правила работы в команде
+- Дизайн: Figma-файл проекта (палитра «Эмаль»)
+
+## Данные и лицензии
+Мок-данные (`src/data/mock`) собраны из датасета хакатона, не публикуйте репозиторий открыто без согласия организаторов.
+Тайлы OpenStreetMap © участники OpenStreetMap, ODbL.
