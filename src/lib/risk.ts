@@ -6,8 +6,8 @@ import type { RiskLevel, Vehicle } from '../types/domain'
  */
 export const THRESHOLDS = { earlyS: -60, mediumS: 120, highS: 300 } as const
 
-export function classifyRisk(forecastS: number, locationValid: boolean): RiskLevel {
-  if (!locationValid) return 'nodata'
+export function classifyRisk(forecastS: number | null, locationValid: boolean): RiskLevel {
+  if (!locationValid || forecastS === null) return 'nodata'
   if (forecastS > THRESHOLDS.highS) return 'high'
   if (forecastS > THRESHOLDS.mediumS) return 'medium'
   if (forecastS < THRESHOLDS.earlyS) return 'early'
@@ -39,5 +39,5 @@ export function riskOf(v: Vehicle): RiskLevel {
 }
 
 export function sortByRisk(vehicles: Vehicle[]): Vehicle[] {
-  return [...vehicles].sort((a, b) => ORDER[riskOf(a)] - ORDER[riskOf(b)] || b.forecastS - a.forecastS)
+  return [...vehicles].sort((a, b) => ORDER[riskOf(a)] - ORDER[riskOf(b)] || (b.forecastS ?? -Infinity) - (a.forecastS ?? -Infinity) || a.trId - b.trId)
 }

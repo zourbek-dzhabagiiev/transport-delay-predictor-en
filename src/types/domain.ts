@@ -27,7 +27,7 @@ export interface DevPoint {
 /** Одно ТС на момент прогноза. */
 export interface Vehicle {
   trId: number
-  pointT: string
+  pointT: string | null
   /** false, если у ТС нет достоверных координат (location_valid=False) */
   locationValid: boolean
   lat: number | null
@@ -36,24 +36,26 @@ export interface Vehicle {
   speedKmh: number | null
   lastFixAt: string | null
   /** cur_dev_s: задержка на последней пройденной остановке, сек */
-  curDevS: number
+  curDevS: number | null
   /** прогноз задержки на целевой остановке через 10-15 мин, сек (в моке: имитация) */
-  forecastS: number
+  forecastS: number | null
   /** вероятность опоздания больше 120 с, 0..1 (в моке: имитация) */
-  probability: number
+  probability: number | null
   /** паттерны перед сбоем, выводимые из телеметрии */
   patterns: string[]
-  reason: string
+  reason: string | null
   /** проблемный участок: «остановка A – остановка B», null если неизвестен */
   problemSegment: string | null
-  recommendation: string
-  target: TargetStop
+  recommendation: string | null
+  target: TargetStop | null
+  horizonS: number | null
   devHistory: DevPoint[]
   route: RoutePoint[]
 }
 
 export interface Snapshot {
   snapshotT: string
+  nextReplayT: string | null
   isMock: boolean
   vehicles: Vehicle[]
 }
@@ -76,10 +78,13 @@ export interface SystemStatus {
   connection: ConnectionState
   source: DataSource
   lastUpdateAt: string
-  /** MAE модели за последний час, сек. null если модель недоступна */
+  /** MAE модели в секундах, с областью оценки в maeScope. */
   maeS: number | null
   /** MAE базового прогноза cur_dev_s (из README ≈ 93 c) */
-  baselineMaeS: number
+  baselineMaeS: number | null
+  maeScope?: 'offline' | null
+  maeSplit?: string | null
+  maeSampleCount?: number | null
 }
 
 /** Уровни риска (форма и слово, а не только цвет). */

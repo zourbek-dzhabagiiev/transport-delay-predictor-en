@@ -14,6 +14,13 @@ export function formatDelayShort(seconds: number): string {
   return `${sign}${Math.round(Math.abs(seconds) / 60)} мин`
 }
 
+/** Положительный интервал до остановки, без знака отклонения. */
+export function formatHorizon(seconds: number): string {
+  const minutes = Math.floor(seconds / 60)
+  const remainder = seconds % 60
+  return remainder ? `${minutes} мин ${remainder} с` : `${minutes} мин`
+}
+
 /** "2026-01-06 12:30:00" -> "12:30" */
 export function hhmm(t: string): string {
   return t.slice(11, 16)

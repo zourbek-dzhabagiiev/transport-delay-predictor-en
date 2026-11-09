@@ -11,6 +11,10 @@ describe('classifyRisk', () => {
   it('без координат риск не считается', () => {
     expect(classifyRisk(500, false)).toBe('nodata')
   })
+  it('отличает отсутствие прогноза от прибытия по графику', () => {
+    expect(classifyRisk(null, true)).toBe('nodata')
+    expect(classifyRisk(0, true)).toBe('low')
+  })
 })
 
 describe('formatDelay', () => {

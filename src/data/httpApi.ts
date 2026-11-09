@@ -1,4 +1,4 @@
-import type { DispatcherApi } from './api'
+import type { DispatcherApi, SnapshotRequest } from './api'
 import type { AlertRecord, Snapshot, SystemStatus } from '../types/domain'
 
 /**
@@ -16,15 +16,16 @@ function safeBaseUrl(raw: string | undefined): string {
 
 const BASE = safeBaseUrl(import.meta.env.VITE_API_BASE_URL)
 
-async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+async function getJson<T>(path: string, { at, signal }: SnapshotRequest = {}): Promise<T> {
+  const query = at ? `?${new URLSearchParams({ at })}` : ''
+  const res = await fetch(`${BASE}${path}${query}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store', signal })
   if (!res.ok) throw new Error(`API ${path}: ${res.status}`)
   // Данные с сервера считаем недоверенными: здесь можно добавить проверку схемы (например, zod).
   return (await res.json()) as T
 }
 
 export const httpApi: DispatcherApi = {
-  getSnapshot: () => getJson<Snapshot>('/snapshot'),
+  getSnapshot: (request) => getJson<Snapshot>('/snapshot', request),
   getAlerts: () => getJson<AlertRecord[]>('/alerts'),
-  getStatus: () => getJson<SystemStatus>('/status'),
+  getStatus: (request) => getJson<SystemStatus>('/status', request),
 }

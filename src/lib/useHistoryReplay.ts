@@ -1,0 +1,63 @@
+import { useCallback, useEffect, useState } from 'react'
+import { api, isHttpMode } from '../data'
+import type { Snapshot, SystemStatus } from '../types/domain'
+import type { AsyncState } from './useAsync'
+
+interface Frame {
+  snapshot: Snapshot
+  status: SystemStatus
+}
+
+const REPLAY_INTERVAL_MS = 5000
+
+/** Один срез для шапки, карты и карточки. Навигация не сбрасывает часы истории. */
+export function useHistoryReplay() {
+  const [request, setRequest] = useState<{ at?: string }>({})
+  const [result, setResult] = useState<{ request: typeof request; frame?: Frame; error?: Error }>()
+  const [playing, setPlaying] = useState(false)
+  const frame = result?.frame
+  const pending = result?.request !== request
+  const error = !pending ? result?.error : undefined
+  const next = frame?.snapshot.nextReplayT
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(8000)])
+    async function load() {
+      try {
+        const snapshot = await api.getSnapshot({ at: request.at, signal })
+        const status = await api.getStatus({ at: snapshot.snapshotT, signal })
+        if (!controller.signal.aborted) setResult({ request, frame: { snapshot, status } })
+      } catch (cause) {
+        if (controller.signal.aborted) return
+        setResult((last) => ({ request, frame: last?.frame, error: cause instanceof Error ? cause : new Error(String(cause)) }))
+        setPlaying(false)
+      }
+    }
+    void load()
+    return () => controller.abort()
+  }, [request])
+
+  const advance = useCallback(() => {
+    if (next && !pending && !error) setRequest({ at: next })
+  }, [next, pending, error])
+
+  useEffect(() => {
+    if (!isHttpMode || !playing || !next || pending || error) return
+    const timer = window.setTimeout(advance, REPLAY_INTERVAL_MS)
+    return () => window.clearTimeout(timer)
+  }, [advance, error, next, pending, playing])
+
+  const snapshot: AsyncState<Snapshot> = frame
+    ? { status: 'ready', data: frame.snapshot }
+    : error ? { status: 'error', error } : { status: 'loading' }
+
+  return {
+    snapshot, status: frame?.status, pending, error, next,
+    playing: playing && Boolean(next),
+    toggle: () => setPlaying((value) => !value),
+    advance,
+    reset: () => { setPlaying(false); setRequest({}) },
+    retry: () => setRequest({ ...request }),
+  }
+}

@@ -2,10 +2,11 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Dev-сервер слушает только localhost. Прокси /api на backend включите, когда он появится:
-//   server: { proxy: { '/api': 'http://localhost:8000' } }
+// Прокси держит запросы браузера в пределах одного origin.
+const proxy = { '/api/v1': 'http://127.0.0.1:8000' }
 export default defineConfig({
   plugins: [react()],
-  server: { host: '127.0.0.1', port: 5173 },
+  server: { host: '127.0.0.1', port: 5173, strictPort: true, proxy },
+  preview: { host: '127.0.0.1', proxy },
   test: { environment: 'jsdom', setupFiles: ['./src/test-setup.ts'], globals: true },
 })
