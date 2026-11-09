@@ -7,11 +7,11 @@ import { RiskIcon } from './RiskIcon'
 export function VehicleRow({ vehicle, onSelect, selected }: { vehicle: Vehicle; onSelect: (trId: number) => void; selected?: boolean }) {
   const level = riskOf(vehicle)
   const sub =
-    level === 'nodata'
+    !vehicle.locationValid
       ? 'Нет координат'
-      : level === 'low'
-        ? `В графике, ${formatDelay(vehicle.forecastS)}`
-        : `${formatDelay(vehicle.forecastS)} на ост. «${vehicle.target.address}»`
+      : vehicle.forecastS === null
+        ? 'Нет прогноза'
+        : `${formatDelay(vehicle.forecastS)}${vehicle.target ? ` на ост. «${vehicle.target.address}»` : ''}`
   return (
     <button type="button" className={`vrow${selected ? ' vrow--selected' : ''}`} onClick={() => onSelect(vehicle.trId)}>
       <RiskIcon level={level} />

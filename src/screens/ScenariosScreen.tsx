@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { api } from '../data'
-import { useAsync } from '../lib/useAsync'
+import { useOutletContext } from 'react-router-dom'
+import type { ShellContext } from '../layout/AppShell'
 import { formatDelay } from '../lib/format'
 import { Button } from '../components/Button'
 import { Toast } from '../components/Toast'
@@ -16,14 +16,16 @@ const MEASURES = [
 ] as const
 
 export function ScenariosScreen() {
-  const snapshot = useAsync(() => api.getSnapshot())
+  const { snapshot } = useOutletContext<ShellContext>()
   const [trId, setTrId] = useState<number | null>(null)
   const [applied, setApplied] = useState(false)
   const [measure, setMeasure] = useState<(typeof MEASURES)[number]['id']>('reserve')
-  if (snapshot.status !== 'ready') return <p aria-busy="true">Загрузка…</p>
-  const vehicle = snapshot.data.vehicles.find((v) => v.trId === (trId ?? snapshot.data.vehicles[0].trId)) ?? snapshot.data.vehicles[0]
+  if (snapshot.status === 'loading') return <p aria-busy="true">Загрузка…</p>
+  if (snapshot.status === 'error') return <p>Данные для сценария недоступны.</p>
+  const vehicle = snapshot.data.vehicles.find((v) => v.trId === trId) ?? snapshot.data.vehicles[0]
+  if (!vehicle) return <p>В этом срезе нет транспорта.</p>
   const effect = MEASURES.find((m) => m.id === measure)!.effectS
-  const after = Math.max(0, vehicle.forecastS + effect)
+  const after = vehicle.forecastS === null ? null : Math.max(0, vehicle.forecastS + effect)
   return (
     <div className="panel scenario">
       <h2>Сценарий «что если»</h2>
@@ -39,9 +41,11 @@ export function ScenariosScreen() {
           {MEASURES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
         </select>
       </label>
-      <p>Задержка на «{vehicle.target.address}»: <strong className="mono">{formatDelay(vehicle.forecastS)}</strong> → <strong className="mono">{formatDelay(after)}</strong></p>
+      {vehicle.target && vehicle.forecastS !== null && after !== null
+        ? <p>Задержка на «{vehicle.target.address}»: <strong className="mono">{formatDelay(vehicle.forecastS)}</strong> → <strong className="mono">{formatDelay(after)}</strong></p>
+        : <p>Для этого ТС в текущем срезе нет прогноза.</p>}
       <p className="caption">Иллюстративная оценка, не гарантия. Настоящий расчёт даст модель влияния.</p>
-      <Button variant="primary" onClick={() => setApplied(true)}>Применить сценарий</Button>
+      <Button variant="primary" disabled={after === null || !vehicle.target} onClick={() => setApplied(true)}>Применить сценарий</Button>
       {applied && <Toast title="Сценарий применён" text="Иллюстративно: в этой версии решение диспетчеру не отправляется." onClose={() => setApplied(false)} />}
     </div>
   )

@@ -56,28 +56,38 @@ function buildStyle(): StyleSpecification {
 }
 
 /** Маркер строится через DOM API и textContent (без innerHTML), чтобы данные не могли внедрить разметку. */
-function createMarkerElement(v: Vehicle, selected: boolean, onSelect?: (id: number) => void): HTMLElement {
-  const level = riskOf(v)
-  const el = document.createElement('button')
-  el.type = 'button'
-  el.className = `map-marker${selected ? ' map-marker--selected' : ''}`
-  el.style.setProperty('--marker-color', RISK_COLOR[level])
-  el.setAttribute('aria-label', `ТС ${v.trId}`)
+function createVehicleMarker(id: number, onSelect: () => ((id: number) => void) | undefined, interactive: boolean) {
+  const el = interactive ? document.createElement('button') : document.createElement('div')
+  if (el instanceof HTMLButtonElement) {
+    el.type = 'button'
+    el.addEventListener('click', () => onSelect()?.(id))
+  }
   const arrow = document.createElement('span')
   arrow.className = 'map-marker__arrow'
-  arrow.style.transform = `rotate(${v.heading ?? 0}deg)`
   const label = document.createElement('span')
   label.className = 'map-marker__label'
-  label.textContent = formatDeltaLabel(v)
   el.append(arrow, label)
-  if (onSelect) el.addEventListener('click', () => onSelect(v.trId))
-  return el
+  const marker = new maplibregl.Marker({ element: el, anchor: 'left', offset: [-16, 0] })
+  return {
+    marker,
+    update(v: Vehicle, selected: boolean) {
+      el.classList.add('map-marker')
+      el.classList.toggle('map-marker--selected', selected)
+      el.style.setProperty('--marker-color', RISK_COLOR[riskOf(v)])
+      el.setAttribute('aria-label', `ТС ${v.trId}`)
+      arrow.style.transform = `rotate(${v.heading ?? 0}deg)`
+      label.textContent = formatDeltaLabel(v)
+    },
+  }
 }
 
 export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
-  const markers = useRef<maplibregl.Marker[]>([])
+  const markers = useRef(new Map<number, ReturnType<typeof createVehicleMarker>>())
+  const lastFocus = useRef<number | null | undefined>(undefined)
+  const select = useRef(onSelect)
+  useEffect(() => { select.current = onSelect }, [onSelect])
   // true после события 'load': до него нельзя добавлять источники и слои
   const [ready, setReady] = useState(false)
 
@@ -88,7 +98,11 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
     mapRef.current = map
     map.once('load', () => setReady(true))
+    const activeMarkers = markers.current
     return () => {
+      activeMarkers.forEach(({ marker }) => marker.remove())
+      activeMarkers.clear()
+      lastFocus.current = undefined
       map.remove()
       mapRef.current = null
       setReady(false)
@@ -107,7 +121,7 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
           geometry: { type: 'LineString' as const, coordinates: v.route.map((p) => [p.lon, p.lat]) },
         }))
       const sel = vehicles.find((v) => v.trId === selectedTrId)
-      const idx = sel ? sel.route.findIndex((p) => p.address === sel.target.address) : -1
+      const idx = sel?.target ? sel.route.findIndex((p) => p.address === sel.target?.address) : -1
       const problem =
         sel && idx > 0
           ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: sel.route.slice(Math.max(0, idx - 2), idx + 1).map((p) => [p.lon, p.lat]) } }]
@@ -124,19 +138,39 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
       put('routes', routeFeatures, { 'line-color': ['case', ['get', 'selected'], '#485a78', '#a9b5c9'], 'line-width': ['case', ['get', 'selected'], 4, 2] })
       put('problem', problem, { 'line-color': '#c8102e', 'line-width': 6 })
 
-      markers.current.forEach((m) => m.remove())
-      markers.current = vehicles
-        .filter((v) => v.locationValid && v.lat !== null && v.lon !== null)
-        .map((v) => new maplibregl.Marker({ element: createMarkerElement(v, v.trId === selectedTrId, onSelect) }).setLngLat([v.lon as number, v.lat as number]).addTo(map))
-
-      const focus = sel?.locationValid ? sel : undefined
-      if (focus && focus.lat !== null && focus.lon !== null) map.easeTo({ center: [focus.lon, focus.lat], zoom: 14 })
-      else {
-        const b = new maplibregl.LngLatBounds()
-        vehicles.forEach((v) => v.lat !== null && v.lon !== null && b.extend([v.lon, v.lat]))
-        if (!b.isEmpty()) map.fitBounds(b, { padding: 60, maxZoom: 12, duration: 0 })
+      const bounds = new maplibregl.LngLatBounds()
+      const visibleIds = new Set<number>()
+      for (const v of vehicles) {
+        if (!v.locationValid || v.lat === null || v.lon === null) continue
+        const position: [number, number] = [v.lon, v.lat]
+        bounds.extend(position)
+        visibleIds.add(v.trId)
+        let item = markers.current.get(v.trId)
+        if (!item) {
+          item = createVehicleMarker(v.trId, () => select.current, Boolean(select.current))
+          item.marker.setLngLat(position).addTo(map)
+          markers.current.set(v.trId, item)
+        } else item.marker.setLngLat(position)
+        item.update(v, v.trId === selectedTrId)
       }
-  }, [vehicles, selectedTrId, onSelect, ready])
+      for (const [id, { marker }] of markers.current) {
+        if (!visibleIds.has(id)) {
+          marker.remove()
+          markers.current.delete(id)
+        }
+      }
+      // Часы истории меняют положение ТС, но не сбрасывают масштаб и положение карты.
+      const focusId = selectedTrId ?? null
+      if (lastFocus.current !== focusId) {
+        if (sel?.locationValid && sel.lat !== null && sel.lon !== null) {
+          map.jumpTo({ center: [sel.lon, sel.lat], zoom: 12 })
+          lastFocus.current = focusId
+        } else if (!bounds.isEmpty()) {
+          map.fitBounds(bounds, { padding: 60, maxZoom: 12, duration: 0 })
+          if (focusId === null) lastFocus.current = focusId
+        }
+      }
+  }, [vehicles, selectedTrId, ready])
 
   return <div ref={container} className={`map${dimmed ? ' map--dimmed' : ''}`} role="application" aria-label="Карта маршрутной сети" />
 }

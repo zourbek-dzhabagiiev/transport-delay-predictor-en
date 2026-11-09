@@ -77,6 +77,7 @@
 .map-marker__arrow::after { content: ''; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 12px solid var(--ink); }
 .map-marker--selected .map-marker__arrow { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--marker-color); }
 .map-marker__label { background: var(--surface); padding: 1px 6px; border-radius: var(--radius-sm); font-size: 12px; white-space: nowrap; }
+button.map-marker:hover .map-marker__label { background: var(--action-subtle); }
 
 /* Простые переходы (только цвет и фон, 120 мс): без декоративной анимации */
 .btn, .chip, .vrow, .nav-item, .table tbody tr, .source-toggle button { transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out; }

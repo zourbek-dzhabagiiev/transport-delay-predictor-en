@@ -1,9 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { useNavigate, useOutletContext, useParams } from 'react-router-dom'
-import { api } from '../data'
-import { useAsync } from '../lib/useAsync'
 import { riskOf } from '../lib/risk'
-import { formatDelay, hhmm } from '../lib/format'
+import { formatDelay, formatHorizon, hhmm } from '../lib/format'
 import type { ShellContext } from '../layout/AppShell'
 import { Button } from '../components/Button'
 import { Modal } from '../components/Modal'
@@ -18,17 +16,20 @@ const MapView = lazy(() => import('../features/map/MapView'))
 export function IncidentScreen() {
   const { trId } = useParams()
   const navigate = useNavigate()
-  const { status } = useOutletContext<ShellContext>()
-  const snapshot = useAsync(() => api.getSnapshot())
+  const { status, snapshot } = useOutletContext<ShellContext>()
   const [confirm, setConfirm] = useState(false)
   const [done, setDone] = useState(false)
 
-  if (snapshot.status !== 'ready') return <p aria-busy="true">Загрузка карточки…</p>
+  if (snapshot.status === 'loading') return <p aria-busy="true">Загрузка карточки…</p>
+  if (snapshot.status === 'error') return <EmptyState title="Карточка недоступна" text="Повторите загрузку истории или вернитесь к карте." action={<Button onClick={() => navigate('/')}>Вернуться к карте</Button>} />
   const vehicle = snapshot.data.vehicles.find((v) => String(v.trId) === trId)
   if (!vehicle) return <EmptyState title="ТС не найдено" text="Такого ТС нет в текущем срезе." action={<Button onClick={() => navigate('/')}>Вернуться к карте</Button>} />
 
-  const level = riskOf(vehicle)
   const modelDown = status.connection === 'modelDown'
+  const forecast = modelDown ? null : vehicle.forecastS
+  const probability = modelDown ? null : vehicle.probability
+  const target = forecast === null ? null : vehicle.target
+  const level = riskOf({ ...vehicle, forecastS: forecast })
   return (
     <div className="incident">
       <div className="panel map-panel map-panel--incident">
@@ -40,7 +41,6 @@ export function IncidentScreen() {
         <div className="incident-card__head">
           <div>
             <h2 className="mono">ТС {vehicle.trId}</h2>
-            <p className="caption">Плановый рейс {snapshot.data.snapshotT.slice(0, 10)}</p>
           </div>
           <RiskBadge level={level} />
           <Button variant="secondary" aria-label="Закрыть карточку" onClick={() => navigate('/')}>Закрыть</Button>
@@ -48,38 +48,44 @@ export function IncidentScreen() {
         <dl className="incident-card__facts">
           <div>
             <dt>Целевая остановка</dt>
-            <dd>«{vehicle.target.address}», плановое прибытие {hhmm(vehicle.target.plannedAt)}</dd>
+            <dd>{target ? `«${target.address}», плановое прибытие ${hhmm(target.plannedAt)}` : 'Нет целевой остановки в этом срезе'}</dd>
+          </div>
+          <div>
+            <dt>Горизонт прогноза</dt>
+            <dd>{target && vehicle.horizonS !== null ? formatHorizon(vehicle.horizonS) : 'Нет прогноза'}</dd>
           </div>
           <div className="incident-card__pair">
             <div>
               <dt>Вероятность задержки</dt>
-              <dd className="incident-card__big">{modelDown ? '—' : `${Math.round(vehicle.probability * 100)}%`}</dd>
+              <dd className={probability === null ? '' : 'incident-card__big'}>{probability === null ? 'Нет оценки' : `${Math.round(probability * 100)}%`}</dd>
             </div>
             <div>
               <dt>Прогноз задержки</dt>
-              <dd className="incident-card__big">{modelDown ? 'нет прогноза' : `≈ ${formatDelay(vehicle.forecastS)}`}</dd>
+              <dd className={forecast === null ? '' : 'incident-card__big'}>{forecast === null ? 'Нет прогноза' : `≈ ${formatDelay(forecast)}`}</dd>
             </div>
           </div>
           <div>
             <dt>Задержка сейчас</dt>
-            <dd>{formatDelay(vehicle.curDevS)} на последней остановке</dd>
+            <dd>{vehicle.curDevS === null ? 'Нет данных об отклонении' : `${formatDelay(vehicle.curDevS)} на последней остановке`}</dd>
           </div>
           <div>
             <dt>Текущая позиция</dt>
-            <dd>{vehicle.locationValid ? `скорость ${Math.round(vehicle.speedKmh ?? 0)} км/ч, курс ${Math.round(vehicle.heading ?? 0)}°` : 'нет достоверных координат'}</dd>
+            <dd>{vehicle.locationValid
+              ? `${vehicle.speedKmh === null ? 'Скорость неизвестна' : `Скорость ${Math.round(vehicle.speedKmh)} км/ч`}, ${vehicle.heading === null ? 'курс неизвестен' : `курс ${Math.round(vehicle.heading)}°`}`
+              : 'Нет достоверных координат'}</dd>
           </div>
         </dl>
-        <DeviationChart history={vehicle.devHistory} forecastS={modelDown ? null : vehicle.forecastS} />
+        <DeviationChart history={vehicle.devHistory} forecastS={forecast} />
         {vehicle.patterns.length > 0 && (
           <div>
             <p className="caption">Паттерны перед сбоем</p>
             <ul className="tags">{vehicle.patterns.map((p) => <li key={p} className="tag">{p}</li>)}</ul>
           </div>
         )}
-        <dl className="incident-card__facts">
+        {(vehicle.reason || vehicle.problemSegment || vehicle.recommendation) && <dl className="incident-card__facts">
           <div>
             <dt>Вероятная причина</dt>
-            <dd>{vehicle.reason}</dd>
+            <dd>{vehicle.reason ?? 'Нет оценки'}</dd>
           </div>
           <div>
             <dt>Проблемный участок</dt>
@@ -87,17 +93,19 @@ export function IncidentScreen() {
           </div>
           <div>
             <dt>Рекомендация диспетчеру</dt>
-            <dd>{vehicle.recommendation}</dd>
+            <dd>{vehicle.recommendation ?? 'Нет рекомендации'}</dd>
           </div>
-        </dl>
-        <p className="caption">Причина, паттерны и вероятность в этой версии рассчитаны по простым правилам. Когда появится ML-модуль, эти поля придут от него (см. docs/api-contract.md).</p>
-        <div className="incident-card__actions">
-          <Button variant="primary" onClick={() => setConfirm(true)} disabled={done}>
-            {done ? 'Резервное ТС назначено' : 'Выпустить резервное ТС'}
-          </Button>
-          <Button onClick={() => navigate('/scenarios')}>Смоделировать сценарий</Button>
-          <Button variant="ghost" onClick={() => navigate('/')}>Отклонить</Button>
-        </div>
+        </dl>}
+        {snapshot.data.isMock && <>
+          <p className="caption">Вероятность, причина и паттерны в демо рассчитаны по простым правилам.</p>
+          <div className="incident-card__actions">
+            <Button variant="primary" onClick={() => setConfirm(true)} disabled={done}>
+              {done ? 'Резервное ТС назначено' : 'Выпустить резервное ТС'}
+            </Button>
+            <Button onClick={() => navigate('/scenarios')}>Смоделировать сценарий</Button>
+            <Button variant="ghost" onClick={() => navigate('/')}>Отклонить</Button>
+          </div>
+        </>}
       </aside>
       {confirm && (
         <Modal title="Выпустить резервное ТС?" onClose={() => setConfirm(false)}>

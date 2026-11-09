@@ -1,6 +1,16 @@
 /* Базовые стили: сброс, типографика, фокус, утилиты. */
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { height: 100%; }
+* { scrollbar-color: var(--ink-2) var(--canvas); scrollbar-width: auto; }
+::-webkit-scrollbar-track { background: var(--canvas); }
+::-webkit-scrollbar-thumb { background: var(--ink-2); }
+::-webkit-scrollbar-thumb:hover { background: var(--ink); }
+::-webkit-scrollbar-thumb:active { background: var(--action); }
+@media (forced-colors: active) {
+  * { scrollbar-color: auto; }
+  ::-webkit-scrollbar-track { background: Canvas; }
+  ::-webkit-scrollbar-thumb, ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background: ButtonText; }
+}
 body {
   margin: 0;
   background: var(--canvas);
