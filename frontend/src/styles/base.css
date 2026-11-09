@@ -1,0 +1,40 @@
+/* Базовые стили: сброс, типографика, фокус, утилиты. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+* { scrollbar-color: var(--ink-2) var(--canvas); scrollbar-width: auto; }
+::-webkit-scrollbar-track { background: var(--canvas); }
+::-webkit-scrollbar-thumb { background: var(--ink-2); }
+::-webkit-scrollbar-thumb:hover { background: var(--ink); }
+::-webkit-scrollbar-thumb:active { background: var(--action); }
+@media (forced-colors: active) {
+  * { scrollbar-color: auto; }
+  ::-webkit-scrollbar-track { background: Canvas; }
+  ::-webkit-scrollbar-thumb, ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background: ButtonText; }
+}
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 400 15px/1.4 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { margin: 0; font-family: var(--font-heading); font-weight: 600; }
+h1 { font-size: 24px; }
+h2 { font-size: 20px; }
+p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.caption { font-size: 13px; color: var(--ink-2); }
+
+/* видимый фокус для клавиатуры: 2 px снаружи (в макете Focus ring) */
+:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.on-dark :focus-visible { outline-color: var(--highlight); }
+
+/* уважаем системную настройку «меньше анимации» */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}

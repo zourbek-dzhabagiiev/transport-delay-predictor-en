@@ -1,0 +1,91 @@
+/**
+ * Доменные типы: единый «контракт данных» между фронтендом, backend и ML-модулем.
+ * Backend должен отдавать данные в этой форме (см. docs/api-contract.md).
+ * Время везде строкой "YYYY-MM-DD HH:MM:SS" (как в датасете), задержки в секундах.
+ */
+
+/** Целевая остановка прогнозной точки (из validate/points.csv + schedule). */
+export interface TargetStop {
+  stopId: string
+  address: string
+  lat: number | null
+  lon: number | null
+  plannedAt: string
+}
+
+export interface RoutePoint {
+  lat: number
+  lon: number
+  address: string
+}
+
+export interface DevPoint {
+  t: string
+  devS: number
+}
+
+/** Одно ТС на момент прогноза. */
+export interface Vehicle {
+  trId: number
+  pointT: string | null
+  /** false, если у ТС нет достоверных координат (location_valid=False) */
+  locationValid: boolean
+  lat: number | null
+  lon: number | null
+  heading: number | null
+  speedKmh: number | null
+  lastFixAt: string | null
+  /** cur_dev_s: задержка на последней пройденной остановке, сек */
+  curDevS: number | null
+  /** прогноз задержки на целевой остановке через 10-15 мин, сек (в моке: имитация) */
+  forecastS: number | null
+  /** вероятность опоздания больше 120 с, 0..1 (в моке: имитация) */
+  probability: number | null
+  /** паттерны перед сбоем, выводимые из телеметрии */
+  patterns: string[]
+  reason: string | null
+  /** проблемный участок: «остановка A – остановка B», null если неизвестен */
+  problemSegment: string | null
+  recommendation: string | null
+  target: TargetStop | null
+  horizonS: number | null
+  devHistory: DevPoint[]
+  route: RoutePoint[]
+}
+
+export interface Snapshot {
+  snapshotT: string
+  nextReplayT: string | null
+  isMock: boolean
+  vehicles: Vehicle[]
+}
+
+export interface AlertRecord {
+  id: string
+  trId: number
+  t: string
+  targetAddress: string
+  curDevS: number
+  forecastS: number
+  pattern: string
+}
+
+export type ConnectionState = 'online' | 'degraded' | 'offline' | 'modelDown'
+export type DataSource = 'emulator' | 'history'
+
+/** Состояние системы для шапки и баннеров. */
+export interface SystemStatus {
+  connection: ConnectionState
+  source: DataSource
+  lastUpdateAt: string
+  /** MAE модели в секундах, с областью оценки в maeScope. */
+  maeS: number | null
+  /** MAE базового прогноза cur_dev_s (из README ≈ 93 c) */
+  baselineMaeS: number | null
+  maeScope?: 'offline' | null
+  maeSplit?: string | null
+  maeSampleCount?: number | null
+}
+
+/** Уровни риска (форма и слово, а не только цвет). */
+export type RiskLevel = 'high' | 'medium' | 'low' | 'early' | 'nodata'

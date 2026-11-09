@@ -1,0 +1,59 @@
+/*
+ * Дизайн-токены («Эмаль»). Значения взяты из переменных Figma (коллекция Color/Spacing/Radius).
+ * Меняйте цвета и размеры ТОЛЬКО здесь, в компонентах используются только var(--...).
+ */
+:root {
+  /* поверхности и текст */
+  --canvas: #eef2f8;
+  --surface: #ffffff;
+  --ink: #0c1a33;
+  --ink-2: #485a78;
+  --muted: #7886a0;
+  --hairline: #cad4e6;
+
+  /* боковое меню (тёмно-синее) */
+  --sidebar: #0a2f6b;
+  --sidebar-selected: #2c4c80;
+  --sidebar-text: #ffffff;
+  --sidebar-text-muted: #bac5d6;
+  --highlight: #ffcc00; /* сигнальный жёлтый: индикатор пункта и focus на тёмном */
+
+  /* действия */
+  --action: #0a3d91;
+  --action-hover: #072d6d;
+  --action-subtle: #dbe6f7;
+
+  /* риск: цвет заливки значка, цвет текста (контраст >= 4.5:1) и мягкая плашка */
+  --risk-high: #c8102e;
+  --risk-high-text: #b90e2a;
+  --risk-high-bg: #f7dbe0;
+  --risk-medium: #b38300;
+  --risk-medium-text: #8a6300;
+  --risk-medium-bg: #fef4d9;
+  --risk-low: #0a8a6a;
+  --risk-low-text: #087560;
+  --risk-low-bg: #daede9;
+  --risk-early: #6f4fd0;
+  --risk-early-text: #5b3fc0;
+  --risk-early-bg: #e9e5f8;
+  --risk-nodata: #7886a0;
+
+  /* шрифты (подключены локально через @fontsource, см. main.tsx) */
+  --font-heading: 'Oswald', 'Arial Narrow', sans-serif;
+  --font-ui: 'Source Sans 3', system-ui, sans-serif;
+  --font-mono: 'Overpass Mono', ui-monospace, monospace;
+
+  /* радиусы и отступы: сетка 8 px, шапка 64, элементы управления 40 */
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --header-h: 64px;
+  --control-h: 40px;
+  --sidebar-w: 240px;
+  --sidebar-w-collapsed: 64px;
+}

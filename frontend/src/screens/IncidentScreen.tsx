@@ -1,0 +1,122 @@
+import { lazy, Suspense, useState } from 'react'
+import { useNavigate, useOutletContext, useParams } from 'react-router-dom'
+import { riskOf } from '../lib/risk'
+import { formatDelay, formatHorizon, hhmm } from '../lib/format'
+import type { ShellContext } from '../layout/AppShell'
+import { Button } from '../components/Button'
+import { Modal } from '../components/Modal'
+import { RiskBadge } from '../components/RiskBadge'
+import { Toast } from '../components/Toast'
+import { EmptyState } from '../components/States'
+import { DeviationChart } from '../components/DeviationChart'
+
+const MapView = lazy(() => import('../features/map/MapView'))
+
+/** Экран 02: затемнённая карта и карточка инцидента справа (8 полей из ТЗ). */
+export function IncidentScreen() {
+  const { trId } = useParams()
+  const navigate = useNavigate()
+  const { status, snapshot } = useOutletContext<ShellContext>()
+  const [confirm, setConfirm] = useState(false)
+  const [done, setDone] = useState(false)
+
+  if (snapshot.status === 'loading') return <p aria-busy="true">Загрузка карточки…</p>
+  if (snapshot.status === 'error') return <EmptyState title="Карточка недоступна" text="Повторите загрузку истории или вернитесь к карте." action={<Button onClick={() => navigate('/')}>Вернуться к карте</Button>} />
+  const vehicle = snapshot.data.vehicles.find((v) => String(v.trId) === trId)
+  if (!vehicle) return <EmptyState title="ТС не найдено" text="Такого ТС нет в текущем срезе." action={<Button onClick={() => navigate('/')}>Вернуться к карте</Button>} />
+
+  const modelDown = status.connection === 'modelDown'
+  const forecast = modelDown ? null : vehicle.forecastS
+  const probability = modelDown ? null : vehicle.probability
+  const target = forecast === null ? null : vehicle.target
+  const level = riskOf({ ...vehicle, forecastS: forecast })
+  return (
+    <div className="incident">
+      <div className="panel map-panel map-panel--incident">
+        <Suspense fallback={<div className="map map--loading" />}>
+          <MapView vehicles={snapshot.data.vehicles} selectedTrId={vehicle.trId} dimmed />
+        </Suspense>
+      </div>
+      <aside className="panel incident-card" aria-label={`Карточка инцидента ТС ${vehicle.trId}`}>
+        <div className="incident-card__head">
+          <div>
+            <h2 className="mono">ТС {vehicle.trId}</h2>
+          </div>
+          <RiskBadge level={level} />
+          <Button variant="secondary" aria-label="Закрыть карточку" onClick={() => navigate('/')}>Закрыть</Button>
+        </div>
+        <dl className="incident-card__facts">
+          <div>
+            <dt>Целевая остановка</dt>
+            <dd>{target ? `«${target.address}», плановое прибытие ${hhmm(target.plannedAt)}` : 'Нет целевой остановки в этом срезе'}</dd>
+          </div>
+          <div>
+            <dt>Горизонт прогноза</dt>
+            <dd>{target && vehicle.horizonS !== null ? formatHorizon(vehicle.horizonS) : 'Нет прогноза'}</dd>
+          </div>
+          <div className="incident-card__pair">
+            <div>
+              <dt>Вероятность задержки</dt>
+              <dd className={probability === null ? '' : 'incident-card__big'}>{probability === null ? 'Нет оценки' : `${Math.round(probability * 100)}%`}</dd>
+            </div>
+            <div>
+              <dt>Прогноз задержки</dt>
+              <dd className={forecast === null ? '' : 'incident-card__big'}>{forecast === null ? 'Нет прогноза' : `≈ ${formatDelay(forecast)}`}</dd>
+            </div>
+          </div>
+          <div>
+            <dt>Задержка сейчас</dt>
+            <dd>{vehicle.curDevS === null ? 'Нет данных об отклонении' : `${formatDelay(vehicle.curDevS)} на последней остановке`}</dd>
+          </div>
+          <div>
+            <dt>Текущая позиция</dt>
+            <dd>{vehicle.locationValid
+              ? `${vehicle.speedKmh === null ? 'Скорость неизвестна' : `Скорость ${Math.round(vehicle.speedKmh)} км/ч`}, ${vehicle.heading === null ? 'курс неизвестен' : `курс ${Math.round(vehicle.heading)}°`}`
+              : 'Нет достоверных координат'}</dd>
+          </div>
+        </dl>
+        <DeviationChart history={vehicle.devHistory} forecastS={forecast} />
+        {vehicle.patterns.length > 0 && (
+          <div>
+            <p className="caption">Паттерны перед сбоем</p>
+            <ul className="tags">{vehicle.patterns.map((p) => <li key={p} className="tag">{p}</li>)}</ul>
+          </div>
+        )}
+        {(vehicle.reason || vehicle.problemSegment || vehicle.recommendation) && <dl className="incident-card__facts">
+          <div>
+            <dt>Вероятная причина</dt>
+            <dd>{vehicle.reason ?? 'Нет оценки'}</dd>
+          </div>
+          <div>
+            <dt>Проблемный участок</dt>
+            <dd>{vehicle.problemSegment ?? 'не определён'}</dd>
+          </div>
+          <div>
+            <dt>Рекомендация диспетчеру</dt>
+            <dd>{vehicle.recommendation ?? 'Нет рекомендации'}</dd>
+          </div>
+        </dl>}
+        {snapshot.data.isMock && <>
+          <p className="caption">Вероятность, причина и паттерны в демо рассчитаны по простым правилам.</p>
+          <div className="incident-card__actions">
+            <Button variant="primary" onClick={() => setConfirm(true)} disabled={done}>
+              {done ? 'Резервное ТС назначено' : 'Выпустить резервное ТС'}
+            </Button>
+            <Button onClick={() => navigate('/scenarios')}>Смоделировать сценарий</Button>
+            <Button variant="ghost" onClick={() => navigate('/')}>Отклонить</Button>
+          </div>
+        </>}
+      </aside>
+      {confirm && (
+        <Modal title="Выпустить резервное ТС?" onClose={() => setConfirm(false)}>
+          <p className="caption">На рейс ТС {vehicle.trId} будет назначено резервное ТС, диспетчерская получит уведомление.</p>
+          <div className="modal__actions">
+            <Button onClick={() => setConfirm(false)}>Отмена</Button>
+            <Button variant="primary" onClick={() => { setConfirm(false); setDone(true) }}>Подтвердить выпуск</Button>
+          </div>
+        </Modal>
+      )}
+      {done && <Toast title="Резервное ТС назначено" text={`ТС ${vehicle.trId}: прогноз задержки будет пересчитан через 5 минут`} actionLabel="Отменить" onAction={() => setDone(false)} onClose={() => navigate('/')} />}
+    </div>
+  )
+}
