@@ -14,7 +14,7 @@ export interface DispatcherApi {
   /** Текущий срез: все ТС с прогнозом и позицией. Backend: GET /api/v1/snapshot */
   getSnapshot(request?: SnapshotRequest): Promise<Snapshot>
   /** История и активные алерты. Backend: GET /api/v1/alerts */
-  getAlerts(): Promise<AlertRecord[]>
+  getAlerts(request?: SnapshotRequest): Promise<AlertRecord[]>
   /** Состояние связи, источника и модели. Backend: GET /api/v1/status */
   getStatus(request?: SnapshotRequest): Promise<SystemStatus>
 }

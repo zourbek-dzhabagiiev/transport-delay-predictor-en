@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { api } from '../data'
-import { useAsync } from '../lib/useAsync'
+import { Link, useOutletContext } from 'react-router-dom'
+import { isHttpMode } from '../data'
+import { alertIncidentPath } from '../lib/alertIncidentPath'
+import type { ShellContext } from '../layout/AppShell'
 import { classifyRisk } from '../lib/risk'
 import { formatDelay, hhmm } from '../lib/format'
 import type { RiskLevel } from '../types/domain'
@@ -10,17 +11,8 @@ import { Button } from '../components/Button'
 import { EmptyState, SkeletonRows } from '../components/States'
 
 const PAGE_SIZE = 8
-const ACTIVE_WINDOW_MIN = 60
-
-/** "YYYY-MM-DD HH:MM:SS" -> минуты от полуночи (для сравнения времени в пределах суток) */
-const minutes = (t: string) => Number(t.slice(11, 13)) * 60 + Number(t.slice(14, 16))
-
-/**
- * Экран 03: вкладки «Активные» / «История», фильтры, поиск по номеру ТС, пагинация.
- * Активный алерт = не «в графике» и не старше часа относительно последнего события.
- */
 export function AlertsScreen() {
-  const alerts = useAsync(() => api.getAlerts())
+  const { alerts, snapshot, modelDown } = useOutletContext<ShellContext>()
   const [tab, setTab] = useState<'active' | 'history'>('active')
   const [risk, setRisk] = useState<'all' | RiskLevel>('all')
   const [query, setQuery] = useState('')
@@ -28,10 +20,9 @@ export function AlertsScreen() {
 
   const rows = useMemo(() => {
     if (alerts.status !== 'ready' || alerts.data.length === 0) return []
-    const now = Math.max(...alerts.data.map((a) => minutes(a.t)))
     const q = query.trim()
     return alerts.data
-      .map((a) => ({ ...a, level: classifyRisk(a.forecastS, true), active: now - minutes(a.t) <= ACTIVE_WINDOW_MIN }))
+      .map((a) => ({ ...a, level: classifyRisk(a.forecastS, true) }))
       .filter((a) => a.level !== 'low')
       .filter((a) => (tab === 'active' ? a.active : true))
       .filter((a) => risk === 'all' || a.level === risk)
@@ -39,8 +30,12 @@ export function AlertsScreen() {
   }, [alerts, tab, risk, query])
 
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
-  const slice = rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
+  const currentPage = Math.min(page, pages - 1)
+  const slice = rows.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE)
   const reset = () => { setRisk('all'); setQuery(''); setPage(0) }
+  if (isHttpMode && modelDown) {
+    return <EmptyState title="Алерты недоступны" text="Для расчёта алертов нужна модель прогноза." />
+  }
 
   return (
     <div className="alerts">
@@ -77,7 +72,7 @@ export function AlertsScreen() {
             {slice.map((a) => (
               <tr key={a.id}>
                 <td className="mono">{hhmm(a.t)}</td>
-                <td><Link className="mono row-link" to={`/incident/${a.trId}`}>ТС {a.trId}</Link></td>
+                <td><Link className="mono row-link" to={alertIncidentPath(a, isHttpMode)}>ТС {a.trId}</Link></td>
                 <td><RiskBadge level={a.level} /></td>
                 <td className="mono">{formatDelay(a.forecastS)}</td>
                 <td>{a.pattern ? <span className="tag">{a.pattern}</span> : '—'}</td>
@@ -87,22 +82,24 @@ export function AlertsScreen() {
             ))}
           </tbody>
         </table>
-        {alerts.status === 'loading' && <SkeletonRows />}
+        {alerts.status === 'loading' && snapshot.status !== 'error' && <SkeletonRows />}
         {alerts.status === 'error' && <p role="alert" className="pad">Не удалось загрузить алерты. <Button onClick={alerts.reload}>Повторить</Button></p>}
         {alerts.status === 'ready' && rows.length === 0 && (
           <EmptyState
             title={tab === 'active' ? 'Активных алертов нет' : 'Алертов не найдено'}
-            text={tab === 'active' ? 'Все ТС идут по графику. Прогнозы обновляются каждые 5 минут.' : 'Измените ТС, риск или сбросьте фильтры.'}
-            action={<Button onClick={() => { setTab('history'); reset() }}>Показать историю алертов</Button>}
+            text={risk !== 'all' || query ? 'Измените запрос или сбросьте фильтры.' : 'На выбранное время нет таких предупреждений.'}
+            action={tab === 'active'
+              ? <Button onClick={() => { setTab('history'); reset() }}>Показать историю алертов</Button>
+              : risk !== 'all' || query ? <Button onClick={reset}>Сбросить фильтры</Button> : undefined}
           />
         )}
       </div>
       <div className="pagination">
-        <span className="caption">Показано {slice.length} из {rows.length}, обновляется каждые 5 минут</span>
+        <span className="caption">{alerts.status === 'ready' ? `Показано ${slice.length} из ${rows.length}` : '—'}</span>
         <span>
-          <Button aria-label="Предыдущая страница" disabled={page === 0} onClick={() => setPage(page - 1)}>Назад</Button>
-          <span className="caption"> {page + 1} / {pages} </span>
-          <Button aria-label="Следующая страница" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Вперёд</Button>
+          <Button aria-label="Предыдущая страница" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Назад</Button>
+          <span className="caption"> {currentPage + 1} / {pages} </span>
+          <Button aria-label="Следующая страница" disabled={currentPage + 1 >= pages} onClick={() => setPage(currentPage + 1)}>Вперёд</Button>
         </span>
       </div>
     </div>

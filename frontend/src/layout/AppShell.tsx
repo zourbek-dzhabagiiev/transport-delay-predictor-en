@@ -1,12 +1,15 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { NavLink, Outlet, useMatches, useNavigate, useSearchParams } from 'react-router-dom'
-import { isHttpMode } from '../data'
+import { api, isHttpMode } from '../data'
 import { useHistoryReplay } from '../lib/useHistoryReplay'
-import type { AsyncState } from '../lib/useAsync'
-import type { ConnectionState, DataSource, Snapshot, SystemStatus } from '../types/domain'
-import { hhmmss } from '../lib/format'
+import { useAsync, type AsyncState } from '../lib/useAsync'
+import { alertIncidentPath } from '../lib/alertIncidentPath'
+import { withoutForecast } from '../lib/forecastAvailability'
+import type { AlertRecord, ConnectionState, DataSource, Snapshot, SystemStatus } from '../types/domain'
+import { formatDelay, hhmmss } from '../lib/format'
 import { ConnectionStatus } from '../components/ConnectionStatus'
 import { Button } from '../components/Button'
+import { Toast } from '../components/Toast'
 
 const NAV = [
   { to: '/', label: 'Карта', end: true },
@@ -19,6 +22,9 @@ const NAV = [
 export interface ShellContext {
   status: SystemStatus
   snapshot: AsyncState<Snapshot>
+  alerts: AsyncState<AlertRecord[]> & { reload: () => void }
+  forecastUnavailable: boolean
+  modelDown: boolean
 }
 
 /**
@@ -31,6 +37,8 @@ export function AppShell() {
   const demo = isHttpMode ? null : params.get('state')
   const navigate = useNavigate()
   const [source, setSource] = useState<DataSource>('emulator')
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(() => new Set())
+  const dismiss = (id: string) => setDismissed((ids) => new Set(ids).add(id))
   // заголовок страницы берётся из handle.title маршрута (см. App.tsx)
   const title = (useMatches().at(-1)?.handle as { title?: string } | undefined)?.title ?? 'Диспетчерская панель'
 
@@ -43,6 +51,17 @@ export function AppShell() {
   const effective: SystemStatus = isHttpMode
     ? { ...base, connection: replay.error ? 'degraded' : base.connection }
     : { ...base, source, connection: source === 'history' && connection === 'offline' ? 'online' : connection, maeS: connection === 'modelDown' || offlineNow ? null : base.maeS }
+  const modelDown = base.connection === 'modelDown' || effective.connection === 'modelDown'
+  const forecastUnavailable = Boolean(replay.error) || modelDown || offlineNow
+  const rawSnapshot = replay.snapshot.status === 'ready' ? replay.snapshot.data : undefined
+  const telemetryOnly = useMemo(() => rawSnapshot && forecastUnavailable ? withoutForecast(rawSnapshot) : undefined,
+    [rawSnapshot, forecastUnavailable])
+  const snapshot: AsyncState<Snapshot> = telemetryOnly ? { status: 'ready', data: telemetryOnly } : replay.snapshot
+  const at = rawSnapshot?.snapshotT
+  const alerts = useAsync(api.getAlerts, isHttpMode && modelDown ? undefined : at, modelDown)
+  const notification = isHttpMode && !forecastUnavailable && alerts.status === 'ready'
+    ? alerts.data.find((alert) => alert.t === at && alert.active && !dismissed.has(alert.id))
+    : undefined
 
   return (
     <div className="shell">
@@ -85,15 +104,23 @@ export function AppShell() {
               {replay.playing ? 'Пауза' : 'Воспроизвести'}
             </Button>
             <Button disabled={!replay.next || Boolean(replay.error)} loading={replay.pending && Boolean(replay.status)} onClick={replay.advance}>Следующий срез</Button>
-            <Button disabled={!replay.status || replay.pending} onClick={replay.reset}>В начало</Button>
+            <Button disabled={!replay.status || replay.pending || Boolean(replay.error)} onClick={() => { replay.reset(); setDismissed(new Set()) }}>В начало</Button>
             {!replay.next && replay.status && !replay.error && <span className="caption">Конец записи</span>}
           </div>
         )}
         <main className="body">
           {isHttpMode && replay.error && (
             <Banner tone="offline"
-              text={replay.status ? 'Не удалось обновить историю. Показан последний полученный срез.' : 'Не удалось загрузить историю.'}
+              text={at ? `Нет связи с источником истории. Последний полученный срез на ${at}. Прогноз недоступен.` : 'Нет связи с источником истории.'}
               actions={[{ label: 'Повторить', onClick: replay.retry }]}
+              pending={replay.pending}
+            />
+          )}
+          {isHttpMode && !replay.error && modelDown && (
+            <Banner tone="model"
+              text="Модель прогноза недоступна. Показаны телеметрия и отклонения на последней остановке, где они известны."
+              actions={[{ label: 'Повторить проверку', onClick: replay.retry }]}
+              pending={replay.pending}
             />
           )}
           {offlineNow && (
@@ -116,20 +143,30 @@ export function AppShell() {
               ]}
             />
           )}
-          <Outlet context={{ status: effective, snapshot: replay.snapshot } satisfies ShellContext} />
+          <Outlet context={{ status: effective, snapshot, alerts, forecastUnavailable, modelDown } satisfies ShellContext} />
         </main>
+        {notification && (
+          <Toast
+            key={notification.id}
+            title={`Новый алерт: ТС ${notification.trId}`}
+            text={`Прогноз задержки ${formatDelay(notification.forecastS)} на ост. «${notification.targetAddress}»`}
+            actionLabel="Открыть карточку"
+            onAction={() => { dismiss(notification.id); navigate(alertIncidentPath(notification, true)) }}
+            onClose={() => dismiss(notification.id)}
+          />
+        )}
       </div>
     </div>
   )
 }
 
-function Banner({ tone, text, actions }: { tone: 'offline' | 'model'; text: string; actions: { label: string; onClick: () => void }[] }) {
+function Banner({ tone, text, actions, pending = false }: { tone: 'offline' | 'model'; text: string; actions: { label: string; onClick: () => void }[]; pending?: boolean }) {
   return (
     <div className={`banner banner--${tone}`} role="alert">
       <span>{text}</span>
       <span className="banner__actions">
         {actions.map((a, i) => (
-          <Button key={a.label} variant={i === 0 ? 'secondary' : 'primary'} onClick={a.onClick}>
+          <Button key={a.label} variant={i === 0 ? 'secondary' : 'primary'} loading={pending} onClick={a.onClick}>
             {a.label}
           </Button>
         ))}

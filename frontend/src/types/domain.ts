@@ -68,6 +68,7 @@ export interface AlertRecord {
   curDevS: number
   forecastS: number
   pattern: string
+  active: boolean
 }
 
 export type ConnectionState = 'online' | 'degraded' | 'offline' | 'modelDown'

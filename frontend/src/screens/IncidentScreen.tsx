@@ -1,5 +1,8 @@
 import { lazy, Suspense, useState } from 'react'
-import { useNavigate, useOutletContext, useParams } from 'react-router-dom'
+import { useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
+import { api, isHttpMode } from '../data'
+import { useAsync } from '../lib/useAsync'
+import { withoutForecast } from '../lib/forecastAvailability'
 import { riskOf } from '../lib/risk'
 import { formatDelay, formatHorizon, hhmm } from '../lib/format'
 import type { ShellContext } from '../layout/AppShell'
@@ -16,25 +19,27 @@ const MapView = lazy(() => import('../features/map/MapView'))
 export function IncidentScreen() {
   const { trId } = useParams()
   const navigate = useNavigate()
-  const { status, snapshot } = useOutletContext<ShellContext>()
+  const { snapshot: current, forecastUnavailable, modelDown } = useOutletContext<ShellContext>()
+  const [params] = useSearchParams()
+  const at = isHttpMode ? params.get('at') ?? undefined : undefined
+  const recorded = useAsync(api.getSnapshot, at, modelDown)
+  const snapshot = at === undefined ? current : recorded
   const [confirm, setConfirm] = useState(false)
   const [done, setDone] = useState(false)
 
   if (snapshot.status === 'loading') return <p aria-busy="true">Загрузка карточки…</p>
-  if (snapshot.status === 'error') return <EmptyState title="Карточка недоступна" text="Повторите загрузку истории или вернитесь к карте." action={<Button onClick={() => navigate('/')}>Вернуться к карте</Button>} />
-  const vehicle = snapshot.data.vehicles.find((v) => String(v.trId) === trId)
+  if (snapshot.status === 'error') return <EmptyState title="Карточка недоступна" text={at ? 'Не удалось загрузить срез алерта.' : 'Повторите загрузку истории или вернитесь к карте.'} action={at ? <Button onClick={recorded.reload}>Повторить</Button> : <Button onClick={() => navigate('/')}>Вернуться к карте</Button>} />
+  const data = at !== undefined && forecastUnavailable ? withoutForecast(snapshot.data) : snapshot.data
+  const vehicle = data.vehicles.find((v) => String(v.trId) === trId)
   if (!vehicle) return <EmptyState title="ТС не найдено" text="Такого ТС нет в текущем срезе." action={<Button onClick={() => navigate('/')}>Вернуться к карте</Button>} />
 
-  const modelDown = status.connection === 'modelDown'
-  const forecast = modelDown ? null : vehicle.forecastS
-  const probability = modelDown ? null : vehicle.probability
-  const target = forecast === null ? null : vehicle.target
-  const level = riskOf({ ...vehicle, forecastS: forecast })
+  const { forecastS: forecast, probability, target } = vehicle
+  const level = riskOf(vehicle)
   return (
     <div className="incident">
       <div className="panel map-panel map-panel--incident">
         <Suspense fallback={<div className="map map--loading" />}>
-          <MapView vehicles={snapshot.data.vehicles} selectedTrId={vehicle.trId} dimmed />
+          <MapView vehicles={data.vehicles} selectedTrId={vehicle.trId} dimmed />
         </Suspense>
       </div>
       <aside className="panel incident-card" aria-label={`Карточка инцидента ТС ${vehicle.trId}`}>
@@ -43,12 +48,13 @@ export function IncidentScreen() {
             <h2 className="mono">ТС {vehicle.trId}</h2>
           </div>
           <RiskBadge level={level} />
-          <Button variant="secondary" aria-label="Закрыть карточку" onClick={() => navigate('/')}>Закрыть</Button>
+          <Button variant="secondary" aria-label="Закрыть карточку" onClick={() => navigate(at ? '/alerts' : '/')}>Закрыть</Button>
         </div>
+        {at && <p className="caption">Срез алерта: <time className="mono" dateTime={at.replace(' ', 'T')}>{at}</time></p>}
         <dl className="incident-card__facts">
           <div>
             <dt>Целевая остановка</dt>
-            <dd>{target ? `«${target.address}», плановое прибытие ${hhmm(target.plannedAt)}` : 'Нет целевой остановки в этом срезе'}</dd>
+            <dd>{target ? `«${target.address}», плановое прибытие ${hhmm(target.plannedAt)}` : '—'}</dd>
           </div>
           <div>
             <dt>Горизонт прогноза</dt>
@@ -56,7 +62,7 @@ export function IncidentScreen() {
           </div>
           <div className="incident-card__pair">
             <div>
-              <dt>Вероятность задержки</dt>
+              <dt>Вероятность задержки свыше 2 мин</dt>
               <dd className={probability === null ? '' : 'incident-card__big'}>{probability === null ? 'Нет оценки' : `${Math.round(probability * 100)}%`}</dd>
             </div>
             <div>
@@ -65,8 +71,8 @@ export function IncidentScreen() {
             </div>
           </div>
           <div>
-            <dt>Задержка сейчас</dt>
-            <dd>{vehicle.curDevS === null ? 'Нет данных об отклонении' : `${formatDelay(vehicle.curDevS)} на последней остановке`}</dd>
+            <dt>Отклонение на последней остановке</dt>
+            <dd>{vehicle.curDevS === null ? 'Нет данных об отклонении' : formatDelay(vehicle.curDevS)}</dd>
           </div>
           <div>
             <dt>Текущая позиция</dt>

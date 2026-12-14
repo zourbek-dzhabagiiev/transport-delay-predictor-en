@@ -10,11 +10,12 @@ export function TransportScreen() {
   const { snapshot } = useOutletContext<ShellContext>()
   if (snapshot.status === 'loading') return <SkeletonRows />
   if (snapshot.status === 'error') return <p role="alert">Не удалось загрузить данные.</p>
+  if (snapshot.data.vehicles.length === 0) return <p>В этом срезе нет транспорта.</p>
   return (
     <div className="panel table-panel">
       <table className="table">
         <thead>
-          <tr><th>ТС</th><th>Целевая остановка</th><th>Ост. в окне</th><th>Задержка сейчас</th><th>Прогноз</th><th>Риск</th></tr>
+          <tr><th>ТС</th><th>Целевая остановка</th><th>Ост. в окне</th><th>Отклонение на последней остановке</th><th>Прогноз</th><th>Риск</th></tr>
         </thead>
         <tbody>
           {sortByRisk(snapshot.data.vehicles).map((v) => (

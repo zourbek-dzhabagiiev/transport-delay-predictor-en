@@ -17,7 +17,7 @@ function safeBaseUrl(raw: string | undefined): string {
 const BASE = safeBaseUrl(import.meta.env.VITE_API_BASE_URL)
 
 async function getJson<T>(path: string, { at, signal }: SnapshotRequest = {}): Promise<T> {
-  const query = at ? `?${new URLSearchParams({ at })}` : ''
+  const query = at === undefined ? '' : `?${new URLSearchParams({ at })}`
   const res = await fetch(`${BASE}${path}${query}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store', signal })
   if (!res.ok) throw new Error(`API ${path}: ${res.status}`)
   // Данные с сервера считаем недоверенными: здесь можно добавить проверку схемы (например, zod).
@@ -26,6 +26,6 @@ async function getJson<T>(path: string, { at, signal }: SnapshotRequest = {}): P
 
 export const httpApi: DispatcherApi = {
   getSnapshot: (request) => getJson<Snapshot>('/snapshot', request),
-  getAlerts: () => getJson<AlertRecord[]>('/alerts'),
+  getAlerts: (request) => getJson<AlertRecord[]>('/alerts', request),
   getStatus: (request) => getJson<SystemStatus>('/status', request),
 }

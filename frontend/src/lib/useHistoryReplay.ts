@@ -17,7 +17,7 @@ export function useHistoryReplay() {
   const [playing, setPlaying] = useState(false)
   const frame = result?.frame
   const pending = result?.request !== request
-  const error = !pending ? result?.error : undefined
+  const error = result?.error
   const next = frame?.snapshot.nextReplayT
 
   useEffect(() => {
@@ -58,6 +58,6 @@ export function useHistoryReplay() {
     toggle: () => setPlaying((value) => !value),
     advance,
     reset: () => { setPlaying(false); setRequest({}) },
-    retry: () => setRequest({ ...request }),
+    retry: () => setRequest(error ? { ...request } : { at: frame?.snapshot.snapshotT }),
   }
 }

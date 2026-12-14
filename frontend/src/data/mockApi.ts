@@ -6,12 +6,12 @@ import alerts from './mock/alerts.json'
 /** Небольшая задержка, чтобы на экранах был виден режим загрузки (skeleton). */
 const LATENCY_MS = 300
 const wait = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS))
+const timestamp = (value: string) => Date.parse(value.replace(' ', 'T') + 'Z')
 
 const mockSnapshot: Snapshot = {
   ...snapshot,
   nextReplayT: null,
   vehicles: snapshot.vehicles.map((vehicle) => {
-    const timestamp = (value: string) => Date.parse(value.replace(' ', 'T') + 'Z')
     return { ...vehicle, horizonS: (timestamp(vehicle.target.plannedAt) - timestamp(vehicle.pointT)) / 1000 }
   }),
 }
@@ -22,8 +22,9 @@ const mockSnapshot: Snapshot = {
  */
 export const mockApi: DispatcherApi = {
   getSnapshot: () => wait(mockSnapshot),
-  // «сейчас» = время снимка: алерты из будущего не показываем
-  getAlerts: () => wait((alerts as { alerts: AlertRecord[] }).alerts.filter((a) => a.t <= mockSnapshot.snapshotT)),
+  getAlerts: ({ at = mockSnapshot.snapshotT } = {}) => wait<AlertRecord[]>(alerts.alerts
+    .filter((a) => a.t <= at)
+    .map((a) => ({ ...a, active: timestamp(at) - timestamp(a.t) <= 3600_000 }))),
   getStatus: () =>
     wait<SystemStatus>({
       connection: 'online',

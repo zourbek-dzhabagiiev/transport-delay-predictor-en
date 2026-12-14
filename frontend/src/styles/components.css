@@ -42,12 +42,17 @@
 .filters { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .chip { height: var(--control-h); padding: 0 var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--surface); font-weight: 600; }
 .chip[aria-pressed='true'] { background: var(--action-subtle); border-color: var(--action); }
+.chip:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* Toast */
 .toast { position: fixed; right: var(--space-6); bottom: var(--space-6); z-index: 20; display: flex; gap: var(--space-4); align-items: center; max-width: 420px; padding: var(--space-3) var(--space-4); background: #0c1a33; color: #fff; border-radius: var(--radius-lg); }
 .toast__text { font-size: 13px; opacity: 0.85; }
 .toast__actions { display: flex; }
 .toast__btn { color: #fff; height: 32px; }
+@media (max-width: 480px) {
+  .toast { left: var(--space-3); right: var(--space-3); bottom: var(--space-3); flex-wrap: wrap; gap: var(--space-2); }
+  .toast__actions { flex-wrap: wrap; }
+}
 
 /* Modal (<dialog>) */
 .modal { border: 0; border-radius: var(--radius-lg); padding: var(--space-6); width: 440px; max-width: calc(100vw - 32px); }
