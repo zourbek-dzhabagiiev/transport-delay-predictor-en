@@ -3,6 +3,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from backend.api import HistoryAPI, replay_time
+from backend.explain import empty_explanation
 from backend.forecast import HistoryForecasts
 from backend.history import HistorySource
 
@@ -27,6 +28,7 @@ class HistoryDegradationTest(unittest.TestCase):
         self.assertGreater(vehicle["forecastS"], 120)
         self.assertIn({
             **vehicle, "forecastS": None, "probability": None, "target": None, "horizonS": None,
+            **empty_explanation(),
         }, after["vehicles"])
         self.assertTrue(healthy.alerts(at_ns))
         self.assertEqual(degraded.alerts(at_ns), [])
