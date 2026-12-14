@@ -4,9 +4,11 @@ import argparse
 import json
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from backend.forecast import HistoryForecasts
+from backend.alerts import HistoryAlerts
+from backend.forecast import HistoryForecasts, MODEL_PATH, PROBABILITY_MODEL_PATH
 from backend.history import HistorySource, format_timestamp_ns
 from scripts.build_features import parse_timestamp_ns
 
@@ -21,6 +23,10 @@ class HistoryAPI:
     def __init__(self, history: HistorySource, forecasts: HistoryForecasts):
         self.history = history
         self.forecasts = forecasts
+        self._alerts = HistoryAlerts(history, forecasts)
+
+    def alerts(self, at_ns: int) -> list[dict]:
+        return self._alerts.at(at_ns)
 
     def snapshot(self, at_ns: int) -> dict:
         vehicles = []
@@ -60,7 +66,7 @@ class HistoryAPI:
 
     def status(self, at_ns: int) -> dict:
         return {
-            "connection": "online",
+            "connection": "online" if self.forecasts.available else "modelDown",
             "source": "history",
             "lastUpdateAt": format_timestamp_ns(at_ns),
             **self.forecasts.offline_evaluation(),
@@ -68,7 +74,7 @@ class HistoryAPI:
 
 
 def make_handler(api: HistoryAPI, default_at_ns: int):
-    endpoints = {"/api/v1/snapshot": api.snapshot, "/api/v1/status": api.status}
+    endpoints = {"/api/v1/snapshot": api.snapshot, "/api/v1/status": api.status, "/api/v1/alerts": api.alerts}
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
@@ -91,7 +97,7 @@ def make_handler(api: HistoryAPI, default_at_ns: int):
 
             self.send_json(200, endpoint(at_ns))
 
-        def send_json(self, status: int, payload: dict) -> None:
+        def send_json(self, status: int, payload: dict | list) -> None:
             body = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -106,9 +112,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--at", type=replay_time, help="default snapshot time (first forecast point if omitted)")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--model-path", type=Path, default=MODEL_PATH)
+    parser.add_argument("--probability-model-path", type=Path, default=PROBABILITY_MODEL_PATH)
     args = parser.parse_args()
 
-    forecasts = HistoryForecasts()
+    forecasts = HistoryForecasts(model_path=args.model_path, probability_model_path=args.probability_model_path)
     api = HistoryAPI(HistorySource(), forecasts)
     at_ns = args.at if args.at is not None else forecasts.first_point_ns
     handler = make_handler(api, at_ns)

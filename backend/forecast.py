@@ -3,11 +3,14 @@
 from bisect import bisect_right
 import csv
 import json
+import logging
+from math import isfinite
 from pathlib import Path
 from typing import Optional
 
 from backend.history import optional_number
 from scripts.build_features import DATASET, iter_feature_rows, parse_timestamp_ns
+from scripts.train_probability import MODEL_PATH as PROBABILITY_MODEL_PATH, predict_probability
 from scripts.train_regression import MODEL_PATH, predict_delay
 
 
@@ -32,10 +35,8 @@ def target_stop(row: dict, stop: dict) -> dict:
 
 
 class HistoryForecasts:
-    def __init__(self, dataset_dir: Path = DATASET, model_path: Path = MODEL_PATH):
-        with model_path.open(encoding="utf-8") as source:
-            self.model = json.load(source)
-
+    def __init__(self, dataset_dir: Path = DATASET, model_path: Path = MODEL_PATH,
+                 probability_model_path: Path = PROBABILITY_MODEL_PATH):
         stops = load_stops(dataset_dir / "validate" / "schedule_plan.csv")
         self._points = {}
         for row in iter_feature_rows("validate", dataset_dir):
@@ -44,6 +45,35 @@ class HistoryForecasts:
                 key = (parse_timestamp_ns(row["T"]), row["tr_id"])
                 self._points[key] = row, target_stop(row, stop)
         self._times = sorted({at_ns for at_ns, _ in self._points})
+        self._predictions = None
+        self._evaluation = {}
+        try:
+            with model_path.open(encoding="utf-8") as source:
+                model = json.load(source)
+            with probability_model_path.open(encoding="utf-8") as source:
+                probability_model = json.load(source)
+            predictions = {}
+            for key, (row, _) in self._points.items():
+                delay = predict_delay(row, model)
+                probability = predict_probability(float(row["cur_dev_s"]), probability_model)
+                if not isfinite(delay) or not 0 <= probability <= 1:
+                    raise ValueError("Invalid forecast or probability")
+                predictions[key] = delay, probability
+            evaluation = model.get("offline_evaluation", {})
+            if not isinstance(evaluation, dict) or any(
+                value is not None and not isfinite(value)
+                for value in (evaluation.get("mae_s"), evaluation.get("baseline_mae_s"))
+            ):
+                raise ValueError("Invalid offline evaluation")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
+            logging.getLogger(__name__).warning("Forecast model unavailable: %s", error)
+        else:
+            self._predictions = predictions
+            self._evaluation = evaluation
+
+    @property
+    def available(self) -> bool:
+        return self._predictions is not None
 
     @property
     def first_point_ns(self) -> int:
@@ -53,21 +83,28 @@ class HistoryForecasts:
         index = bisect_right(self._times, at_ns)
         return self._times[index] if index < len(self._times) else None
 
+    def iter_points(self):
+        for at_ns, tr_id in sorted(self._points):
+            yield at_ns, tr_id, self.at(tr_id, at_ns)
+
     def at(self, tr_id: str, at_ns: int) -> Optional[dict]:
-        point = self._points.get((at_ns, tr_id))
+        key = at_ns, tr_id
+        point = self._points.get(key)
         if point is None:
             return None
         row, target = point
+        delay, probability = self._predictions[key] if self._predictions is not None else (None, None)
         return {
             "pointT": row["T"],
             "curDevS": float(row["cur_dev_s"]),
-            "forecastS": predict_delay(row, self.model),
-            "target": target,
-            "horizonS": row["horizon_s"],
+            "forecastS": delay,
+            "probability": probability,
+            "target": target if delay is not None else None,
+            "horizonS": row["horizon_s"] if delay is not None else None,
         }
 
     def offline_evaluation(self) -> dict:
-        evaluation = self.model.get("offline_evaluation", {})
+        evaluation = self._evaluation
         return {
             "maeS": evaluation.get("mae_s"),
             "baselineMaeS": evaluation.get("baseline_mae_s"),

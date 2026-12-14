@@ -27,21 +27,21 @@ def feature_value(row: dict, name: str, fill_values: dict) -> float:
     return fill_values[name] if value is None else float(value)
 
 
-def fit_regression(labeled_rows: list[tuple[dict, float]]) -> dict:
+def fit_regression(labeled_rows: list[tuple[dict, float]], features: tuple = FEATURES) -> dict:
     from sklearn.linear_model import QuantileRegressor
 
     fill_values = {}
-    for name in FEATURES:
+    for name in features:
         observed = [float(row[name]) for row, _ in labeled_rows if row[name] is not None]
         fill_values[name] = median(observed)
 
-    inputs = [[feature_value(row, name, fill_values) for name in FEATURES] for row, _ in labeled_rows]
+    inputs = [[feature_value(row, name, fill_values) for name in features] for row, _ in labeled_rows]
     targets = [delay for _, delay in labeled_rows]
     regression = QuantileRegressor(quantile=0.5, alpha=0, solver="highs")
     regression.fit(inputs, targets)
     return {
         "intercept": float(regression.intercept_),
-        "coefficients": dict(zip(FEATURES, regression.coef_.tolist())),
+        "coefficients": dict(zip(features, regression.coef_.tolist())),
         "fill_values": fill_values,
     }
 
