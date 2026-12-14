@@ -164,3 +164,27 @@ python3 -B -m scripts.replay_ndtp
 ```
 
 Окружение то же, что для `train_regression`. Скрипт выбирает радиус и признаки кросс-валидацией на `train` с разбиением по ТС и сохраняет `models/delay_regression_live.json`.
+
+## Живой прогноз (T13)
+
+`backend.api` поднимает и HTTP API, и приёмник NDTP на `127.0.0.1:9201` (`--ndtp-port`, `--ndtp-host`). Отдельный `backend.matching` на том же порту в это время не запускайте. Из корня проекта:
+
+```sh
+python3 -B -m backend.api
+```
+
+```sh
+python3 -B -m scripts.replay_ndtp --until '2026-01-06 03:21:05' --delay-s 0.02
+```
+
+То же через API:
+
+```sh
+curl -fsS 'http://127.0.0.1:8000/api/v1/snapshot?source=emulator'
+curl -fsS 'http://127.0.0.1:8000/api/v1/status?source=emulator'
+curl -fsS 'http://127.0.0.1:8000/api/v1/alerts?source=emulator'
+```
+
+Если устройство молчит больше 120 секунд по часам сервера, его прогноз скрывается. Ограничения: вероятность берётся из таблицы, построенной по `cur_dev_s` датасета, а подставляется отклонение по GPS; MAE в статусе относится к 320 точкам `test`, база в нём равна отклонению по GPS, перенесённому на цель. Состояние потока живёт в памяти процесса.
+
+Тесты живого контура: `python3 -B -m unittest backend.test_live`.
