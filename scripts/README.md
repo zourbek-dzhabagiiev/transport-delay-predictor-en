@@ -188,3 +188,15 @@ curl -fsS 'http://127.0.0.1:8000/api/v1/alerts?source=emulator'
 Если устройство молчит больше 120 секунд по часам сервера, его прогноз скрывается. Ограничения: вероятность берётся из таблицы, построенной по `cur_dev_s` датасета, а подставляется отклонение по GPS; MAE в статусе относится к 320 точкам `test`, база в нём равна отклонению по GPS, перенесённому на цель. Состояние потока живёт в памяти процесса.
 
 Тесты живого контура: `python3 -B -m unittest backend.test_live`.
+
+## Объяснение алерта (T14)
+
+```sh
+python3 -B -m unittest backend.test_explain
+```
+
+Все тесты:
+
+```sh
+python3 -B -m unittest backend.test_{alerts,api,explain,history,live,matching,ndtp} scripts.test_build_features
+```
