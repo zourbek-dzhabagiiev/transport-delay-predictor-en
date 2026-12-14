@@ -1,7 +1,7 @@
 import io
 import unittest
 
-from backend.matching import LiveMatcher, Stop
+from backend.matching import TRACK_RETENTION_NS, LiveMatcher, Stop
 from backend.ndtp import Telemetry, read_telemetry
 from scripts.build_features import NS_PER_SECOND
 from scripts.replay_ndtp import handshake, realtime
@@ -73,6 +73,17 @@ class LiveMatcherTest(unittest.TestCase):
         state = live.observe(packet(150, lat=55.01))
 
         self.assertEqual(state["features"]["overdue_s"], 90)
+
+    def test_track_older_than_the_retention_window_is_dropped(self):
+        live = matcher()
+        retention_s = TRACK_RETENTION_NS // NS_PER_SECOND
+        live.observe(packet(0))
+        live.observe(packet(10))
+        live.observe(packet(retention_s + 5, lat=55.01))
+
+        _, fixes = live.track(7, "100")
+
+        self.assertEqual([fix.at_ns // NS_PER_SECOND - T0 for fix in fixes], [10, retention_s + 5])
 
     def test_replayed_frames_are_read_back_unchanged(self):
         events = [packet(30), packet(40, lat=-55.0, lon=-37.0, valid=False)]
