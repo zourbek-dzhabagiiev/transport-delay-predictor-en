@@ -1,4 +1,4 @@
-"""Features, schedule matching, inference and alert patterns: the only interface to the ML code."""
+"""Features, schedule matching, inference, alert patterns and route view: the only interface to the ML code."""
 
 from ml.explain import empty_explanation, explain, factors
 from ml.features import (
@@ -14,3 +14,4 @@ from ml.models import (
     DELAY_THRESHOLD_S, LIVE_MODEL_PATH, MODEL_PATH, PROBABILITY_MODEL_PATH, feature_value,
     is_alert, predict_delay, predict_probability,
 )
+from ml.route import route_view
