@@ -4,6 +4,7 @@ import { riskOf, sortByRisk, RISK_WORD } from '../lib/risk'
 import type { RiskLevel } from '../types/domain'
 import type { ShellContext } from '../layout/AppShell'
 import { KpiCard } from '../components/KpiCard'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { VehicleRow } from '../components/VehicleRow'
 import { SkeletonRows } from '../components/States'
 import { MapLegend } from '../features/map/MapLegend'
@@ -55,9 +56,11 @@ export function DashboardScreen() {
             ))}
           </div>
           <div className="map-wrap">
-            <Suspense fallback={<div className="map map--loading" />}>
-              <MapView key={status.source} vehicles={shown} onSelect={openVehicle} />
-            </Suspense>
+            <ErrorBoundary key={status.source} message="Карта не отображается. Список ТС продолжает работать.">
+              <Suspense fallback={<div className="map map--loading" />}>
+                <MapView vehicles={shown} onSelect={openVehicle} />
+              </Suspense>
+            </ErrorBoundary>
             <MapLegend />
           </div>
         </section>

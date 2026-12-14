@@ -8,6 +8,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 maplibregl.setWorkerUrl(workerUrl)
 import type { RiskLevel, Vehicle } from '../../types/domain'
 import { riskOf } from '../../lib/risk'
+import { isPosition } from '../../lib/geo'
 import { formatDeltaLabel } from './labels'
 
 /**
@@ -113,17 +114,19 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return
+      const drawable = (points: { lat: number; lon: number }[]) => points.filter((p) => isPosition(p.lat, p.lon))
       const routeFeatures = vehicles
-        .filter((v) => v.route.length > 1)
-        .map((v) => ({
+        .map((v) => ({ selected: v.trId === selectedTrId, points: drawable(v.route) }))
+        .filter(({ points }) => points.length > 1)
+        .map(({ selected, points }) => ({
           type: 'Feature' as const,
-          properties: { selected: v.trId === selectedTrId },
-          geometry: { type: 'LineString' as const, coordinates: v.route.map((p) => [p.lon, p.lat]) },
+          properties: { selected },
+          geometry: { type: 'LineString' as const, coordinates: points.map((p) => [p.lon, p.lat]) },
         }))
       const sel = vehicles.find((v) => v.trId === selectedTrId)
       const idx = sel?.target ? sel.route.findIndex((p) => p.address === sel.target?.address) : -1
       // Демоданные не передают геометрию участка, для них берём отрезок маршрута перед целью.
-      const path = sel?.problemPath ?? (sel && idx > 0 ? sel.route.slice(Math.max(0, idx - 2), idx + 1) : [])
+      const path = drawable(sel?.problemPath ?? (sel && idx > 0 ? sel.route.slice(Math.max(0, idx - 2), idx + 1) : []))
       const problem =
         path.length > 1
           ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: path.map((p) => [p.lon, p.lat]) } }]
@@ -143,8 +146,8 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
       const bounds = new maplibregl.LngLatBounds()
       const visibleIds = new Set<number>()
       for (const v of vehicles) {
-        if (!v.locationValid || v.lat === null || v.lon === null) continue
-        const position: [number, number] = [v.lon, v.lat]
+        if (!v.locationValid || !isPosition(v.lat, v.lon)) continue
+        const position: [number, number] = [v.lon!, v.lat!]
         bounds.extend(position)
         visibleIds.add(v.trId)
         let item = markers.current.get(v.trId)
@@ -164,14 +167,17 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
       // Часы истории меняют положение ТС, но не сбрасывают масштаб и положение карты.
       const focusId = selectedTrId ?? null
       if (lastFocus.current !== focusId) {
-        if (sel?.problemPath && sel.problemPath.length > 1) {
+        const selPosition: [number, number] | null =
+          sel?.locationValid && isPosition(sel.lat, sel.lon) ? [sel.lon!, sel.lat!] : null
+        const problemArea = drawable(sel?.problemPath ?? [])
+        if (problemArea.length > 1) {
           const area = new maplibregl.LngLatBounds()
-          for (const p of sel.problemPath) area.extend([p.lon, p.lat])
-          if (sel.locationValid && sel.lat !== null && sel.lon !== null) area.extend([sel.lon, sel.lat])
+          for (const p of problemArea) area.extend([p.lon, p.lat])
+          if (selPosition) area.extend(selPosition)
           map.fitBounds(area, { padding: 80, maxZoom: 15, duration: 0 })
           lastFocus.current = focusId
-        } else if (sel?.locationValid && sel.lat !== null && sel.lon !== null) {
-          map.jumpTo({ center: [sel.lon, sel.lat], zoom: 12 })
+        } else if (selPosition) {
+          map.jumpTo({ center: selPosition, zoom: 12 })
           lastFocus.current = focusId
         } else if (!bounds.isEmpty()) {
           map.fitBounds(bounds, { padding: 60, maxZoom: 12, duration: 0 })

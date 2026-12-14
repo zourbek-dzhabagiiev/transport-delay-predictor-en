@@ -8,6 +8,7 @@ import { formatDelay, formatHorizon, hhmm } from '../lib/format'
 import type { ShellContext } from '../layout/AppShell'
 import type { LiveStatus } from '../types/domain'
 import { Button } from '../components/Button'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { Modal } from '../components/Modal'
 import { RiskBadge } from '../components/RiskBadge'
 import { Toast } from '../components/Toast'
@@ -46,9 +47,11 @@ export function IncidentScreen() {
   return (
     <div className="incident">
       <div className="panel map-panel map-panel--incident">
-        <Suspense fallback={<div className="map map--loading" />}>
-          <MapView key={status.source} vehicles={data.vehicles} selectedTrId={vehicle.trId} dimmed />
-        </Suspense>
+        <ErrorBoundary key={status.source} message="Карта не отображается. Данные инцидента показаны в карточке.">
+          <Suspense fallback={<div className="map map--loading" />}>
+            <MapView vehicles={data.vehicles} selectedTrId={vehicle.trId} dimmed />
+          </Suspense>
+        </ErrorBoundary>
       </div>
       <aside className="panel incident-card" aria-label={`Карточка инцидента ТС ${vehicle.trId}`}>
         <div className="incident-card__head">
