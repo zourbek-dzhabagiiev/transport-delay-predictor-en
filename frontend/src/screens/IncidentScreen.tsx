@@ -93,24 +93,37 @@ export function IncidentScreen() {
         <DeviationChart history={vehicle.devHistory} forecastS={forecast} />
         {vehicle.patterns.length > 0 && (
           <div>
-            <p className="caption">Паттерны перед сбоем</p>
+            <p className="caption">Паттерны перед задержкой</p>
             <ul className="tags">{vehicle.patterns.map((p) => <li key={p} className="tag">{p}</li>)}</ul>
           </div>
         )}
         {(vehicle.reason || vehicle.problemSegment || vehicle.recommendation) && <dl className="incident-card__facts">
           <div>
-            <dt>Вероятная причина</dt>
-            <dd>{vehicle.reason ?? 'Нет оценки'}</dd>
+            <dt>{snapshot.data.isMock ? 'Вероятная причина' : 'Что видно по GPS и плану'}</dt>
+            <dd>{vehicle.reason ?? 'Паттернов по телеметрии не найдено'}</dd>
           </div>
           <div>
             <dt>Проблемный участок</dt>
-            <dd>{vehicle.problemSegment ?? 'не определён'}</dd>
+            <dd>{vehicle.problemSegment ?? 'не определён'}{vehicle.problemPath && <span className="caption"> (красная линия на карте)</span>}</dd>
           </div>
           <div>
-            <dt>Рекомендация диспетчеру</dt>
-            <dd>{vehicle.recommendation ?? 'Нет рекомендации'}</dd>
+            <dt>Возможная рекомендация</dt>
+            <dd>{vehicle.recommendation ?? 'Нет рекомендации'}{!snapshot.data.isMock && vehicle.recommendation && <span className="caption"> Водителю ничего не отправлялось.</span>}</dd>
           </div>
         </dl>}
+        {vehicle.factors && vehicle.factors.length > 0 && (
+          <table className="factors">
+            <caption className="caption">Что повлияло на прогноз модели</caption>
+            <tbody>
+              {vehicle.factors.map((f) => (
+                <tr key={f.label}>
+                  <th scope="row">{f.label}</th>
+                  <td className="mono">{f.effectS > 0 ? '+' : f.effectS < 0 ? '−' : ''}{Math.abs(f.effectS)} с</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
         {snapshot.data.isMock && <>
           <p className="caption">Вероятность, причина и паттерны в демо рассчитаны по простым правилам.</p>
           <div className="incident-card__actions">

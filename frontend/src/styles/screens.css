@@ -37,6 +37,10 @@
 .incident-card__facts { margin: 0; display: grid; gap: var(--space-3); }
 .incident-card__facts dt { font-size: 13px; color: var(--ink-2); }
 .incident-card__facts dd { margin: 0; }
+.factors { width: 100%; border-collapse: collapse; font-size: 14px; }
+.factors caption { text-align: left; margin-bottom: var(--space-2); }
+.factors th { text-align: left; font-weight: 400; padding: 4px 0; border-top: 1px solid var(--hairline); }
+.factors td { text-align: right; white-space: nowrap; padding: 4px 0 4px var(--space-3); border-top: 1px solid var(--hairline); }
 .incident-card__big { font: 600 24px var(--font-heading); }
 .incident-card__actions { display: flex; flex-direction: column; gap: var(--space-2); }
 

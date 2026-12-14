@@ -27,6 +27,11 @@ export interface DevPoint {
 /** Почему у ТС из потока эмулятора есть или нет прогноза. */
 export type LiveStatus = 'ready' | 'stale_gps' | 'no_passed_stop' | 'no_target' | 'no_signal'
 
+export interface ForecastFactor {
+  label: string
+  effectS: number
+}
+
 /** Одно ТС на момент прогноза. */
 export interface Vehicle {
   trId: number
@@ -50,6 +55,10 @@ export interface Vehicle {
   /** проблемный участок: «остановка A – остановка B», null если неизвестен */
   problemSegment: string | null
   recommendation: string | null
+  /** вклады наблюдений в прогноз, вместе дают forecastS */
+  factors?: ForecastFactor[]
+  /** геометрия проблемного участка для карты */
+  problemPath?: { lat: number; lon: number }[] | null
   target: TargetStop | null
   horizonS: number | null
   devHistory: DevPoint[]

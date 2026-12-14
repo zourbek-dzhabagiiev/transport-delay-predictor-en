@@ -12,6 +12,8 @@ export function withoutForecast(snapshot: Snapshot): Snapshot {
       patterns: [],
       reason: null,
       problemSegment: null,
+      problemPath: null,
+      factors: [],
       recommendation: null,
     })),
   }

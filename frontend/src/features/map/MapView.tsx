@@ -122,9 +122,11 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
         }))
       const sel = vehicles.find((v) => v.trId === selectedTrId)
       const idx = sel?.target ? sel.route.findIndex((p) => p.address === sel.target?.address) : -1
+      // Демоданные не передают геометрию участка, для них берём отрезок маршрута перед целью.
+      const path = sel?.problemPath ?? (sel && idx > 0 ? sel.route.slice(Math.max(0, idx - 2), idx + 1) : [])
       const problem =
-        sel && idx > 0
-          ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: sel.route.slice(Math.max(0, idx - 2), idx + 1).map((p) => [p.lon, p.lat]) } }]
+        path.length > 1
+          ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: path.map((p) => [p.lon, p.lat]) } }]
           : []
       const put = (id: string, features: unknown[], paint: object, layout: object = { 'line-cap': 'round', 'line-join': 'round' }) => {
         const data = { type: 'FeatureCollection', features } as never
@@ -162,7 +164,13 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
       // Часы истории меняют положение ТС, но не сбрасывают масштаб и положение карты.
       const focusId = selectedTrId ?? null
       if (lastFocus.current !== focusId) {
-        if (sel?.locationValid && sel.lat !== null && sel.lon !== null) {
+        if (sel?.problemPath && sel.problemPath.length > 1) {
+          const area = new maplibregl.LngLatBounds()
+          for (const p of sel.problemPath) area.extend([p.lon, p.lat])
+          if (sel.locationValid && sel.lat !== null && sel.lon !== null) area.extend([sel.lon, sel.lat])
+          map.fitBounds(area, { padding: 80, maxZoom: 15, duration: 0 })
+          lastFocus.current = focusId
+        } else if (sel?.locationValid && sel.lat !== null && sel.lon !== null) {
           map.jumpTo({ center: [sel.lon, sel.lat], zoom: 12 })
           lastFocus.current = focusId
         } else if (!bounds.isEmpty()) {
