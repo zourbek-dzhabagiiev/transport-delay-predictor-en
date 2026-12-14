@@ -24,6 +24,9 @@ export interface DevPoint {
   devS: number
 }
 
+/** Почему у ТС из потока эмулятора есть или нет прогноза. */
+export type LiveStatus = 'ready' | 'stale_gps' | 'no_passed_stop' | 'no_target' | 'no_signal'
+
 /** Одно ТС на момент прогноза. */
 export interface Vehicle {
   trId: number
@@ -51,6 +54,7 @@ export interface Vehicle {
   horizonS: number | null
   devHistory: DevPoint[]
   route: RoutePoint[]
+  liveStatus?: LiveStatus
 }
 
 export interface Snapshot {

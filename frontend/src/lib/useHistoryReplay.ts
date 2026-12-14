@@ -11,7 +11,7 @@ interface Frame {
 const REPLAY_INTERVAL_MS = 5000
 
 /** Один срез для шапки, карты и карточки. Навигация не сбрасывает часы истории. */
-export function useHistoryReplay() {
+export function useHistoryReplay(enabled = true) {
   const [request, setRequest] = useState<{ at?: string }>({})
   const [result, setResult] = useState<{ request: typeof request; frame?: Frame; error?: Error }>()
   const [playing, setPlaying] = useState(false)
@@ -43,10 +43,10 @@ export function useHistoryReplay() {
   }, [next, pending, error])
 
   useEffect(() => {
-    if (!isHttpMode || !playing || !next || pending || error) return
+    if (!enabled || !isHttpMode || !playing || !next || pending || error) return
     const timer = window.setTimeout(advance, REPLAY_INTERVAL_MS)
     return () => window.clearTimeout(timer)
-  }, [advance, error, next, pending, playing])
+  }, [advance, enabled, error, next, pending, playing])
 
   const snapshot: AsyncState<Snapshot> = frame
     ? { status: 'ready', data: frame.snapshot }

@@ -16,8 +16,11 @@ function safeBaseUrl(raw: string | undefined): string {
 
 const BASE = safeBaseUrl(import.meta.env.VITE_API_BASE_URL)
 
-async function getJson<T>(path: string, { at, signal }: SnapshotRequest = {}): Promise<T> {
-  const query = at === undefined ? '' : `?${new URLSearchParams({ at })}`
+async function getJson<T>(path: string, { at, source, signal }: SnapshotRequest = {}): Promise<T> {
+  const params = new URLSearchParams()
+  if (at !== undefined) params.set('at', at)
+  if (source === 'emulator') params.set('source', source)
+  const query = params.size ? `?${params}` : ''
   const res = await fetch(`${BASE}${path}${query}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store', signal })
   if (!res.ok) throw new Error(`API ${path}: ${res.status}`)
   // Данные с сервера считаем недоверенными: здесь можно добавить проверку схемы (например, zod).

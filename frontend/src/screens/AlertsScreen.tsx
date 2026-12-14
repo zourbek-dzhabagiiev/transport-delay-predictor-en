@@ -12,7 +12,7 @@ import { EmptyState, SkeletonRows } from '../components/States'
 
 const PAGE_SIZE = 8
 export function AlertsScreen() {
-  const { alerts, snapshot, modelDown } = useOutletContext<ShellContext>()
+  const { alerts, snapshot, status, modelDown } = useOutletContext<ShellContext>()
   const [tab, setTab] = useState<'active' | 'history'>('active')
   const [risk, setRisk] = useState<'all' | RiskLevel>('all')
   const [query, setQuery] = useState('')
@@ -72,7 +72,7 @@ export function AlertsScreen() {
             {slice.map((a) => (
               <tr key={a.id}>
                 <td className="mono">{hhmm(a.t)}</td>
-                <td><Link className="mono row-link" to={alertIncidentPath(a, isHttpMode)}>ТС {a.trId}</Link></td>
+                <td><Link className="mono row-link" to={alertIncidentPath(a, isHttpMode && status.source === 'history')}>ТС {a.trId}</Link></td>
                 <td><RiskBadge level={a.level} /></td>
                 <td className="mono">{formatDelay(a.forecastS)}</td>
                 <td>{a.pattern ? <span className="tag">{a.pattern}</span> : '—'}</td>

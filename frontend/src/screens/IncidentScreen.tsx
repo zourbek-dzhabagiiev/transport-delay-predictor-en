@@ -6,6 +6,7 @@ import { withoutForecast } from '../lib/forecastAvailability'
 import { riskOf } from '../lib/risk'
 import { formatDelay, formatHorizon, hhmm } from '../lib/format'
 import type { ShellContext } from '../layout/AppShell'
+import type { LiveStatus } from '../types/domain'
 import { Button } from '../components/Button'
 import { Modal } from '../components/Modal'
 import { RiskBadge } from '../components/RiskBadge'
@@ -15,13 +16,20 @@ import { DeviationChart } from '../components/DeviationChart'
 
 const MapView = lazy(() => import('../features/map/MapView'))
 
+const NO_FORECAST: Record<Exclude<LiveStatus, 'ready'>, string> = {
+  stale_gps: 'Прогноза нет: больше 2 минут нет достоверных координат.',
+  no_passed_stop: 'Прогноза нет: по GPS пока не видно пройденных остановок.',
+  no_target: 'Прогноза нет: через 10–15 минут по расписанию нет остановки.',
+  no_signal: 'Прогноза нет: устройство молчит больше 2 минут.',
+}
+
 /** Экран 02: затемнённая карта и карточка инцидента справа (8 полей из ТЗ). */
 export function IncidentScreen() {
   const { trId } = useParams()
   const navigate = useNavigate()
-  const { snapshot: current, forecastUnavailable, modelDown } = useOutletContext<ShellContext>()
+  const { snapshot: current, status, forecastUnavailable, modelDown } = useOutletContext<ShellContext>()
   const [params] = useSearchParams()
-  const at = isHttpMode ? params.get('at') ?? undefined : undefined
+  const at = isHttpMode && status.source === 'history' ? params.get('at') ?? undefined : undefined
   const recorded = useAsync(api.getSnapshot, at, modelDown)
   const snapshot = at === undefined ? current : recorded
   const [confirm, setConfirm] = useState(false)
@@ -39,7 +47,7 @@ export function IncidentScreen() {
     <div className="incident">
       <div className="panel map-panel map-panel--incident">
         <Suspense fallback={<div className="map map--loading" />}>
-          <MapView vehicles={data.vehicles} selectedTrId={vehicle.trId} dimmed />
+          <MapView key={status.source} vehicles={data.vehicles} selectedTrId={vehicle.trId} dimmed />
         </Suspense>
       </div>
       <aside className="panel incident-card" aria-label={`Карточка инцидента ТС ${vehicle.trId}`}>
@@ -51,6 +59,7 @@ export function IncidentScreen() {
           <Button variant="secondary" aria-label="Закрыть карточку" onClick={() => navigate(at ? '/alerts' : '/')}>Закрыть</Button>
         </div>
         {at && <p className="caption">Срез алерта: <time className="mono" dateTime={at.replace(' ', 'T')}>{at}</time></p>}
+        {vehicle.liveStatus && vehicle.liveStatus !== 'ready' && <p className="caption">{NO_FORECAST[vehicle.liveStatus]}</p>}
         <dl className="incident-card__facts">
           <div>
             <dt>Целевая остановка</dt>

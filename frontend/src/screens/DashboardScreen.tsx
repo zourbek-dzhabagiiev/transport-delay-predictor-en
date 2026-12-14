@@ -56,7 +56,7 @@ export function DashboardScreen() {
           </div>
           <div className="map-wrap">
             <Suspense fallback={<div className="map map--loading" />}>
-              <MapView vehicles={shown} onSelect={openVehicle} />
+              <MapView key={status.source} vehicles={shown} onSelect={openVehicle} />
             </Suspense>
             <MapLegend />
           </div>
@@ -64,7 +64,7 @@ export function DashboardScreen() {
         <section className="panel list-panel" aria-label="Список ТС">
           <h2>{forecastUnavailable ? 'Транспорт в срезе' : 'ТС по убыванию риска'}</h2>
           {snapshot.status === 'loading' && <SkeletonRows count={7} />}
-          {data && shown.length === 0 && <p className="caption">{vehicles.length === 0 ? 'В этом срезе нет транспорта.' : 'Нет ТС с таким уровнем риска.'}</p>}
+          {data && shown.length === 0 && <p className="caption">{vehicles.length === 0 ? (status.source === 'emulator' ? 'Транспорта из эмулятора пока нет.' : 'В этом срезе нет транспорта.') : 'Нет ТС с таким уровнем риска.'}</p>}
           {shown.map((v) => (
             <VehicleRow key={v.trId} vehicle={v} onSelect={openVehicle} />
           ))}

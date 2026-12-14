@@ -1,7 +1,9 @@
-import type { AlertRecord, Snapshot, SystemStatus } from '../types/domain'
+import type { AlertRecord, DataSource, Snapshot, SystemStatus } from '../types/domain'
 
 export interface SnapshotRequest {
   at?: string
+  /** по умолчанию история */
+  source?: DataSource
   signal?: AbortSignal
 }
 
