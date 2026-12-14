@@ -10,7 +10,7 @@ from ml import empty_explanation
 
 class HistoryDegradationTest(unittest.TestCase):
     def test_missing_model_preserves_telemetry_and_observed_deviation(self):
-        at_ns = replay_time("2026-01-06 03:40:00")
+        at_ns = replay_time("2026-01-06 03:50:00")
         history = HistorySource()
         healthy = HistoryAPI(history, HistoryForecasts())
         with TemporaryDirectory() as directory, self.assertLogs("backend.forecast", level="WARNING"):
@@ -19,7 +19,7 @@ class HistoryDegradationTest(unittest.TestCase):
         self.assertEqual(healthy.status(at_ns)["connection"], "online")
         status = degraded.status(at_ns)
         self.assertEqual(status["connection"], "modelDown")
-        self.assertEqual(status["lastUpdateAt"], "2026-01-06 03:40:00")
+        self.assertEqual(status["lastUpdateAt"], "2026-01-06 03:50:00")
         self.assertIsNone(status["maeS"])
         before, after = healthy.snapshot(at_ns), degraded.snapshot(at_ns)
         self.assertEqual(before["nextReplayT"], after["nextReplayT"])

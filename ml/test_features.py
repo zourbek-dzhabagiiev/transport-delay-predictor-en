@@ -1,6 +1,10 @@
 import unittest
 
-from ml.features import MotionFeatures, TelemetrySample, build_features, parse_timestamp_ns
+from ml.features import (
+    METRES_PER_DEGREE, MotionFeatures, TelemetrySample, build_features, parse_timestamp_ns,
+    segment_features,
+)
+from ml.matching import Stop
 
 
 class BuildFeaturesTest(unittest.TestCase):

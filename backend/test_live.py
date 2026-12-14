@@ -13,7 +13,7 @@ from urllib.request import urlopen
 from backend.api import make_handler
 from backend.live import MAX_SILENCE_S, LiveHandler, LiveSource
 from backend.ndtp import NDTPServer, read_telemetry
-from ml import DATASET, LIVE_MODEL_PATH, PROBABILITY_MODEL_PATH, parse_timestamp_ns
+from ml import DATASET, LIVE_MODEL_PATH, LIVE_PROBABILITY_MODEL_PATH, parse_timestamp_ns
 from scripts.replay_ndtp import handshake, load_track, realtime
 
 
@@ -63,13 +63,19 @@ class LiveSourceTest(unittest.TestCase):
 
     def test_unusable_model_is_reported_at_startup_and_telemetry_keeps_flowing(self):
         model = json.loads(LIVE_MODEL_PATH.read_text(encoding="utf-8"))
-        probability = json.loads(PROBABILITY_MODEL_PATH.read_text(encoding="utf-8"))
-        regression = model["regression"]
+        probability = json.loads(LIVE_PROBABILITY_MODEL_PATH.read_text(encoding="utf-8"))
+        boosted = model["catboost"]
+
+        def damaged(**changes):
+            return {**model, "catboost": {**boosted, **changes}}
+
         broken = {
             "unknown predictor": ({"radius_m": 50, "selected": "bogus"}, probability),
-            "unknown feature": ({**model, "regression": {**regression, "coefficients": {"doors": 1}}}, probability),
-            "text fill value": ({**model, "regression": {**regression, "fill_values": {
-                **regression["fill_values"], "idle_s": "x"}}}, probability),
+            "unknown feature": (damaged(features=["doors", *boosted["features"][1:]]), probability),
+            "text fill value": (damaged(fill_values={**boosted["fill_values"], "idle_s": "x"}), probability),
+            "missing leaf": (damaged(trees=[{**boosted["trees"][0], "leaves": boosted["trees"][0]["leaves"][:-1]}]),
+                             probability),
+            "unknown probability input": (model, {**probability, "input": "doors"}),
             "negative radius": ({**model, "radius_m": -1}, probability),
             "non-finite evaluation": ({**model, "offline_evaluation": {"mae_s": float("nan")}}, probability),
             "missing last probability": (model, {**probability, "probabilities": probability["probabilities"][:-1]}),
