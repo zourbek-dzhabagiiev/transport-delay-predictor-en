@@ -26,10 +26,14 @@ class HistoryDegradationTest(unittest.TestCase):
         vehicle = next(vehicle for vehicle in before["vehicles"] if vehicle["trId"] == 7001)
         self.assertIsNotNone(vehicle["curDevS"])
         self.assertGreater(vehicle["forecastS"], 120)
-        self.assertIn({
+        silent = next(vehicle for vehicle in after["vehicles"] if vehicle["trId"] == 7001)
+        self.assertEqual(silent, {
             **vehicle, "forecastS": None, "probability": None, "target": None, "horizonS": None,
-            **empty_explanation(),
-        }, after["vehicles"])
+            **empty_explanation(), "route": silent["route"],
+        })
+        self.assertTrue(any(point.get("forecast") for point in vehicle["route"]))
+        self.assertFalse(any(point.get("forecast") for point in silent["route"]))
+        self.assertTrue(silent["route"] and silent["devHistory"])
         self.assertTrue(healthy.alerts(at_ns))
         self.assertEqual(degraded.alerts(at_ns), [])
 

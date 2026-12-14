@@ -125,6 +125,9 @@ class LiveSourceTest(unittest.TestCase):
         vehicle, = self.live.snapshot()["vehicles"]
         self.assertEqual(vehicle["trId"], 7001)
         self.assertLessEqual(vehicle["pointT"], "2026-01-06 03:40:00")
+        self.assertTrue(vehicle["devHistory"])
+        self.assertLessEqual(vehicle["devHistory"][-1]["t"], vehicle["pointT"])
+        self.assertTrue(any("delayS" in point for point in vehicle["route"]))
         alerts = self.live.alerts()
         self.assertTrue(alerts)
         self.assertTrue(all(a["forecastS"] > 120 and a["id"].startswith("live:") for a in alerts))
