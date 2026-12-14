@@ -15,7 +15,10 @@ from backend.forecast import HistoryForecasts
 from backend.history import HistorySource, format_timestamp_ns
 from backend.live import LiveHandler, LiveSource
 from backend.ndtp import NDTPServer
-from ml import LIVE_MODEL_PATH, MODEL_PATH, PROBABILITY_MODEL_PATH, empty_explanation, parse_timestamp_ns
+from ml import (
+    LIVE_MODEL_PATH, LIVE_PROBABILITY_MODEL_PATH, MODEL_PATH, PROBABILITY_MODEL_PATH,
+    empty_explanation, parse_timestamp_ns,
+)
 
 
 def replay_time(value: str) -> int:
@@ -125,6 +128,7 @@ def main() -> None:
     parser.add_argument("--model-path", type=Path, default=MODEL_PATH)
     parser.add_argument("--probability-model-path", type=Path, default=PROBABILITY_MODEL_PATH)
     parser.add_argument("--live-model-path", type=Path, default=LIVE_MODEL_PATH)
+    parser.add_argument("--live-probability-model-path", type=Path, default=LIVE_PROBABILITY_MODEL_PATH)
     parser.add_argument("--ndtp-host", default="127.0.0.1")
     parser.add_argument("--ndtp-port", type=int, default=9201)
     args = parser.parse_args()
@@ -133,7 +137,8 @@ def main() -> None:
     forecasts = HistoryForecasts(model_path=args.model_path, probability_model_path=args.probability_model_path)
     api = HistoryAPI(HistorySource(), forecasts)
     at_ns = args.at if args.at is not None else forecasts.first_point_ns
-    live = LiveSource(model_path=args.live_model_path, probability_model_path=args.probability_model_path)
+    live = LiveSource(model_path=args.live_model_path,
+                      probability_model_path=args.live_probability_model_path)
     handler = make_handler(api, at_ns, live)
     with NDTPServer((args.ndtp_host, args.ndtp_port), LiveHandler) as receiver:
         receiver.live = live

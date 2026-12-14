@@ -11,9 +11,10 @@ from typing import Optional
 from backend.alerts import alert_record
 from backend.ndtp import NDTPHandler, Telemetry
 from ml import (
-    DATASET, DEFAULT_RADIUS_M, LIVE_MODEL_PATH, NS_PER_SECOND, PROBABILITY_MODEL_PATH, WINDOW_S,
+    DATASET, DEFAULT_RADIUS_M, LIVE_MODEL_PATH, LIVE_PROBABILITY_MODEL_PATH, NS_PER_SECOND, WINDOW_S,
     LiveMatcher, TelemetrySample, build_features, empty_explanation, explain, format_timestamp_ns,
     load_live_models, load_schedule, load_units, parse_timestamp_ns, predict, route_view,
+    segment_features,
 )
 
 
@@ -24,7 +25,7 @@ LOGGER = logging.getLogger("live")
 
 class LiveSource:
     def __init__(self, dataset_dir: Path = DATASET, model_path: Path = LIVE_MODEL_PATH,
-                 probability_model_path: Path = PROBABILITY_MODEL_PATH, clock=time.monotonic):
+                 probability_model_path: Path = LIVE_PROBABILITY_MODEL_PATH, clock=time.monotonic):
         self._models = None
         self._evaluation = {}
         radius_m = DEFAULT_RADIUS_M
@@ -84,7 +85,9 @@ class LiveSource:
         at_ns = state["T"] * NS_PER_SECOND
         # A broken calculation must not stop telemetry, so the vehicle goes on without it.
         try:
-            row = {**features, "horizon_s": state["horizonS"], **vars(build_features(at_ns, samples))}
+            stops = self._matcher.stops(state["trId"])
+            row = {**features, "horizon_s": state["horizonS"], **vars(build_features(at_ns, samples)),
+                   **segment_features(stops, features["cur_dev_s"], at_ns, state["targetPlannedNs"])}
             delay, probability = predict(row, model, probability_model)
         except Exception:
             LOGGER.exception("Live forecast failed for stop %s", state["targetStopId"])

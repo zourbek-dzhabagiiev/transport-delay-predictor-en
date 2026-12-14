@@ -9,7 +9,7 @@ from typing import Optional
 from backend.history import optional_number
 from ml import (
     DATASET, DEFAULT_RADIUS_M, MODEL_PATH, PROBABILITY_MODEL_PATH, checked_evaluation,
-    empty_explanation, explain, iter_feature_rows, load_fixes, load_schedule, parse_timestamp_ns,
+    empty_explanation, explain, iter_model_rows, load_fixes, load_schedule, parse_timestamp_ns,
     predict, read_models, route_view,
 )
 
@@ -41,7 +41,7 @@ class HistoryForecasts:
         self._schedule = load_schedule(dataset_dir / "validate" / "schedule_plan.csv")
         self._fixes = load_fixes("validate", dataset_dir)
         self._points = {}
-        for row in iter_feature_rows("validate", dataset_dir):
+        for row in iter_model_rows("validate", dataset_dir):
             stop = stops.get((row["tr_id"], row["target_stop_id"], row["target_time_begin"]))
             if stop is not None and 600 < row["horizon_s"] <= 900:
                 key = (parse_timestamp_ns(row["T"]), row["tr_id"])
