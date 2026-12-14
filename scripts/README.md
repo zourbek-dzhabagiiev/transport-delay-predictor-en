@@ -38,7 +38,7 @@
 .venv/bin/python -m scripts.train_regression
 ```
 
-Проверено с Python 3.9.6. Если окружение ещё не создано, выполните `python3 -m venv .venv`, затем `.venv/bin/python -m pip install 'numpy==2.0.2' 'scipy==1.13.1' 'scikit-learn==1.6.1'`.
+Проверено с Python 3.12. Версии зависимостей зафиксированы в [requirements-train.txt](../requirements-train.txt). Если окружение ещё не создано, выполните `python3 -m venv .venv`, затем `.venv/bin/python -m pip install -r requirements-train.txt`. Остальным скриптам и backend нужен только Python 3.10 или новее.
 
 Модель оценивает медиану задержки линейной комбинацией `cur_dev_s`, горизонта и трёх признаков движения. Обучение по медиане минимизирует сумму абсолютных ошибок. Пропуски заменяются медианами соответствующих признаков из 4 434 строк `train`. Признаки и разметка соединяются по `sample_id`, а настройки регрессии заданы до оценки на `test`.
 
@@ -129,7 +129,7 @@ python3 -B -m backend.ndtp
 
 На Linux с Docker можно запустить образ в сети хоста, чтобы эмулятор видел приёмник на `127.0.0.1:9201`:
 
-Без Docker можно извлечь и запустить тот же JAR (нужны Java 17 или новее и `jq`):
+Образ в проекте не запускался: на машине разработки нет Docker и Java. Без Docker можно извлечь и запустить тот же JAR (нужны Java 17 или новее и `jq`):
 
 ```sh
 ndtp_layer=$(tar -xOf "$ndtp_dir/emulator.tar" manifest.json | jq -er '.[0].Layers[-1]')
