@@ -10,10 +10,14 @@ from scripts.train_probability import DELAY_THRESHOLD_S
 MIN_ALERT_PROBABILITY = 0.5
 
 
+def is_alert(delay: Optional[float], probability: Optional[float]) -> bool:
+    return (delay is not None and probability is not None
+            and delay > DELAY_THRESHOLD_S and probability >= MIN_ALERT_PROBABILITY)
+
+
 def alert_record(tr_id: str, forecast: dict) -> Optional[dict]:
     delay = forecast["forecastS"]
-    probability = forecast["probability"]
-    if delay is None or probability is None or delay <= DELAY_THRESHOLD_S or probability < MIN_ALERT_PROBABILITY:
+    if not is_alert(delay, forecast["probability"]):
         return None
     target = forecast["target"]
     return {
@@ -23,7 +27,7 @@ def alert_record(tr_id: str, forecast: dict) -> Optional[dict]:
         "targetAddress": target["address"],
         "curDevS": forecast["curDevS"],
         "forecastS": delay,
-        "pattern": "",
+        "pattern": next(iter(forecast.get("patterns", [])), ""),
     }
 
 

@@ -11,6 +11,7 @@ from typing import Optional
 from urllib.parse import parse_qs, urlsplit
 
 from backend.alerts import HistoryAlerts
+from backend.explain import empty_explanation
 from backend.forecast import HistoryForecasts, MODEL_PATH, PROBABILITY_MODEL_PATH
 from backend.history import HistorySource, format_timestamp_ns
 from backend.live import LIVE_MODEL_PATH, LiveHandler, LiveSource
@@ -50,10 +51,7 @@ class HistoryAPI:
                 "target": None,
                 "horizonS": None,
                 "probability": None,
-                "patterns": [],
-                "reason": None,
-                "problemSegment": None,
-                "recommendation": None,
+                **empty_explanation(),
                 "devHistory": [],
                 "route": [],
             }

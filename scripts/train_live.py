@@ -22,9 +22,9 @@ RADII_M = (30, 50)
 FOLDS = 5
 
 
-def load_fixes(split: str) -> dict[str, list[Fix]]:
+def load_fixes(split: str, dataset_dir: Path = DATASET) -> dict[str, list[Fix]]:
     fixes = defaultdict(list)
-    with (DATASET / split / "traffic.csv").open(encoding="utf-8", newline="") as source:
+    with (dataset_dir / split / "traffic.csv").open(encoding="utf-8", newline="") as source:
         for row in csv.DictReader(source):
             if row["location_valid"] == "True" and row["lat"] and row["lon"]:
                 fixes[row["tr_id"]].append(

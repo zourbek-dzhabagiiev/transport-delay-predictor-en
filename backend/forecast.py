@@ -8,8 +8,11 @@ from math import isfinite
 from pathlib import Path
 from typing import Optional
 
+from backend.explain import empty_explanation, explain
 from backend.history import optional_number
+from backend.matching import DEFAULT_RADIUS_M, load_schedule
 from scripts.build_features import DATASET, iter_feature_rows, parse_timestamp_ns
+from scripts.train_live import load_fixes
 from scripts.train_probability import MODEL_PATH as PROBABILITY_MODEL_PATH, predict_probability
 from scripts.train_regression import MODEL_PATH, predict_delay
 
@@ -46,6 +49,7 @@ class HistoryForecasts:
                 self._points[key] = row, target_stop(row, stop)
         self._times = sorted({at_ns for at_ns, _ in self._points})
         self._predictions = None
+        self._explanations = {}
         self._evaluation = {}
         try:
             with model_path.open(encoding="utf-8") as source:
@@ -59,6 +63,14 @@ class HistoryForecasts:
                 if not isfinite(delay) or not 0 <= probability <= 1:
                     raise ValueError("Invalid forecast or probability")
                 predictions[key] = delay, probability
+            schedule = load_schedule(dataset_dir / "validate" / "schedule_plan.csv")
+            fixes = load_fixes("validate", dataset_dir)
+            explanations = {}
+            for (at_ns, tr_id), (row, _) in self._points.items():
+                explanations[at_ns, tr_id] = explain(
+                    *predictions[at_ns, tr_id], row, model,
+                    schedule.get(tr_id, ()), fixes.get(tr_id, []), at_ns, DEFAULT_RADIUS_M,
+                )
             evaluation = model.get("offline_evaluation", {})
             if not isinstance(evaluation, dict) or any(
                 value is not None and not isfinite(value)
@@ -69,6 +81,7 @@ class HistoryForecasts:
             logging.getLogger(__name__).warning("Forecast model unavailable: %s", error)
         else:
             self._predictions = predictions
+            self._explanations = explanations
             self._evaluation = evaluation
 
     @property
@@ -101,6 +114,7 @@ class HistoryForecasts:
             "probability": probability,
             "target": target if delay is not None else None,
             "horizonS": row["horizon_s"] if delay is not None else None,
+            **(self._explanations.get(key) or empty_explanation()),
         }
 
     def offline_evaluation(self) -> dict:

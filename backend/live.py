@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Optional
 
 from backend.alerts import alert_record
+from backend.explain import empty_explanation, explain
 from backend.history import format_timestamp_ns
 from backend.matching import DEFAULT_RADIUS_M, LiveMatcher, load_schedule, load_units
 from backend.ndtp import NDTPHandler, Telemetry
@@ -72,7 +73,7 @@ class LiveSource:
             last_fix_ns = previous.get("last_fix_ns")
             if event.location_valid:
                 last_fix_ns = max(last_fix_ns or event_ns, event_ns)
-            forecast = self._forecast(state, samples)
+            forecast = self._forecast(state, samples, event.unit_id)
             self._vehicles[state["trId"]] = {
                 "at_ns": at_ns, "packet": packet, "last_fix_ns": last_fix_ns,
                 "state": state, "forecast": forecast, "heard_at": self._clock(),
@@ -80,12 +81,13 @@ class LiveSource:
             self._record_alert(state["trId"], at_ns, forecast)
             return state
 
-    def _forecast(self, state: dict, samples: list) -> dict:
+    def _forecast(self, state: dict, samples: list, unit_id: int) -> dict:
         features = state.get("features")
         forecast = {
             "curDevS": features["cur_dev_s"] if features else None,
             "forecastS": None, "probability": None, "target": None, "horizonS": None,
             "liveStatus": state["status"],
+            **empty_explanation(),
         }
         if state["status"] != "ready" or self._models is None:
             return forecast
@@ -100,6 +102,8 @@ class LiveSource:
             return forecast
         return {
             **forecast,
+            **explain(delay, probability, row, model, *self._matcher.track(unit_id, state["trId"]),
+                      at_ns, self._matcher.radius_m),
             "forecastS": delay,
             "probability": probability,
             "horizonS": state["horizonS"],
@@ -141,7 +145,8 @@ class LiveSource:
         forecast = entry["forecast"]
         if self._silent(entry):
             forecast = {**forecast, "forecastS": None, "probability": None,
-                        "target": None, "horizonS": None, "liveStatus": "no_signal"}
+                        "target": None, "horizonS": None, "liveStatus": "no_signal",
+                        **empty_explanation()}
         return {
             "trId": int(tr_id),
             "pointT": format_timestamp_ns(entry["at_ns"]),
@@ -152,10 +157,6 @@ class LiveSource:
             "speedKmh": packet.speed_kmh if valid else None,
             "lastFixAt": (format_timestamp_ns(entry["last_fix_ns"])
                           if entry["last_fix_ns"] is not None else None),
-            "patterns": [],
-            "reason": None,
-            "problemSegment": None,
-            "recommendation": None,
             "devHistory": [],
             "route": [],
             **forecast,

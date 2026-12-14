@@ -140,6 +140,14 @@ class LiveMatcher:
             self._latest[event.unit_id] = at_ns
             return {"unitId": event.unit_id, "trId": tr_id, **self._state(tr_id, fixes, at_ns)}
 
+    @property
+    def radius_m(self) -> float:
+        return self._radius_m
+
+    def track(self, unit_id: int, tr_id: str) -> tuple[tuple, list]:
+        with self._lock:
+            return self._schedule.get(tr_id, ()), list(self._fixes[unit_id])
+
     def _state(self, tr_id: str, fixes: list, at_ns: int) -> dict:
         state = {"T": at_ns // NS_PER_SECOND}
         if not fixes or at_ns - fixes[-1].at_ns > MAX_GPS_AGE_NS:
