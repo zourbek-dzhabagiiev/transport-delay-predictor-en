@@ -27,3 +27,5 @@ npm --prefix frontend run dev
 | [backend/](backend/) | Воспроизведение телеметрии, расчёт прогноза и исторический API |
 | [dataset/](dataset/) | Входные CSV, размеченные выборки и части архива эмулятора NDTP |
 | [models/](models/) и [scripts/](scripts/) | Сохранённая модель, обучение, оценка и генерация [submission.csv](submission.csv) |
+
+Команды для проверки API, воспроизведения метрик и проверки CSV есть в [руководстве по скриптам](scripts/README.md). Там же описано, как [проверить приём NDTP](scripts/README.md#приём-живой-телеметрии-ndtp-t11), запустив эмулятор через Docker или напрямую из JAR.
