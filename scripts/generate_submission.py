@@ -7,7 +7,7 @@ from math import isfinite
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from ml import DATASET, MODEL_PATH, POINT_FILES, iter_feature_rows, predict_delay
+from ml import DATASET, MODEL_PATH, POINT_FILES, iter_model_rows, predict_delay
 
 
 COLUMNS = ["sample_id", "prediction"]
@@ -58,7 +58,7 @@ def generate_submission(path: Path) -> tuple[int, int]:
             writer.writerow(COLUMNS)
             writer.writerows(
                 (row["sample_id"], predict_delay(row, model))
-                for row in iter_feature_rows("validate")
+                for row in iter_model_rows("validate")
             )
         counts = check_submission(staged)
         staged.replace(path)
