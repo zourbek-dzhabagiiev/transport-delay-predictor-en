@@ -2,19 +2,16 @@
 
 from bisect import bisect_right
 import csv
-import json
 import logging
-from math import isfinite
 from pathlib import Path
 from typing import Optional
 
-from backend.explain import empty_explanation, explain
 from backend.history import optional_number
-from backend.matching import DEFAULT_RADIUS_M, load_schedule
-from scripts.build_features import DATASET, iter_feature_rows, parse_timestamp_ns
-from scripts.train_live import load_fixes
-from scripts.train_probability import MODEL_PATH as PROBABILITY_MODEL_PATH, predict_probability
-from scripts.train_regression import MODEL_PATH, predict_delay
+from ml import (
+    DATASET, DEFAULT_RADIUS_M, MODEL_PATH, PROBABILITY_MODEL_PATH, checked_evaluation,
+    empty_explanation, explain, iter_feature_rows, load_fixes, load_schedule, parse_timestamp_ns,
+    predict, read_models,
+)
 
 
 def load_stops(path: Path) -> dict:
@@ -37,16 +34,6 @@ def target_stop(row: dict, stop: dict) -> dict:
     }
 
 
-def checked_evaluation(model: dict) -> dict:
-    evaluation = model.get("offline_evaluation", {})
-    if not isinstance(evaluation, dict) or any(
-        value is not None and not isfinite(value)
-        for value in (evaluation.get("mae_s"), evaluation.get("baseline_mae_s"))
-    ):
-        raise ValueError("Invalid offline evaluation")
-    return evaluation
-
-
 class HistoryForecasts:
     def __init__(self, dataset_dir: Path = DATASET, model_path: Path = MODEL_PATH,
                  probability_model_path: Path = PROBABILITY_MODEL_PATH):
@@ -62,17 +49,10 @@ class HistoryForecasts:
         self._explanations = {}
         self._evaluation = {}
         try:
-            with model_path.open(encoding="utf-8") as source:
-                model = json.load(source)
-            with probability_model_path.open(encoding="utf-8") as source:
-                probability_model = json.load(source)
+            model, probability_model = read_models(model_path, probability_model_path)
             predictions = {}
             for key, (row, _) in self._points.items():
-                delay = predict_delay(row, model)
-                probability = predict_probability(float(row["cur_dev_s"]), probability_model)
-                if not isfinite(delay) or not 0 <= probability <= 1:
-                    raise ValueError("Invalid forecast or probability")
-                predictions[key] = delay, probability
+                predictions[key] = predict(row, model, probability_model)
             schedule = load_schedule(dataset_dir / "validate" / "schedule_plan.csv")
             fixes = load_fixes("validate", dataset_dir)
             explanations = {}

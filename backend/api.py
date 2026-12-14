@@ -11,12 +11,11 @@ from typing import Optional
 from urllib.parse import parse_qs, urlsplit
 
 from backend.alerts import HistoryAlerts
-from backend.explain import empty_explanation
-from backend.forecast import HistoryForecasts, MODEL_PATH, PROBABILITY_MODEL_PATH
+from backend.forecast import HistoryForecasts
 from backend.history import HistorySource, format_timestamp_ns
-from backend.live import LIVE_MODEL_PATH, LiveHandler, LiveSource
+from backend.live import LiveHandler, LiveSource
 from backend.ndtp import NDTPServer
-from scripts.build_features import parse_timestamp_ns
+from ml import LIVE_MODEL_PATH, MODEL_PATH, PROBABILITY_MODEL_PATH, empty_explanation, parse_timestamp_ns
 
 
 def replay_time(value: str) -> int:

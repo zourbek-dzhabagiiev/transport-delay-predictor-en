@@ -8,11 +8,9 @@ from pathlib import Path
 from statistics import mean
 from tempfile import TemporaryDirectory
 
-from scripts.build_features import DATASET, POINT_FILES
+from ml import DATASET, DELAY_THRESHOLD_S, POINT_FILES, PROBABILITY_MODEL_PATH, predict_probability
 
 
-MODEL_PATH = DATASET.parent / "models" / "delay_probability.json"
-DELAY_THRESHOLD_S = 120
 BIN_UPPER_BOUNDS_S = (0, 60, 120, 180)
 
 
@@ -35,14 +33,9 @@ def fit_probability(outcomes: list[tuple[float, bool]], baseline: float) -> dict
     }
 
 
-def predict_probability(cur_dev_s: float, model: dict) -> float:
-    index = bisect_left(model["cur_dev_upper_bounds_s"], cur_dev_s)
-    return model["probabilities"][index]
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model-out", type=Path, default=MODEL_PATH)
+    parser.add_argument("--model-out", type=Path, default=PROBABILITY_MODEL_PATH)
     args = parser.parse_args()
 
     train = load_outcomes("train")

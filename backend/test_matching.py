@@ -1,9 +1,8 @@
 import io
 import unittest
 
-from backend.matching import TRACK_RETENTION_NS, LiveMatcher, Stop
 from backend.ndtp import Telemetry, read_telemetry
-from scripts.build_features import NS_PER_SECOND
+from ml import NS_PER_SECOND, TRACK_RETENTION_NS, LiveMatcher, Stop
 from scripts.replay_ndtp import handshake, realtime
 
 

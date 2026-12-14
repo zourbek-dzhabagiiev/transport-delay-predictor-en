@@ -8,10 +8,9 @@ from pathlib import Path
 from statistics import mean, median
 from tempfile import TemporaryDirectory
 
-from scripts.build_features import DATASET, POINT_FILES, iter_feature_rows
+from ml import DATASET, MODEL_PATH, POINT_FILES, feature_value, iter_feature_rows, predict_delay
 
 
-MODEL_PATH = DATASET.parent / "models" / "delay_regression.json"
 FEATURES = ("cur_dev_s", "horizon_s", "mean_speed_kmh", "idle_s", "gps_age_s")
 CANDIDATES = ("zero", "cur_dev_s", "median_regression")
 
@@ -20,11 +19,6 @@ def load_labeled_rows(split: str) -> list[tuple[dict, float]]:
     with (DATASET / POINT_FILES[split]).open(encoding="utf-8", newline="") as source:
         delays = {row["sample_id"]: float(row["target_delay_s"]) for row in csv.DictReader(source)}
     return [(row, delays[row["sample_id"]]) for row in iter_feature_rows(split)]
-
-
-def feature_value(row: dict, name: str, fill_values: dict) -> float:
-    value = row[name]
-    return fill_values[name] if value is None else float(value)
 
 
 def fit_regression(labeled_rows: list[tuple[dict, float]], features: tuple = FEATURES) -> dict:
@@ -44,22 +38,6 @@ def fit_regression(labeled_rows: list[tuple[dict, float]], features: tuple = FEA
         "coefficients": dict(zip(features, regression.coef_.tolist())),
         "fill_values": fill_values,
     }
-
-
-def predict_delay(row: dict, model: dict) -> float:
-    """Predict a signed delay in seconds from a feature row and a saved model."""
-    selected = model["selected"]
-    if selected == "zero":
-        return 0.0
-    if selected == "cur_dev_s":
-        return float(row["cur_dev_s"])
-    if selected != "median_regression":
-        raise ValueError(f"Unknown predictor: {selected}")
-    regression = model["regression"]
-    return regression["intercept"] + sum(
-        coefficient * feature_value(row, name, regression["fill_values"])
-        for name, coefficient in regression["coefficients"].items()
-    )
 
 
 def main() -> None:

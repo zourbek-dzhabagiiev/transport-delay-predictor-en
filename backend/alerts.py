@@ -3,16 +3,7 @@
 from bisect import bisect_right
 from typing import Optional
 
-from scripts.build_features import parse_timestamp_ns
-from scripts.train_probability import DELAY_THRESHOLD_S
-
-
-MIN_ALERT_PROBABILITY = 0.5
-
-
-def is_alert(delay: Optional[float], probability: Optional[float]) -> bool:
-    return (delay is not None and probability is not None
-            and delay > DELAY_THRESHOLD_S and probability >= MIN_ALERT_PROBABILITY)
+from ml import is_alert, parse_timestamp_ns
 
 
 def alert_record(tr_id: str, forecast: dict) -> Optional[dict]:

@@ -11,9 +11,9 @@ from unittest.mock import patch
 from urllib.request import urlopen
 
 from backend.api import make_handler
-from backend.live import LIVE_MODEL_PATH, MAX_SILENCE_S, PROBABILITY_MODEL_PATH, LiveHandler, LiveSource
+from backend.live import MAX_SILENCE_S, LiveHandler, LiveSource
 from backend.ndtp import NDTPServer, read_telemetry
-from scripts.build_features import DATASET, parse_timestamp_ns
+from ml import DATASET, LIVE_MODEL_PATH, PROBABILITY_MODEL_PATH, parse_timestamp_ns
 from scripts.replay_ndtp import handshake, load_track, realtime
 
 
@@ -90,7 +90,7 @@ class LiveSourceTest(unittest.TestCase):
                 self.assertIsNone(vehicle["forecastS"])
 
     def test_failed_forecast_is_logged_and_the_connection_survives(self):
-        with patch("backend.live.predict_delay", side_effect=ZeroDivisionError), \
+        with patch("ml.inference.predict_delay", side_effect=ZeroDivisionError), \
                 self.assertLogs("live", "ERROR"):
             self.send_over_tcp(self.events)
         self.assertIsNone(self.assert_followed_to_the_end()["forecastS"])

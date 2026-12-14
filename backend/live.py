@@ -1,60 +1,25 @@
 """Turn NDTP events into live snapshots, forecasts and alerts."""
 
-import json
 import logging
 import threading
 import time
 from bisect import bisect_left, insort
-from math import inf, isfinite
 from operator import attrgetter
 from pathlib import Path
 from typing import Optional
 
 from backend.alerts import alert_record
-from backend.explain import empty_explanation, explain, factors
-from backend.forecast import checked_evaluation
-from backend.history import format_timestamp_ns
-from backend.matching import DEFAULT_RADIUS_M, LiveMatcher, load_schedule, load_units
 from backend.ndtp import NDTPHandler, Telemetry
-from scripts.build_features import (
-    DATASET, NS_PER_SECOND, WINDOW_S, TelemetrySample, build_features, parse_timestamp_ns,
+from ml import (
+    DATASET, DEFAULT_RADIUS_M, LIVE_MODEL_PATH, NS_PER_SECOND, PROBABILITY_MODEL_PATH, WINDOW_S,
+    LiveMatcher, TelemetrySample, build_features, empty_explanation, explain, format_timestamp_ns,
+    load_live_models, load_schedule, load_units, parse_timestamp_ns, predict,
 )
-from scripts.train_live import MODEL_PATH as LIVE_MODEL_PATH
-from scripts.train_probability import MODEL_PATH as PROBABILITY_MODEL_PATH, predict_probability
-from scripts.train_regression import predict_delay
 
 
 # Silence is measured on the server clock: replayed tracks carry old packet times.
 MAX_SILENCE_S = 120
 LOGGER = logging.getLogger("live")
-
-
-def predict(row: dict, model: dict, probability_model: dict) -> tuple[float, float]:
-    delay = predict_delay(row, model)
-    probability = predict_probability(row["cur_dev_s"], probability_model)
-    if not isfinite(delay) or not 0 <= probability <= 1:
-        raise ValueError("Invalid forecast or probability")
-    return delay, probability
-
-
-def load_models(model_path: Path, probability_model_path: Path) -> tuple[dict, dict, float, dict]:
-    with model_path.open(encoding="utf-8") as source:
-        model = json.load(source)
-    with probability_model_path.open(encoding="utf-8") as source:
-        probability_model = json.load(source)
-    radius_m = float(model["radius_m"])
-    if not isfinite(radius_m) or radius_m <= 0:
-        raise ValueError("Invalid matching radius")
-    # Without recorded points to replay, probe rows stand in for them: one with numbers,
-    # one without motion data, and a deviation for every probability bin.
-    observed = dict.fromkeys(("cur_dev_s", "median_dev_s", "dev_age_s", "overdue_s",
-                              "horizon_s", "mean_speed_kmh", "idle_s", "gps_age_s"), 1.0)
-    silent = {**observed, **vars(build_features(0, []))}
-    for row in (observed, silent):
-        factors(row, model, predict(row, model, probability_model)[0])
-    for bound in (*probability_model["cur_dev_upper_bounds_s"], inf):
-        predict({**observed, "cur_dev_s": bound}, {"selected": "zero"}, probability_model)
-    return model, probability_model, radius_m, dict(checked_evaluation(model))
 
 
 class LiveSource:
@@ -64,7 +29,7 @@ class LiveSource:
         self._evaluation = {}
         radius_m = DEFAULT_RADIUS_M
         try:
-            model, probability_model, radius_m, self._evaluation = load_models(model_path, probability_model_path)
+            model, probability_model, radius_m, self._evaluation = load_live_models(model_path, probability_model_path)
             self._models = model, probability_model
         except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
             LOGGER.warning("Live forecast model unavailable: %s", error)

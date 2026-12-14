@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.build_features import MotionFeatures, TelemetrySample, build_features, parse_timestamp_ns
+from ml.features import MotionFeatures, TelemetrySample, build_features, parse_timestamp_ns
 
 
 class BuildFeaturesTest(unittest.TestCase):

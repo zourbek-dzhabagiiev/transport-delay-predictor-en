@@ -7,8 +7,7 @@ from math import isfinite
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from scripts.build_features import DATASET, POINT_FILES, iter_feature_rows
-from scripts.train_regression import MODEL_PATH, predict_delay
+from ml import DATASET, MODEL_PATH, POINT_FILES, iter_feature_rows, predict_delay
 
 
 COLUMNS = ["sample_id", "prediction"]

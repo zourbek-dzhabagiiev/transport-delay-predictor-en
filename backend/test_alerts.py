@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 
 from backend.alerts import HistoryAlerts
-from scripts.build_features import parse_timestamp_ns
+from ml import parse_timestamp_ns
 
 
 class HistoryAlertsTest(unittest.TestCase):

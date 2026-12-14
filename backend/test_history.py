@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from backend.history import HistorySource
-from scripts.build_features import parse_timestamp_ns
+from ml import parse_timestamp_ns
 
 
 class HistorySourceTest(unittest.TestCase):

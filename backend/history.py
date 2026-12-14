@@ -6,12 +6,11 @@ import json
 from bisect import bisect_right
 from collections import defaultdict
 from dataclasses import asdict, dataclass
-from datetime import timedelta
 from math import isfinite
 from pathlib import Path
 from typing import Optional
 
-from scripts.build_features import DATASET, EPOCH, NS_PER_SECOND, parse_timestamp_ns
+from ml import DATASET, NS_PER_SECOND, format_timestamp_ns, parse_timestamp_ns
 
 
 DEFAULT_TRAFFIC = DATASET / "validate" / "traffic.csv"
@@ -79,12 +78,6 @@ class HistorySource:
         times, timestamps = self._fixes_by_vehicle.get(tr_id, ((), ()))
         end = bisect_right(times, at_ns)
         return timestamps[end - 1] if end else None
-
-
-def format_timestamp_ns(at_ns: int) -> str:
-    seconds, fraction = divmod(at_ns, NS_PER_SECOND)
-    whole = (EPOCH + timedelta(seconds=seconds)).isoformat(sep=" ")
-    return f"{whole}.{fraction:09d}" if fraction else whole
 
 
 def main() -> None:

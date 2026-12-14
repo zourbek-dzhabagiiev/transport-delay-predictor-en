@@ -1,18 +1,17 @@
 """Train the delay regression on deviations that are observable from GPS at time T."""
 
 import argparse
-import csv
 import json
-from collections import defaultdict
 from pathlib import Path
 from statistics import mean
 
-from backend.matching import MAX_PASS_AGE_S, Fix, deviation_features, detect_passes, load_schedule
-from scripts.build_features import DATASET, parse_timestamp_ns
-from scripts.train_regression import fit_regression, load_labeled_rows, predict_delay
+from ml import (
+    DATASET, LIVE_MODEL_PATH, MAX_PASS_AGE_S, deviation_features, detect_passes, load_fixes,
+    load_schedule, parse_timestamp_ns, predict_delay,
+)
+from scripts.train_regression import fit_regression, load_labeled_rows
 
 
-MODEL_PATH = DATASET.parent / "models" / "delay_regression_live.json"
 MOTION = ("horizon_s", "mean_speed_kmh", "idle_s", "gps_age_s")
 FEATURE_SETS = {
     "base": ("cur_dev_s", *MOTION),
@@ -20,19 +19,6 @@ FEATURE_SETS = {
 }
 RADII_M = (30, 50)
 FOLDS = 5
-
-
-def load_fixes(split: str, dataset_dir: Path = DATASET) -> dict[str, list[Fix]]:
-    fixes = defaultdict(list)
-    with (dataset_dir / split / "traffic.csv").open(encoding="utf-8", newline="") as source:
-        for row in csv.DictReader(source):
-            if row["location_valid"] == "True" and row["lat"] and row["lon"]:
-                fixes[row["tr_id"]].append(
-                    Fix(parse_timestamp_ns(row["event_time"]), float(row["lat"]), float(row["lon"]))
-                )
-    for entries in fixes.values():
-        entries.sort()
-    return fixes
 
 
 def live_rows(split: str, radius_m: float) -> list[tuple[dict, float]]:
@@ -69,7 +55,7 @@ def cross_validate(rows: list, names: tuple) -> float:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model-out", type=Path, default=MODEL_PATH)
+    parser.add_argument("--model-out", type=Path, default=LIVE_MODEL_PATH)
     args = parser.parse_args()
 
     train = {radius: live_rows("train", radius) for radius in RADII_M}

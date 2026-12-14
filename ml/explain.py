@@ -3,10 +3,9 @@
 from bisect import bisect_left, bisect_right
 from operator import attrgetter
 
-from backend.alerts import is_alert
-from backend.history import format_timestamp_ns
-from backend.matching import MAX_PASS_AGE_S, RECENT_PASSES, deviation_features, detect_passes
-from scripts.build_features import NS_PER_SECOND
+from ml.features import NS_PER_SECOND, format_timestamp_ns
+from ml.matching import MAX_PASS_AGE_S, RECENT_PASSES, deviation_features, detect_passes
+from ml.models import is_alert
 
 
 GROWTH_S = 60

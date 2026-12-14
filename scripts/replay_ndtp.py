@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from backend.ndtp import CONNECTION_REQUEST, NAV_CELL, NPH, NPL, Telemetry, crc16_modbus
-from scripts.build_features import DATASET, NS_PER_SECOND, parse_timestamp_ns
+from ml import DATASET, NS_PER_SECOND, parse_timestamp_ns
 
 
 def frame(unit_id: int, service_id: int, message_type: int, body: bytes, request_id: int) -> bytes:

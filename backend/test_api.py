@@ -3,9 +3,9 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from backend.api import HistoryAPI, replay_time
-from backend.explain import empty_explanation
 from backend.forecast import HistoryForecasts
 from backend.history import HistorySource
+from ml import empty_explanation
 
 
 class HistoryDegradationTest(unittest.TestCase):
