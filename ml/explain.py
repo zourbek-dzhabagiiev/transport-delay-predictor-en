@@ -5,7 +5,7 @@ from operator import attrgetter
 
 from ml.features import NS_PER_SECOND, format_timestamp_ns
 from ml.matching import MAX_PASS_AGE_S, RECENT_PASSES, deviation_features, detect_passes
-from ml.models import is_alert
+from ml.models import contributions, is_alert
 
 
 GROWTH_S = 60
@@ -41,25 +41,25 @@ FACTOR_LABELS = {
     "mean_speed_kmh": lambda v: f"Средняя скорость за 5 минут {round(v)} км/ч",
     "idle_s": lambda v: f"Стоянка за 5 минут: {duration(v)}",
     "gps_age_s": lambda v: f"Достоверные координаты получены {duration(v)} назад",
+    "seg_stops": lambda v: f"Остановок по плану впереди, вместе с целевой: {round(v)}",
+    "seg_dist_m": lambda v: f"До целевой остановки по плану {v / 1000:.1f} км".replace(".", ","),
+    "seg_max_gap_s": lambda v: f"Самый долгий плановый перегон впереди: {duration(v)}",
+    "seg_speed_kmh": lambda v: f"Плановая скорость на участке {round(v)} км/ч",
 }
 
 
 def factors(row: dict, model: dict, delay_s: float) -> list[dict]:
-    """Split a linear forecast into per-observation effects against the model's typical values."""
-    if model["selected"] != "median_regression":
+    """Show how much each observation moves the forecast away from the model's typical case."""
+    effects = contributions(row, model)
+    if not effects:
         return []
-    regression = model["regression"]
     items = []
-    for name, coefficient in regression["coefficients"].items():
-        value = row.get(name)
-        if name not in FACTOR_LABELS or value is None or value == "":
-            continue
-        effect = round(coefficient * (float(value) - regression["fill_values"][name]))
-        if abs(effect) >= MIN_EFFECT_S:
-            items.append({"label": FACTOR_LABELS[name](float(value)), "effectS": effect})
+    for name, effect in effects.items():
+        if name in FACTOR_LABELS and abs(round(effect)) >= MIN_EFFECT_S:
+            items.append({"label": FACTOR_LABELS[name](float(row[name])), "effectS": round(effect)})
     items.sort(key=lambda item: -abs(item["effectS"]))
     base = round(delay_s) - sum(item["effectS"] for item in items)
-    return [*items, {"label": "Базовый уровень модели с учётом горизонта и мелких вкладов", "effectS": base}]
+    return [*items, {"label": "Остальное: базовый уровень, горизонт и совместное влияние входов", "effectS": base}]
 
 
 def name(stop) -> str:

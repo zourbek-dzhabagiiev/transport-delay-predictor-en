@@ -5,12 +5,13 @@ import threading
 from bisect import bisect_left, bisect_right, insort
 from collections import defaultdict
 from dataclasses import dataclass
-from math import cos, hypot, radians
 from pathlib import Path
 from statistics import median
-from typing import Optional
+from typing import Iterator, Optional
 
-from ml.features import DATASET, NS_PER_SECOND, parse_timestamp_ns
+from ml.features import (
+    DATASET, NS_PER_SECOND, distance_m, iter_feature_rows, parse_timestamp_ns, segment_features,
+)
 
 
 MATCH_WINDOW_NS = 600 * NS_PER_SECOND
@@ -19,7 +20,6 @@ MAX_PASS_AGE_S = 1800
 # The median deviation uses the last passes, which can be hours apart around a layover.
 TRACK_RETENTION_NS = 6 * 3600 * NS_PER_SECOND
 RECENT_PASSES = 5
-METRES_PER_DEGREE = 111_320
 DEFAULT_RADIUS_M = 50
 
 
@@ -55,6 +55,18 @@ def load_schedule(path: Path) -> dict[str, tuple[Stop, ...]]:
     }
 
 
+def iter_model_rows(split: str, dataset_dir: Path = DATASET) -> Iterator[dict]:
+    """Feature rows of the dataset points with the planned segment added."""
+    name = "schedule_plan.csv" if split == "validate" else "schedule.csv"
+    schedule = load_schedule(dataset_dir / split / name)
+    for row in iter_feature_rows(split, dataset_dir):
+        segment = segment_features(
+            schedule.get(row["tr_id"], ()), float(row["cur_dev_s"]),
+            parse_timestamp_ns(row["T"]), parse_timestamp_ns(row["target_time_begin"]),
+        )
+        yield {**row, **segment}
+
+
 def load_units(path: Path) -> dict[int, str]:
     with path.open(encoding="utf-8", newline="") as source:
         return {int(row["unit_id"]): row["tr_id"] for row in csv.DictReader(source)}
@@ -71,12 +83,6 @@ def load_fixes(split: str, dataset_dir: Path = DATASET) -> dict[str, list[Fix]]:
     for entries in fixes.values():
         entries.sort()
     return fixes
-
-
-def distance_m(stop: Stop, fix: Fix) -> float:
-    return METRES_PER_DEGREE * hypot(
-        stop.lat - fix.lat, (stop.lon - fix.lon) * cos(radians(stop.lat))
-    )
 
 
 def detect_passes(stops: tuple, fixes: list, at_ns: int, radius_m: float) -> list[tuple[Stop, int]]:
@@ -155,6 +161,9 @@ class LiveMatcher:
     @property
     def radius_m(self) -> float:
         return self._radius_m
+
+    def stops(self, tr_id: str) -> tuple:
+        return self._schedule.get(tr_id, ())
 
     def track(self, unit_id: int, tr_id: str) -> tuple[tuple, list]:
         with self._lock:

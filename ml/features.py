@@ -1,11 +1,12 @@
 """Build motion features from telemetry available at a forecast point."""
 
 import csv
+from bisect import bisect_right
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from itertools import groupby
-from math import isfinite
+from math import cos, hypot, isfinite, radians
 from operator import attrgetter
 from pathlib import Path
 from statistics import mean, median
@@ -23,6 +24,7 @@ WINDOW_S = 300
 IDLE_SPEED_KMH = 2
 MAX_OBSERVED_GAP_S = 30
 NS_PER_SECOND = 1_000_000_000
+METRES_PER_DEGREE = 111_320
 EPOCH = datetime(1970, 1, 1)
 
 
@@ -81,6 +83,31 @@ def build_features(at_ns: int, samples: Iterable[TelemetrySample]) -> MotionFeat
         idle_s=idle_s,
         gps_age_s=(at_ns - last_gps_at) / NS_PER_SECOND if last_gps_at is not None else None,
     )
+
+
+def distance_m(start, end) -> float:
+    return METRES_PER_DEGREE * hypot(
+        start.lat - end.lat, (start.lon - end.lon) * cos(radians(start.lat))
+    )
+
+
+def segment_features(stops, cur_dev_s: float, at_ns: int, target_ns: int) -> dict:
+    """Describe the planned path still ahead: from where the plan and deviation put the vehicle to the target."""
+    position_ns = at_ns - round(cur_dev_s * NS_PER_SECOND)
+    first = bisect_right(stops, position_ns, key=attrgetter("planned_ns"))
+    last = bisect_right(stops, target_ns, key=attrgetter("planned_ns"))
+    path = stops[max(first - 1, 0):last] if last > first else ()
+    legs = list(zip(path, path[1:]))
+    distance = sum(distance_m(start, end) for start, end in legs)
+    duration_s = (path[-1].planned_ns - path[0].planned_ns) / NS_PER_SECOND if path else 0
+    return {
+        "seg_stops": max(last - first, 0),
+        "seg_dist_m": float(distance),
+        "seg_max_gap_s": max(
+            ((end.planned_ns - start.planned_ns) / NS_PER_SECOND for start, end in legs), default=0.0
+        ),
+        "seg_speed_kmh": distance / duration_s * 3.6 if duration_s else None,
+    }
 
 
 def parse_timestamp_ns(value: str) -> int:
