@@ -16,8 +16,8 @@ export function DeviationChart({ history, forecastS }: { history: DevPoint[]; fo
   const last = history[history.length - 1]
   return (
     <figure className="chart">
-      <figcaption className="caption">Задержка, с (факт и прогноз)</figcaption>
-      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Задержка: сейчас ${last.devS} с${forecastS === null ? '' : `, прогноз ${forecastS} с`}`}>
+      <figcaption className="caption">Задержка, с (факт по GPS и прогноз)</figcaption>
+      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Задержка: на последней остановке по GPS ${last.devS} с${forecastS === null ? '' : `, прогноз ${forecastS} с`}`}>
         <line x1="0" x2={w} y1={y(0)} y2={y(0)} stroke="var(--hairline)" />
         <polyline points={line} fill="none" stroke="var(--ink)" strokeWidth="2" />
         {forecastS !== null && (
@@ -26,7 +26,7 @@ export function DeviationChart({ history, forecastS }: { history: DevPoint[]; fo
       </svg>
       <div className="chart__axis caption">
         <span>{hhmm(history[0].t)}</span>
-        <span>{hhmm(last.t)} сейчас</span>
+        <span>{hhmm(last.t)}{forecastS === null ? '' : ', дальше прогноз'}</span>
       </div>
     </figure>
   )

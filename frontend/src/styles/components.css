@@ -65,7 +65,7 @@
 .skeleton-row span { background: var(--hairline); border-radius: 999px; height: 12px; align-self: center; opacity: 0.7; }
 
 /* Map Legend */
-.legend { position: absolute; right: var(--space-3); bottom: var(--space-3); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: var(--space-3); font-size: 13px; }
+.legend { position: absolute; right: var(--space-3); bottom: 36px; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: var(--space-3); font-size: 13px; }
 .legend ul { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: 4px; }
 .legend li { display: flex; align-items: center; gap: var(--space-2); }
 

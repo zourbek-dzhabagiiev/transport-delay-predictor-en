@@ -5,6 +5,8 @@ import type { Vehicle } from '../../types/domain'
 import MapView from './MapView'
 
 const placed = vi.hoisted(() => [] as [number, number][])
+type Feature = { properties: Record<string, unknown>; geometry: { coordinates: [number, number][] } }
+const sources = vi.hoisted(() => ({}) as Record<string, unknown[]>)
 
 // В jsdom нет WebGL, поэтому карта подменена; проверка координат остаётся настоящей.
 vi.mock('maplibre-gl', async (importOriginal) => {
@@ -13,7 +15,8 @@ vi.mock('maplibre-gl', async (importOriginal) => {
     addControl() {}
     once(_: string, done: () => void) { done() }
     getSource() { return undefined }
-    addSource(_: string, source: { data: { features: { geometry: { coordinates: [number, number][] } }[] } }) {
+    addSource(id: string, source: { data: { features: Feature[] } }) {
+      sources[id] = source.data.features
       source.data.features.forEach((f) => f.geometry.coordinates.forEach((c) => real.LngLat.convert(c)))
     }
     addLayer() {}
@@ -48,6 +51,19 @@ describe('MapView', () => {
     broken.problemPath = [{ lat: 55, lon: 37 }, { lat: 429.5, lon: 37 }, { lat: 55.1, lon: 37.1 }]
     render(<MapView vehicles={[broken, vehicle(2, 55.75, 37.6)]} selectedTrId={1} />)
     expect(placed).toEqual([[37.6, 55.75]])
+  })
+
+  it('красит участки по задержке и не рисует проблемный участок без алерта', () => {
+    const v = vehicle(1, 55.75, 37.6)
+    v.target = { stopId: 's', address: 'В', lat: 55.2, lon: 37.2, plannedAt: '2026-01-06 03:12:00' }
+    v.route = [
+      { lat: 55, lon: 37, address: 'А' },
+      { lat: 55.1, lon: 37.1, address: 'Б', delayS: 30 },
+      { lat: 55.2, lon: 37.2, address: 'В', delayS: 400, forecast: true },
+    ]
+    render(<MapView vehicles={[v]} selectedTrId={1} />)
+    expect((sources.routes as Feature[]).map((f) => [f.properties.risk, f.properties.forecast])).toEqual([['low', false], ['high', true]])
+    expect(sources.problem).toEqual([])
   })
 })
 

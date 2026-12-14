@@ -15,6 +15,7 @@ export function withoutForecast(snapshot: Snapshot): Snapshot {
       problemPath: null,
       factors: [],
       recommendation: null,
+      route: vehicle.route.map((point) => (point.forecast ? { lat: point.lat, lon: point.lon, address: point.address } : point)),
     })),
   }
 }

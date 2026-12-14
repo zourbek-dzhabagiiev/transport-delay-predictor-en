@@ -17,6 +17,10 @@ export interface RoutePoint {
   lat: number
   lon: number
   address: string
+  /** задержка для участка, который заканчивается этой остановкой; нет поля, если неизвестна */
+  delayS?: number
+  /** true: delayS это прогноз на целевой остановке, иначе отклонение по GPS при прохождении */
+  forecast?: boolean
 }
 
 export interface DevPoint {

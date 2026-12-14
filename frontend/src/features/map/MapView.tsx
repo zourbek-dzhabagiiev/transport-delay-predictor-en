@@ -7,7 +7,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 
 maplibregl.setWorkerUrl(workerUrl)
 import type { RiskLevel, Vehicle } from '../../types/domain'
-import { riskOf } from '../../lib/risk'
+import { classifyRisk, riskOf } from '../../lib/risk'
 import { isPosition } from '../../lib/geo'
 import { formatDeltaLabel } from './labels'
 
@@ -114,33 +114,55 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return
-      const drawable = (points: { lat: number; lon: number }[]) => points.filter((p) => isPosition(p.lat, p.lon))
-      const routeFeatures = vehicles
-        .map((v) => ({ selected: v.trId === selectedTrId, points: drawable(v.route) }))
-        .filter(({ points }) => points.length > 1)
-        .map(({ selected, points }) => ({
+    const drawable = <T extends { lat: number; lon: number }>(points: T[]) => points.filter((p) => isPosition(p.lat, p.lon))
+      // Участок между соседними остановками красится по задержке на его конце.
+      const routeFeatures = vehicles.flatMap((v) => {
+        const selected = v.trId === selectedTrId
+        const points = drawable(v.route)
+        return points.slice(1).map((end, i) => ({
           type: 'Feature' as const,
-          properties: { selected },
-          geometry: { type: 'LineString' as const, coordinates: points.map((p) => [p.lon, p.lat]) },
+          properties: {
+            selected,
+            // Под карточкой инцидента чужие маршруты остаются серыми, чтобы не спорить с выбранным.
+            risk: end.delayS === undefined || (selectedTrId != null && !selected) ? 'none' : classifyRisk(end.delayS, true),
+            forecast: Boolean(end.forecast),
+          },
+          geometry: { type: 'LineString' as const, coordinates: [[points[i].lon, points[i].lat], [end.lon, end.lat]] },
         }))
+      })
+      // Окрашенные участки рисуются поверх серых, выбранное ТС поверх остальных.
+      const order = (f: (typeof routeFeatures)[number]) => Number(f.properties.selected) * 2 + Number(f.properties.risk !== 'none')
+      routeFeatures.sort((a, b) => order(a) - order(b))
       const sel = vehicles.find((v) => v.trId === selectedTrId)
       const idx = sel?.target ? sel.route.findIndex((p) => p.address === sel.target?.address) : -1
       // Демоданные не передают геометрию участка, для них берём отрезок маршрута перед целью.
-      const path = drawable(sel?.problemPath ?? (sel && idx > 0 ? sel.route.slice(Math.max(0, idx - 2), idx + 1) : []))
+      const fallback = sel && sel.problemPath === undefined && idx > 0 ? sel.route.slice(Math.max(0, idx - 2), idx + 1) : []
+      const path = drawable(sel?.problemPath ?? fallback)
       const problem =
         path.length > 1
           ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: path.map((p) => [p.lon, p.lat]) } }]
           : []
-      const put = (id: string, features: unknown[], paint: object, layout: object = { 'line-cap': 'round', 'line-join': 'round' }) => {
+      const put = (id: string, features: unknown[], paint: object, layout: object = { 'line-cap': 'round', 'line-join': 'round' }, filter?: unknown) => {
         const data = { type: 'FeatureCollection', features } as never
         const src = map.getSource(id) as maplibregl.GeoJSONSource | undefined
         if (src) src.setData(data)
         else {
           map.addSource(id, { type: 'geojson', data })
-          map.addLayer({ id, type: 'line', source: id, paint: paint as never, layout: layout as never })
+          map.addLayer({ id, type: 'line', source: id, paint: paint as never, layout: layout as never, ...(filter ? { filter: filter as never } : {}) })
         }
       }
-      put('routes', routeFeatures, { 'line-color': ['case', ['get', 'selected'], '#485a78', '#a9b5c9'], 'line-width': ['case', ['get', 'selected'], 4, 2] })
+      const color = [
+        'match', ['get', 'risk'],
+        'high', RISK_COLOR.high, 'medium', RISK_COLOR.medium, 'low', RISK_COLOR.low, 'early', RISK_COLOR.early,
+        ['case', ['get', 'selected'], '#485a78', '#a9b5c9'],
+      ]
+      const width = ['case', ['get', 'selected'], 4, 2]
+      // Белая кайма даёт цветным линиям контраст на любом фоне подложки.
+      const colored = routeFeatures.filter((f) => f.properties.risk !== 'none')
+      put('routes-casing', colored, { 'line-color': '#ffffff', 'line-width': ['case', ['get', 'selected'], 7, 4] })
+      put('routes', routeFeatures, { 'line-color': color, 'line-width': width }, undefined, ['!', ['get', 'forecast']])
+      // Прогноз пунктиром, как на графике отклонения.
+      put('routes-forecast', routeFeatures, { 'line-color': color, 'line-width': width, 'line-dasharray': [2, 1.5] }, { 'line-join': 'round' }, ['get', 'forecast'])
       put('problem', problem, { 'line-color': '#c8102e', 'line-width': 6 })
 
       const bounds = new maplibregl.LngLatBounds()
