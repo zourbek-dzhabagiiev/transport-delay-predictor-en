@@ -117,7 +117,10 @@ class NDTPHandler(StreamRequestHandler):
     def handle(self) -> None:
         try:
             for event in read_telemetry(self.rfile):
-                self.on_event(event)
+                try:
+                    self.on_event(event)
+                except Exception:
+                    LOGGER.exception("Failed to handle a packet from unit_id=%d", event.unit_id)
         except (ProtocolError, ConnectionError, TimeoutError) as error:
             LOGGER.warning("Connection %s closed: %s", self.client_address, error)
 

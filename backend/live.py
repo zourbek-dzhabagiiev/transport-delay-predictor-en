@@ -5,13 +5,14 @@ import logging
 import threading
 import time
 from bisect import bisect_left, insort
-from math import isfinite
+from math import inf, isfinite
 from operator import attrgetter
 from pathlib import Path
 from typing import Optional
 
 from backend.alerts import alert_record
-from backend.explain import empty_explanation, explain
+from backend.explain import empty_explanation, explain, factors
+from backend.forecast import checked_evaluation
 from backend.history import format_timestamp_ns
 from backend.matching import DEFAULT_RADIUS_M, LiveMatcher, load_schedule, load_units
 from backend.ndtp import NDTPHandler, Telemetry
@@ -28,6 +29,34 @@ MAX_SILENCE_S = 120
 LOGGER = logging.getLogger("live")
 
 
+def predict(row: dict, model: dict, probability_model: dict) -> tuple[float, float]:
+    delay = predict_delay(row, model)
+    probability = predict_probability(row["cur_dev_s"], probability_model)
+    if not isfinite(delay) or not 0 <= probability <= 1:
+        raise ValueError("Invalid forecast or probability")
+    return delay, probability
+
+
+def load_models(model_path: Path, probability_model_path: Path) -> tuple[dict, dict, float, dict]:
+    with model_path.open(encoding="utf-8") as source:
+        model = json.load(source)
+    with probability_model_path.open(encoding="utf-8") as source:
+        probability_model = json.load(source)
+    radius_m = float(model["radius_m"])
+    if not isfinite(radius_m) or radius_m <= 0:
+        raise ValueError("Invalid matching radius")
+    # Without recorded points to replay, probe rows stand in for them: one with numbers,
+    # one without motion data, and a deviation for every probability bin.
+    observed = dict.fromkeys(("cur_dev_s", "median_dev_s", "dev_age_s", "overdue_s",
+                              "horizon_s", "mean_speed_kmh", "idle_s", "gps_age_s"), 1.0)
+    silent = {**observed, **vars(build_features(0, []))}
+    for row in (observed, silent):
+        factors(row, model, predict(row, model, probability_model)[0])
+    for bound in (*probability_model["cur_dev_upper_bounds_s"], inf):
+        predict({**observed, "cur_dev_s": bound}, {"selected": "zero"}, probability_model)
+    return model, probability_model, radius_m, dict(checked_evaluation(model))
+
+
 class LiveSource:
     def __init__(self, dataset_dir: Path = DATASET, model_path: Path = LIVE_MODEL_PATH,
                  probability_model_path: Path = PROBABILITY_MODEL_PATH, clock=time.monotonic):
@@ -35,14 +64,9 @@ class LiveSource:
         self._evaluation = {}
         radius_m = DEFAULT_RADIUS_M
         try:
-            with model_path.open(encoding="utf-8") as source:
-                model = json.load(source)
-            with probability_model_path.open(encoding="utf-8") as source:
-                probability_model = json.load(source)
-            radius_m = float(model["radius_m"])
-            self._evaluation = dict(model.get("offline_evaluation", {}))
+            model, probability_model, radius_m, self._evaluation = load_models(model_path, probability_model_path)
             self._models = model, probability_model
-        except (OSError, ValueError, KeyError, TypeError) as error:
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
             LOGGER.warning("Live forecast model unavailable: %s", error)
         self._matcher = LiveMatcher(
             load_units(dataset_dir / "validate" / "traffic.csv"),
@@ -93,17 +117,23 @@ class LiveSource:
             return forecast
         model, probability_model = self._models
         at_ns = state["T"] * NS_PER_SECOND
-        motion = build_features(at_ns, samples)
-        row = {**features, "horizon_s": state["horizonS"], **vars(motion)}
-        delay = predict_delay(row, model)
-        probability = predict_probability(features["cur_dev_s"], probability_model)
-        if not isfinite(delay) or not 0 <= probability <= 1:
-            LOGGER.warning("Invalid live forecast for stop %s", state["targetStopId"])
+        # A broken calculation must not stop telemetry, so the vehicle goes on without it.
+        try:
+            row = {**features, "horizon_s": state["horizonS"], **vars(build_features(at_ns, samples))}
+            delay, probability = predict(row, model, probability_model)
+        except Exception:
+            LOGGER.exception("Live forecast failed for stop %s", state["targetStopId"])
             return forecast
+        try:
+            explanation = explain(delay, probability, row, model,
+                                  *self._matcher.track(unit_id, state["trId"]),
+                                  at_ns, self._matcher.radius_m)
+        except Exception:
+            LOGGER.exception("Live explanation failed for stop %s", state["targetStopId"])
+            explanation = empty_explanation()
         return {
             **forecast,
-            **explain(delay, probability, row, model, *self._matcher.track(unit_id, state["trId"]),
-                      at_ns, self._matcher.radius_m),
+            **explanation,
             "forecastS": delay,
             "probability": probability,
             "horizonS": state["horizonS"],

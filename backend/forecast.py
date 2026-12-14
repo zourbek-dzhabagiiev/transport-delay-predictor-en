@@ -37,6 +37,16 @@ def target_stop(row: dict, stop: dict) -> dict:
     }
 
 
+def checked_evaluation(model: dict) -> dict:
+    evaluation = model.get("offline_evaluation", {})
+    if not isinstance(evaluation, dict) or any(
+        value is not None and not isfinite(value)
+        for value in (evaluation.get("mae_s"), evaluation.get("baseline_mae_s"))
+    ):
+        raise ValueError("Invalid offline evaluation")
+    return evaluation
+
+
 class HistoryForecasts:
     def __init__(self, dataset_dir: Path = DATASET, model_path: Path = MODEL_PATH,
                  probability_model_path: Path = PROBABILITY_MODEL_PATH):
@@ -71,12 +81,7 @@ class HistoryForecasts:
                     *predictions[at_ns, tr_id], row, model,
                     schedule.get(tr_id, ()), fixes.get(tr_id, []), at_ns, DEFAULT_RADIUS_M,
                 )
-            evaluation = model.get("offline_evaluation", {})
-            if not isinstance(evaluation, dict) or any(
-                value is not None and not isfinite(value)
-                for value in (evaluation.get("mae_s"), evaluation.get("baseline_mae_s"))
-            ):
-                raise ValueError("Invalid offline evaluation")
+            evaluation = checked_evaluation(model)
         except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
             logging.getLogger(__name__).warning("Forecast model unavailable: %s", error)
         else:
