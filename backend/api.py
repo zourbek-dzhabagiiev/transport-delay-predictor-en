@@ -51,12 +51,11 @@ class HistoryAPI:
                 "horizonS": None,
                 "probability": None,
                 **empty_explanation(),
-                "devHistory": [],
-                "route": [],
             }
             forecast = self.forecasts.at(tr_id, at_ns)
             if forecast is not None:
                 vehicle.update(forecast)
+            vehicle.update(self.forecasts.route(tr_id, at_ns, forecast))
             vehicles.append(vehicle)
         next_at_ns = self.forecasts.next_point_ns(at_ns)
         return {

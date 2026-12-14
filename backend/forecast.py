@@ -10,7 +10,7 @@ from backend.history import optional_number
 from ml import (
     DATASET, DEFAULT_RADIUS_M, MODEL_PATH, PROBABILITY_MODEL_PATH, checked_evaluation,
     empty_explanation, explain, iter_feature_rows, load_fixes, load_schedule, parse_timestamp_ns,
-    predict, read_models,
+    predict, read_models, route_view,
 )
 
 
@@ -38,6 +38,8 @@ class HistoryForecasts:
     def __init__(self, dataset_dir: Path = DATASET, model_path: Path = MODEL_PATH,
                  probability_model_path: Path = PROBABILITY_MODEL_PATH):
         stops = load_stops(dataset_dir / "validate" / "schedule_plan.csv")
+        self._schedule = load_schedule(dataset_dir / "validate" / "schedule_plan.csv")
+        self._fixes = load_fixes("validate", dataset_dir)
         self._points = {}
         for row in iter_feature_rows("validate", dataset_dir):
             stop = stops.get((row["tr_id"], row["target_stop_id"], row["target_time_begin"]))
@@ -53,13 +55,11 @@ class HistoryForecasts:
             predictions = {}
             for key, (row, _) in self._points.items():
                 predictions[key] = predict(row, model, probability_model)
-            schedule = load_schedule(dataset_dir / "validate" / "schedule_plan.csv")
-            fixes = load_fixes("validate", dataset_dir)
             explanations = {}
             for (at_ns, tr_id), (row, _) in self._points.items():
                 explanations[at_ns, tr_id] = explain(
                     *predictions[at_ns, tr_id], row, model,
-                    schedule.get(tr_id, ()), fixes.get(tr_id, []), at_ns, DEFAULT_RADIUS_M,
+                    self._schedule.get(tr_id, ()), self._fixes.get(tr_id, []), at_ns, DEFAULT_RADIUS_M,
                 )
             evaluation = checked_evaluation(model)
         except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as error:
@@ -84,6 +84,14 @@ class HistoryForecasts:
     def iter_points(self):
         for at_ns, tr_id in sorted(self._points):
             yield at_ns, tr_id, self.at(tr_id, at_ns)
+
+    def route(self, tr_id: str, at_ns: int, forecast: Optional[dict]) -> dict:
+        """Planned stops and observed deviations, available without a model too."""
+        target = (forecast or {}).get("target")
+        return route_view(
+            self._schedule.get(tr_id, ()), self._fixes.get(tr_id, []), at_ns, DEFAULT_RADIUS_M,
+            target["stopId"] if target else None, forecast["forecastS"] if target else None,
+        )
 
     def at(self, tr_id: str, at_ns: int) -> Optional[dict]:
         key = at_ns, tr_id

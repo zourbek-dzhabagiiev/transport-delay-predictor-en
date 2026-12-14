@@ -13,7 +13,7 @@ from backend.ndtp import NDTPHandler, Telemetry
 from ml import (
     DATASET, DEFAULT_RADIUS_M, LIVE_MODEL_PATH, NS_PER_SECOND, PROBABILITY_MODEL_PATH, WINDOW_S,
     LiveMatcher, TelemetrySample, build_features, empty_explanation, explain, format_timestamp_ns,
-    load_live_models, load_schedule, load_units, parse_timestamp_ns, predict,
+    load_live_models, load_schedule, load_units, parse_timestamp_ns, predict, route_view,
 )
 
 
@@ -65,7 +65,7 @@ class LiveSource:
             forecast = self._forecast(state, samples, event.unit_id)
             self._vehicles[state["trId"]] = {
                 "at_ns": at_ns, "packet": packet, "last_fix_ns": last_fix_ns,
-                "state": state, "forecast": forecast, "heard_at": self._clock(),
+                "state": state, "forecast": forecast, "heard_at": self._clock(), "unit_id": event.unit_id,
             }
             self._record_alert(state["trId"], at_ns, forecast)
             return state
@@ -152,8 +152,10 @@ class LiveSource:
             "speedKmh": packet.speed_kmh if valid else None,
             "lastFixAt": (format_timestamp_ns(entry["last_fix_ns"])
                           if entry["last_fix_ns"] is not None else None),
-            "devHistory": [],
-            "route": [],
+            **route_view(
+                *self._matcher.track(entry["unit_id"], tr_id), entry["at_ns"], self._matcher.radius_m,
+                entry["state"].get("targetStopId"), forecast["forecastS"],
+            ),
             **forecast,
         }
 
