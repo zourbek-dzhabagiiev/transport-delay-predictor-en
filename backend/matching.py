@@ -20,6 +20,8 @@ from scripts.build_features import DATASET, NS_PER_SECOND, parse_timestamp_ns
 MATCH_WINDOW_NS = 600 * NS_PER_SECOND
 MAX_GPS_AGE_NS = 120 * NS_PER_SECOND
 MAX_PASS_AGE_S = 1800
+# The median deviation uses the last passes, which can be hours apart around a layover.
+TRACK_RETENTION_NS = 6 * 3600 * NS_PER_SECOND
 RECENT_PASSES = 5
 METRES_PER_DEGREE = 111_320
 DEFAULT_RADIUS_M = 50
@@ -138,6 +140,7 @@ class LiveMatcher:
                 insort(fixes, Fix(event_ns, event.lat, event.lon))
             at_ns = max(self._latest.get(event.unit_id, event_ns), event_ns)
             self._latest[event.unit_id] = at_ns
+            del fixes[:bisect_left(fixes, at_ns - TRACK_RETENTION_NS, key=lambda fix: fix.at_ns)]
             return {"unitId": event.unit_id, "trId": tr_id, **self._state(tr_id, fixes, at_ns)}
 
     @property
