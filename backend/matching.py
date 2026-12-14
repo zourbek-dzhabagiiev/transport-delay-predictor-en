@@ -159,6 +159,9 @@ class LiveMatcher:
             "status": "ready",
             "targetStopId": target.stop_id,
             "targetAddress": target.address,
+            "targetLat": target.lat,
+            "targetLon": target.lon,
+            "targetPlannedNs": target.planned_ns,
             "horizonS": (target.planned_ns - at_ns) / NS_PER_SECOND,
         }
 
