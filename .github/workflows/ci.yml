@@ -1,10 +1,23 @@
-# Проверки при каждом push и pull request: типы, линтер, тесты (включая тесты безопасности), сборка, npm audit.
+# Проверки при каждом push и pull request: тесты Python и CSV; типы, линтер, тесты (включая тесты безопасности), сборка, npm audit.
 name: CI
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
 jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python3 -B -m unittest backend.test_{alerts,api,explain,history,live,matching,ndtp} scripts.test_build_features
+      - run: python3 scripts/evaluate_baseline.py
+      - run: python3 -m scripts.generate_submission --check
   check:
     runs-on: ubuntu-latest
     defaults:

@@ -121,6 +121,8 @@ curl -fsS 'http://127.0.0.1:8000/api/v1/alerts?source=emulator'
 
 ## Проверки
 
+Тесты, базовые правила и проверку CSV [CI](.github/workflows/ci.yml) запускает на каждый push на Python 3.10 и 3.12. Переобучение в CI не входит.
+
 Тесты backend и признаков, ожидается `OK` (38 тестов):
 
 ```bash
