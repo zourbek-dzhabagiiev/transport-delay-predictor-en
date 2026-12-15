@@ -18,7 +18,7 @@ src/
   styles/        tokens.css (цвета, шрифты, отступы из Figma), base.css, components.css, screens.css
   types/         domain.ts: типы данных (контракт с backend, см. docs/api-contract.md)
   lib/           risk.ts (пороги и классы риска), format.ts (задержки, время), useAsync.ts
-  data/          api.ts (интерфейс), mockApi.ts (данные из датасета), httpApi.ts (backend), mock/*.json
+  data/          api.ts (интерфейс), mockApi.ts (синтетические данные), httpApi.ts (backend), mock/*.json
   components/    RiskBadge, RiskIcon, Button, KpiCard, VehicleRow, ConnectionStatus, Toast, Modal, DeviationChart, States
   features/map/  MapView (MapLibre), MapLegend, labels
   layout/        AppShell: меню, шапка, баннеры состояний
@@ -28,8 +28,8 @@ src/
 
 ## Как это устроено
 - **Данные:** `AppShell` загружает общий снимок и статус через `useHistoryReplay`. Реализацию выбирает `src/data/index.ts` по `VITE_API_MODE`; по умолчанию используется HTTP.
-  Мок собирается скриптом `npm run mock` из `dataset/validate` (прогноз в нём имитация).
-- **Риск:** `classifyRisk()` в `lib/risk.ts` (пороги из README датасета: −60 / +120 / +300 с). Риск всегда показывается
+  Мок собирается скриптом `npm run mock` из `demo-data/validate` (синтетика, прогноз в нём имитация).
+- **Риск:** `classifyRisk()` в `lib/risk.ts` (пороги: −60 / +120 / +300 с). Риск всегда показывается
   формой значка и словом, а не только цветом.
 - **Состояния:** в mock-режиме добавьте к адресу `?state=offline`, `?state=modelDown` или `?state=degraded`, чтобы посмотреть демо деградации.
 - **Карта:** `features/map/MapView.tsx`. Подложка включается переменной `VITE_MAP_TILES_URL`. Для российской интеграции
@@ -48,4 +48,4 @@ src/
   В HTTP-режиме эти поля приходят от backend.
 - Уведомление «Новый алерт» появляется, если `/alerts` вернул событие текущего среза. Уведомление и ссылка в журнале открывают карточку на момент срабатывания.
 - Мок: «сейчас» = 12:30, у части ТС прогнозные точки есть только в другое время дня, поэтому у них короткая история на графике.
-- Экраны «Транспорт» и «Сценарии» проще, чем в Figma; what-if считает иллюстративно.
+- Экран «Транспорт» проще, чем в Figma. «Сценарии» отличаются от Figma: вместо выбора меры три входа модели и пересчёт прогноза, в макете мер числа иллюстративные.

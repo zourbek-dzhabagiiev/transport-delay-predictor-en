@@ -1,11 +1,12 @@
 # Поведение диспетчерской панели
 
-Источники: [требования сценария](../hackathon_transport_task.md#ожидаемый-результат), [контракт API](docs/api-contract.md), [порядок работ](../ROADMAP.md). Визуальные правила описаны в [DESIGN.md](DESIGN.md).
+Источники: [контракт API](docs/api-contract.md), [порядок работ](../ROADMAP.md). Визуальные правила описаны в [DESIGN.md](DESIGN.md).
 
 ## Canonical UI Map
 
 | Capability | Canonical owner | Source of truth | Allowed variants | Verification |
 | --- | --- | --- | --- | --- |
+| Время истории | `AppShell`, `useHistoryReplay`, `Button` | [API](docs/api-contract.md): один срез для всех экранов. | Ручной шаг, воспроизведение, пауза. | В Chrome открыть ТС 7001 и перейти с 07:35 на 07:40. |
 | Карта и карточка | `MapView`, `VehicleRow`, `IncidentScreen` | [T07](../ROADMAP.md), [API](docs/api-contract.md#алерты-t09) | С карты и из списка карточка следует за записью; из алерта показывает срез события. | В Chrome сверить маркер, цель и горизонт. |
 | Scrollbar | `base.css` | [DESIGN.md](DESIGN.md) | Системная прокрутка, цвета общие для панелей. | Проверить список на карте и таблицу «Транспорт». |
 | Select/Listbox | Нативный `select` в «Сценариях» | Этот контракт: меню и клавиатурное поведение принадлежат браузеру. | Выбор ТС или меры. | Открыть и закрыть список с клавиатуры. |

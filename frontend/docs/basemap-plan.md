@@ -10,7 +10,7 @@
 ## Шаги
 1. **Вырезать Москву** утилитой `pmtiles` (`brew install pmtiles`) из ежедневной выгрузки https://build.protomaps.com:
    `pmtiles extract <url выгрузки>.pmtiles public/tiles/moscow.pmtiles --bbox=37.0,55.4,38.0,56.1 --maxzoom=14`.
-   Парк ТС из датасета лежит в 55,52–56,03° с. ш. и 37,12–37,89° в. д., прямоугольник его покрывает. Размер порядка 100 МБ.
+   Синтетический парк ТС лежит в 55,52–56,03° с. ш. и 37,12–37,89° в. д., прямоугольник его покрывает. Размер порядка 100 МБ.
 2. **Подключить в `src/features/map/MapView.tsx`**: пакет `pmtiles`, `maplibregl.addProtocol('pmtiles', new Protocol().tile)`,
    источник `type: 'vector', url: 'pmtiles:///tiles/moscow.pmtiles'`. Слои (дороги, вода, парки, подписи) взять из `@protomaps/basemaps`
    и перекрасить цветами из `tokens.css`. Props компонента не меняются. Оставить запасной вариант: нет файла, включается демо-подложка.
