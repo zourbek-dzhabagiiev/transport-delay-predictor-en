@@ -11,7 +11,7 @@ from ml import DATASET, MODEL_PATH, POINT_FILES, iter_model_rows, predict_delay
 
 
 COLUMNS = ["sample_id", "prediction"]
-SUBMISSION_PATH = DATASET.parent / "submission.csv"
+SUBMISSION_PATH = DATASET / "submission.csv"
 
 
 def check_submission(path: Path) -> tuple[int, int]:

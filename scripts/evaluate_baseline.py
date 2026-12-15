@@ -1,11 +1,12 @@
 """Compare two delay baselines on the labeled test split."""
 
 import csv
-from pathlib import Path
 from statistics import mean
 
+from ml import DATASET, POINT_FILES
 
-TEST_LABELS = Path(__file__).resolve().parents[1] / "dataset/labels/labels_test.csv"
+
+TEST_LABELS = DATASET / POINT_FILES["test"]
 
 
 def main() -> None:

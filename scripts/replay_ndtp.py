@@ -8,6 +8,12 @@ from pathlib import Path
 
 from backend.ndtp import CONNECTION_REQUEST, NAV_CELL, NPH, NPL, Telemetry, crc16_modbus
 from ml import DATASET, NS_PER_SECOND, parse_timestamp_ns
+from scripts.generate_data import DEMO_VEHICLE
+
+
+# The demo track: from the start of the synthetic day to the scripted jam.
+DEMO_FROM = "2026-03-06 06:00:00"
+DEMO_UNTIL = "2026-03-06 07:45:00"
 
 
 def frame(unit_id: int, service_id: int, message_type: int, body: bytes, request_id: int) -> bytes:
@@ -55,9 +61,9 @@ def load_track(path: Path, tr_id: str, start_ns: int, end_ns: int) -> list[Telem
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--vehicle", default="7001")
-    parser.add_argument("--from", dest="start", default="2026-01-06 03:00:00", type=parse_timestamp_ns)
-    parser.add_argument("--until", default="2026-01-06 03:40:00", type=parse_timestamp_ns)
+    parser.add_argument("--vehicle", default=DEMO_VEHICLE)
+    parser.add_argument("--from", dest="start", default=DEMO_FROM, type=parse_timestamp_ns)
+    parser.add_argument("--until", default=DEMO_UNTIL, type=parse_timestamp_ns)
     parser.add_argument("--traffic", type=Path, default=DATASET / "validate" / "traffic.csv")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=9201)

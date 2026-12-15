@@ -1,6 +1,7 @@
 """Build motion features from telemetry available at a forecast point."""
 
 import csv
+import os
 from bisect import bisect_right
 from collections import defaultdict
 from dataclasses import asdict, dataclass
@@ -13,7 +14,8 @@ from statistics import mean, median
 from typing import Iterable, Iterator, Optional
 
 
-DATASET = Path(__file__).resolve().parents[1] / "dataset"
+# Synthetic data by default, see scripts/generate_data.py.
+DATASET = Path(os.environ.get("DATASET_DIR") or Path(__file__).resolve().parents[1] / "demo-data")
 POINT_FILES = {
     "train": "labels/labels_train.csv",
     "test": "labels/labels_test.csv",
