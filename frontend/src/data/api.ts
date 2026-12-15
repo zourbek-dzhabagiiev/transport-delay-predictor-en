@@ -1,10 +1,15 @@
-import type { AlertRecord, DataSource, Snapshot, SystemStatus } from '../types/domain'
+import type { AlertRecord, DataSource, Snapshot, SystemStatus, WhatIf, WhatIfChanges } from '../types/domain'
 
 export interface SnapshotRequest {
   at?: string
   /** по умолчанию история */
   source?: DataSource
   signal?: AbortSignal
+}
+
+export interface WhatIfRequest extends SnapshotRequest {
+  trId: number
+  changes: WhatIfChanges
 }
 
 /**
@@ -19,4 +24,6 @@ export interface DispatcherApi {
   getAlerts(request?: SnapshotRequest): Promise<AlertRecord[]>
   /** Состояние связи, источника и модели. Backend: GET /api/v1/status */
   getStatus(request?: SnapshotRequest): Promise<SystemStatus>
+  /** Прогноз при изменённых наблюдениях. Backend: GET /api/v1/what-if */
+  getWhatIf(request: WhatIfRequest): Promise<WhatIf>
 }

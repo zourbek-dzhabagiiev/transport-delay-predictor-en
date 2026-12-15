@@ -77,6 +77,25 @@ export interface Snapshot {
   vehicles: Vehicle[]
 }
 
+/** Наблюдения, которые можно заменить в расчёте «что если». */
+export type WhatIfInput = 'curDevS' | 'meanSpeedKmh' | 'idleS'
+export type WhatIfChanges = Partial<Record<WhatIfInput, number>>
+
+export interface ModelForecast {
+  forecastS: number
+  probability: number
+}
+
+/** Пересчёт прогноза моделью. Все поля кроме trId равны null, если пересчитывать нечего. */
+export interface WhatIf {
+  trId: number
+  pointT: string | null
+  target: TargetStop | null
+  inputs: Record<WhatIfInput, number | null> | null
+  base: ModelForecast | null
+  changed: ModelForecast | null
+}
+
 export interface AlertRecord {
   id: string
   trId: number

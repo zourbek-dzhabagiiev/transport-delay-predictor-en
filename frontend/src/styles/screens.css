@@ -45,7 +45,7 @@
 .incident-card__actions { display: flex; flex-direction: column; gap: var(--space-2); }
 
 .toolbar { display: flex; justify-content: space-between; gap: var(--space-4); }
-.search input, .field select { height: var(--control-h); padding: 0 var(--space-3); border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--surface); }
+.search input, .field select, .field input { height: var(--control-h); padding: 0 var(--space-3); border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--surface); }
 .table-panel { padding: 0; overflow: auto; }
 .table { width: 100%; border-collapse: collapse; }
 .table th { text-align: left; font-size: 13px; font-weight: 600; color: var(--ink-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--hairline); background: var(--canvas); }
@@ -55,6 +55,17 @@
 .pagination { display: flex; justify-content: space-between; align-items: center; }
 .scenario { display: grid; gap: var(--space-4); max-width: 560px; }
 .field { display: grid; gap: var(--space-1); }
+.field input[aria-invalid='true'] { border-color: var(--risk-high); }
+.scenario__inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); align-items: start; border: 0; margin: 0; padding: 0; min-width: 0; }
+.scenario__inputs .field { grid-row: span 3; grid-template-rows: subgrid; }
+.scenario__inputs label { align-self: end; }
+.scenario__inputs input { width: 100%; }
+.scenario > .btn { justify-self: start; }
+.scenario__inputs legend { margin-bottom: var(--space-2); font-weight: 600; }
+.scenario__result dt { font-size: 13px; color: var(--ink-2); }
+.scenario__result { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin: 0; }
+.scenario__result dd { margin: 0; }
+.scenario ul { margin: var(--space-1) 0 0; padding-left: var(--space-4); }
 
 /* планшет: меню сворачивается, сетки складываются в колонку */
 @media (max-width: 1279px) {
@@ -79,6 +90,8 @@
   .header h1 { flex-basis: 100%; }
   .user { display: none; }
   .replay-bar, .body { padding-inline: var(--space-4); }
+  .scenario__inputs, .scenario__result { grid-template-columns: minmax(0, 1fr); }
+  .scenario__inputs .field { grid-row: auto; grid-template-rows: none; }
   .replay-bar__time { flex-basis: 100%; }
   .banner { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
   .banner__actions { flex-wrap: wrap; }

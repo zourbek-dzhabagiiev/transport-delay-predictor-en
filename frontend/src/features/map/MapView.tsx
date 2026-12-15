@@ -3,7 +3,7 @@ import * as maplibregl from 'maplibre-gl'
 import type { StyleSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 // Воркер MapLibre грузим как отдельный файл со своего origin (а не из blob:), так работает строгий CSP.
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 
 maplibregl.setWorkerUrl(workerUrl)
 import type { RiskLevel, Vehicle } from '../../types/domain'

@@ -1,5 +1,5 @@
-import type { DispatcherApi, SnapshotRequest } from './api'
-import type { AlertRecord, Snapshot, SystemStatus } from '../types/domain'
+import type { DispatcherApi, SnapshotRequest, WhatIfRequest } from './api'
+import type { AlertRecord, Snapshot, SystemStatus, WhatIf } from '../types/domain'
 
 /**
  * Реальный backend. Базовый адрес берётся из VITE_API_BASE_URL и проверяется:
@@ -16,8 +16,9 @@ function safeBaseUrl(raw: string | undefined): string {
 
 const BASE = safeBaseUrl(import.meta.env.VITE_API_BASE_URL)
 
-async function getJson<T>(path: string, { at, source, signal }: SnapshotRequest = {}): Promise<T> {
+async function getJson<T>(path: string, { at, source, signal }: SnapshotRequest = {}, extra: Record<string, number> = {}): Promise<T> {
   const params = new URLSearchParams()
+  for (const [name, value] of Object.entries(extra)) params.set(name, String(value))
   if (at !== undefined) params.set('at', at)
   if (source === 'emulator') params.set('source', source)
   const query = params.size ? `?${params}` : ''
@@ -31,4 +32,5 @@ export const httpApi: DispatcherApi = {
   getSnapshot: (request) => getJson<Snapshot>('/snapshot', request),
   getAlerts: (request) => getJson<AlertRecord[]>('/alerts', request),
   getStatus: (request) => getJson<SystemStatus>('/status', request),
+  getWhatIf: ({ trId, changes, ...request }: WhatIfRequest) => getJson<WhatIf>('/what-if', request, { trId, ...changes }),
 }

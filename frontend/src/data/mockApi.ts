@@ -22,6 +22,8 @@ const mockSnapshot: Snapshot = {
  */
 export const mockApi: DispatcherApi = {
   getSnapshot: () => wait(mockSnapshot),
+  // в демо на заглушках модели нет, пересчитывать нечем
+  getWhatIf: ({ trId }) => wait({ trId, pointT: null, target: null, inputs: null, base: null, changed: null }),
   getAlerts: ({ at = mockSnapshot.snapshotT } = {}) => wait<AlertRecord[]>(alerts.alerts
     .filter((a) => a.t <= at)
     .map((a) => ({ ...a, active: timestamp(at) - timestamp(a.t) <= 3600_000 }))),
