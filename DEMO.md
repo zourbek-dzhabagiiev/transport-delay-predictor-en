@@ -45,7 +45,7 @@ ss -ltn | grep -E ':(8000|9201|5173)\b'
 Клонируйте репозиторий:
 
 ```bash
-git clone https://github.com/umardzdv/transport-delay-predictor.git demo
+git clone https://github.com/zourbek-dzhabagiiev/transport-delay-predictor.git demo
 ```
 
 В первом терминале:

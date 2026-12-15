@@ -35,7 +35,7 @@
 Нужны Git и Docker с Compose. Python и Node.js на машине не нужны.
 
 ```bash
-git clone https://github.com/umardzdv/transport-delay-predictor.git
+git clone https://github.com/zourbek-dzhabagiiev/transport-delay-predictor.git
 cd transport-delay-predictor
 docker compose up --build
 ```
