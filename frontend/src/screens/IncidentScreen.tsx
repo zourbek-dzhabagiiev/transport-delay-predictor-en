@@ -24,7 +24,7 @@ const NO_FORECAST: Record<Exclude<LiveStatus, 'ready'>, string> = {
   no_signal: 'Прогноза нет: устройство молчит больше 2 минут.',
 }
 
-/** Экран 02: затемнённая карта и карточка инцидента справа (8 полей из ТЗ). */
+/** Экран 02: затемнённая карта и карточка инцидента справа (восемь полей). */
 export function IncidentScreen() {
   const { trId } = useParams()
   const navigate = useNavigate()

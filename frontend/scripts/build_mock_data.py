@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Собирает мок-данные для фронтенда из настоящего датасета хакатона.
+"""Собирает мок-данные для фронтенда из синтетических данных (scripts/generate_data.py в корне).
 
 Запуск (из папки frontend):
-    python3 scripts/build_mock_data.py [путь/к/dataset]
+    python3 scripts/build_mock_data.py [путь/к/demo-data]
 
 Что делает:
   * берёт validate/points.csv, validate/traffic.csv, validate/schedule_plan.csv;
@@ -22,9 +22,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-DATASET = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "dataset"
+DATASET = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "demo-data"
 OUT = Path(__file__).resolve().parents[1] / "src" / "data" / "mock"
-SNAPSHOT_T = "2026-01-06 12:30:00"  # «сейчас» для демо-экрана
+SNAPSHOT_T = "2026-03-06 07:45:00"  # «сейчас» для демо-экрана
 
 
 def mock_forecast(tr_id: int, cur_dev_s: float) -> float:

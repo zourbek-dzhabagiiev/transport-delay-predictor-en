@@ -21,7 +21,7 @@ export function formatHorizon(seconds: number): string {
   return remainder ? `${minutes} мин ${remainder} с` : `${minutes} мин`
 }
 
-/** "2026-01-06 12:30:00" -> "12:30" */
+/** "2026-03-06 07:45:00" -> "07:45" */
 export function hhmm(t: string): string {
   return t.slice(11, 16)
 }

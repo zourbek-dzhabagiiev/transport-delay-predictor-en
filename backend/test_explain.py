@@ -1,5 +1,6 @@
 import unittest
 
+from backend.forecast import HistoryForecasts
 from ml import (
     METRES_PER_DEGREE, NS_PER_SECOND, Fix, Stop, empty_explanation, explain, factors,
     parse_timestamp_ns,
@@ -70,6 +71,12 @@ class ExplainTest(unittest.TestCase):
         self.assertEqual([item["effectS"] for item in items], [70, 60, 100])
         self.assertEqual(sum(item["effectS"] for item in items), 230)
 
+    def test_documented_history_case(self):
+        case = HistoryForecasts().at("7001", parse_timestamp_ns("2026-03-06 07:45:00"))
+
+        self.assertEqual(case["problemSegment"], "«ост. «Школа искусств»» – «ост. «Ореховый сад»»")
+        self.assertEqual(case["patterns"], ["Отставание растёт"])
+        self.assertEqual(sum(item["effectS"] for item in case["factors"]), round(case["forecastS"]))
 
 
 if __name__ == "__main__":

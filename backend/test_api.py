@@ -10,7 +10,7 @@ from ml import empty_explanation
 
 class HistoryDegradationTest(unittest.TestCase):
     def test_missing_model_preserves_telemetry_and_observed_deviation(self):
-        at_ns = replay_time("2026-01-06 03:50:00")
+        at_ns = replay_time("2026-03-06 07:45:00")
         history = HistorySource()
         healthy = HistoryAPI(history, HistoryForecasts())
         with TemporaryDirectory() as directory, self.assertLogs("backend.forecast", level="WARNING"):
@@ -19,7 +19,7 @@ class HistoryDegradationTest(unittest.TestCase):
         self.assertEqual(healthy.status(at_ns)["connection"], "online")
         status = degraded.status(at_ns)
         self.assertEqual(status["connection"], "modelDown")
-        self.assertEqual(status["lastUpdateAt"], "2026-01-06 03:50:00")
+        self.assertEqual(status["lastUpdateAt"], "2026-03-06 07:45:00")
         self.assertIsNone(status["maeS"])
         before, after = healthy.snapshot(at_ns), degraded.snapshot(at_ns)
         self.assertEqual(before["nextReplayT"], after["nextReplayT"])
@@ -37,7 +37,7 @@ class HistoryDegradationTest(unittest.TestCase):
         self.assertTrue(healthy.alerts(at_ns))
         self.assertEqual(degraded.alerts(at_ns), [])
 
-        empty_at = replay_time("2026-01-05 00:00:00")
+        empty_at = replay_time("2026-03-05 00:00:00")
         empty = healthy.snapshot(empty_at)
         self.assertEqual(empty["vehicles"], [])
-        self.assertEqual(empty["nextReplayT"], "2026-01-06 03:35:00")
+        self.assertEqual(empty["nextReplayT"], "2026-03-06 07:30:00")
