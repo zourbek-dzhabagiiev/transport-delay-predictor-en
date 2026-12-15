@@ -1,0 +1,15 @@
+# Разрешительный список: всё остальное (датасет, .git, служебные файлы) в контекст сборки не попадает.
+*
+!backend
+!ml
+!models
+!scripts
+!frontend
+!docker
+**/__pycache__
+frontend/node_modules
+frontend/dist
+frontend/coverage
+frontend/.env
+frontend/.env.*
+**/.DS_Store
