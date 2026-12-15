@@ -4,6 +4,7 @@ import socket
 import tempfile
 import threading
 import unittest
+from dataclasses import replace
 from http.server import ThreadingHTTPServer
 from urllib.error import HTTPError
 from pathlib import Path
@@ -11,16 +12,19 @@ from unittest.mock import patch
 from urllib.request import urlopen
 
 from backend.api import make_handler
-from backend.live import MAX_SILENCE_S, LiveHandler, LiveSource
+from backend.live import MAX_SILENCE_S, LiveHandler, LiveSource, ScheduleClock
 from backend.ndtp import NDTPServer, read_telemetry
-from ml import DATASET, LIVE_MODEL_PATH, LIVE_PROBABILITY_MODEL_PATH, parse_timestamp_ns
-from scripts.replay_ndtp import handshake, load_track, realtime
+from ml import DATASET, LIVE_MODEL_PATH, LIVE_PROBABILITY_MODEL_PATH, format_timestamp_ns, parse_timestamp_ns
+from scripts.replay_ndtp import DEMO_FROM, DEMO_VEHICLE, DEMO_UNTIL, handshake, load_track, realtime
 
 
-def track():
+EMULATOR_NOW_S = 1_797_000_000
+
+
+def track(until=DEMO_UNTIL):
     return load_track(
-        DATASET / "validate" / "traffic.csv", "7001",
-        parse_timestamp_ns("2026-01-06 03:00:00"), parse_timestamp_ns("2026-01-06 03:40:00"),
+        DATASET / "validate" / "traffic.csv", DEMO_VEHICLE,
+        parse_timestamp_ns(DEMO_FROM), parse_timestamp_ns(until),
     )
 
 
@@ -129,8 +133,8 @@ class LiveSourceTest(unittest.TestCase):
 
         self.assertEqual(self.live.status()["connection"], "online")
         vehicle, = self.live.snapshot()["vehicles"]
-        self.assertEqual(vehicle["trId"], 7001)
-        self.assertLessEqual(vehicle["pointT"], "2026-01-06 03:40:00")
+        self.assertEqual(vehicle["trId"], int(DEMO_VEHICLE))
+        self.assertLessEqual(vehicle["pointT"], DEMO_UNTIL)
         self.assertTrue(vehicle["devHistory"])
         self.assertLessEqual(vehicle["devHistory"][-1]["t"], vehicle["pointT"])
         self.assertTrue(any("delayS" in point for point in vehicle["route"]))
@@ -174,12 +178,43 @@ class LiveSourceTest(unittest.TestCase):
 
         self.assertEqual(get(""), {"from": "history"})
         self.assertEqual(get("?source=history"), {"from": "history"})
-        self.assertEqual(get("?source=emulator")["vehicles"][0]["trId"], 7001)
-        for query in ("?source=x", "?source=emulator&at=2026-01-06%2003:40:00"):
+        self.assertEqual(get("?source=emulator")["vehicles"][0]["trId"], int(DEMO_VEHICLE))
+        for query in ("?source=x", "?source=emulator&at=2026-03-06%2007:45:00"):
             with self.assertRaises(HTTPError) as error:
                 get(query)
             self.assertEqual(error.exception.code, 400)
             error.exception.close()
+
+
+class ScheduleClockTest(unittest.TestCase):
+    def test_first_packet_is_anchored_and_later_ones_are_sped_up(self):
+        clock = ScheduleClock(1000, speed=10)
+        times = [clock(EMULATOR_NOW_S + offset) for offset in (0, 3, -1)]
+
+        self.assertEqual(times, [1000, 1030, 990])
+
+    def test_emulator_times_lead_to_a_forecast_and_an_alert(self):
+        recorded = track(DEMO_UNTIL)
+        start = recorded[0].timestamp
+        live = LiveSource(shift=ScheduleClock(start, speed=10))
+
+        for event in recorded:
+            live.observe(replace(event, timestamp=EMULATOR_NOW_S + (event.timestamp - start) // 10))
+
+        vehicle, = live.snapshot()["vehicles"]
+        self.assertGreater(vehicle["forecastS"], 120)
+        self.assertEqual(vehicle["target"]["plannedAt"][:10], "2026-03-06")
+        self.assertTrue(live.alerts())
+
+    def test_unknown_unit_does_not_anchor_the_clock(self):
+        recorded = track(DEMO_UNTIL)
+        live = LiveSource(shift=ScheduleClock(recorded[0].timestamp, speed=10))
+
+        live.observe(replace(recorded[0], unit_id=1, timestamp=EMULATOR_NOW_S - 500))
+        live.observe(replace(recorded[0], timestamp=EMULATOR_NOW_S))
+
+        vehicle, = live.snapshot()["vehicles"]
+        self.assertEqual(vehicle["pointT"][:19], format_timestamp_ns(recorded[0].timestamp * 1_000_000_000)[:19])
 
 
 if __name__ == "__main__":

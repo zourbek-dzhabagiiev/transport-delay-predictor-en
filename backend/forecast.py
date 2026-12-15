@@ -11,6 +11,7 @@ from ml import (
     DATASET, DEFAULT_RADIUS_M, MODEL_PATH, PROBABILITY_MODEL_PATH, checked_evaluation,
     empty_explanation, explain, iter_model_rows, load_fixes, load_schedule, parse_timestamp_ns,
     predict, read_models, route_view,
+    what_if,
 )
 
 
@@ -48,6 +49,7 @@ class HistoryForecasts:
                 self._points[key] = row, target_stop(row, stop)
         self._times = sorted({at_ns for at_ns, _ in self._points})
         self._predictions = None
+        self._models = None
         self._explanations = {}
         self._evaluation = {}
         try:
@@ -66,6 +68,7 @@ class HistoryForecasts:
             logging.getLogger(__name__).warning("Forecast model unavailable: %s", error)
         else:
             self._predictions = predictions
+            self._models = model, probability_model
             self._explanations = explanations
             self._evaluation = evaluation
 
@@ -109,6 +112,14 @@ class HistoryForecasts:
             "horizonS": row["horizon_s"] if delay is not None else None,
             **(self._explanations.get(key) or empty_explanation()),
         }
+
+    def what_if(self, tr_id: str, at_ns: int, changes: dict) -> Optional[dict]:
+        point = self._points.get((at_ns, tr_id))
+        if point is None or self._models is None:
+            return None
+        row, _ = point
+        return what_if(row, changes, *self._models, self._schedule.get(tr_id, ()), at_ns,
+                       parse_timestamp_ns(row["target_time_begin"]))
 
     def offline_evaluation(self) -> dict:
         evaluation = self._evaluation

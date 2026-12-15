@@ -17,3 +17,4 @@ from ml.models import (
     is_alert, predict_delay, predict_probability,
 )
 from ml.route import route_view
+from ml.whatif import INPUTS, what_if
