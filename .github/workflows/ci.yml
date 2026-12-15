@@ -15,8 +15,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python3 -B -m unittest backend.test_{alerts,api,explain,history,live,matching,ndtp} ml.test_{boundary,features,models,route}
-      - run: python3 scripts/evaluate_baseline.py
+      - run: python3 -m scripts.generate_data
+      - run: python3 -B -m unittest backend.test_{alerts,api,explain,history,live,matching,ndtp,whatif} ml.test_{boundary,features,models,route}
+      - run: python3 -m scripts.evaluate_baseline
+      - run: python3 -m scripts.generate_submission
       - run: python3 -m scripts.generate_submission --check
   check:
     runs-on: ubuntu-latest
