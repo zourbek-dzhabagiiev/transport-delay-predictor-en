@@ -1,5 +1,3 @@
-[Russian version](https://github.com/zourbek-dzhabagiiev/transport-delay-predictor)
-
 # Transport Delay Predictor
 
 A dispatcher dashboard that shows which bus or tram will be late to a stop 10 to 15 minutes from now, while there is still time to do something about it. Each forecast comes with a probability of delay, a plain-language reason ("standing still", "low speed", "growing delay") and the segment of the route where the problem is.
