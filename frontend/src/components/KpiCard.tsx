@@ -4,10 +4,10 @@ export function KpiCard({ label, value, delta, spark }: { label: string; value: 
     <div className="kpi">
       <div className="kpi__top">
         <span className="caption">{label}</span>
-        {delta && <span className="caption">{delta}</span>}
       </div>
       <div className="kpi__body">
         <span className="kpi__value">{value}</span>
+        {delta && <span className="caption">{delta}</span>}
         {spark && spark.length > 1 && <Sparkline values={spark} />}
       </div>
     </div>

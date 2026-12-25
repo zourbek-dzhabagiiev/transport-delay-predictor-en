@@ -6,6 +6,7 @@ import MapView from './MapView'
 
 const placed = vi.hoisted(() => [] as [number, number][])
 type Feature = { properties: Record<string, unknown>; geometry: { coordinates: [number, number][] } }
+const fits = vi.hoisted(() => [] as unknown[])
 const sources = vi.hoisted(() => ({}) as Record<string, unknown[]>)
 
 // jsdom has no WebGL, so the map is faked; coordinate validation stays real.
@@ -20,7 +21,7 @@ vi.mock('maplibre-gl', async (importOriginal) => {
       source.data.features.forEach((f) => f.geometry.coordinates.forEach((c) => real.LngLat.convert(c)))
     }
     addLayer() {}
-    fitBounds() {}
+    fitBounds(_: unknown, options: { padding: unknown }) { fits.push(options.padding) }
     jumpTo(options: { center: [number, number] }) { real.LngLat.convert(options.center) }
     remove() {}
   }
@@ -43,7 +44,7 @@ const vehicle = (trId: number, lat: number, lon: number): Vehicle => ({
   devHistory: [], route: [],
 })
 
-afterEach(() => { cleanup(); placed.length = 0 })
+afterEach(() => { cleanup(); placed.length = 0; fits.length = 0; vi.restoreAllMocks() })
 
 describe('MapView', () => {
   it('skips points with impossible coordinates', () => {
@@ -51,6 +52,12 @@ describe('MapView', () => {
     broken.problemPath = [{ lat: 55, lon: 37 }, { lat: 429.5, lon: 37 }, { lat: 55.1, lon: 37.1 }]
     render(<MapView vehicles={[broken, vehicle(2, 55.75, 37.6)]} selectedTrId={1} />)
     expect(placed).toEqual([[37.6, 55.75]])
+  })
+
+  it('keeps the overview clear of the legend on a wide map', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(742)
+    render(<MapView vehicles={[vehicle(1, 55.75, 37.6)]} />)
+    expect(fits).toEqual([{ top: 60, bottom: 60, left: 60, right: 240 }])
   })
 
   it('colors legs by delay and draws no problem segment without an alert', () => {

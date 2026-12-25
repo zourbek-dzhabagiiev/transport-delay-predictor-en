@@ -201,11 +201,13 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
           map.jumpTo({ center: selPosition, zoom: 12 })
           lastFocus.current = focusId
         } else if (!bounds.isEmpty()) {
-          map.fitBounds(bounds, { padding: 60, maxZoom: 12, duration: 0 })
+          // the legend sits on the right of the overview map, so wide maps keep that side free
+          const right = !dimmed && (container.current?.clientWidth ?? 0) > 600 ? 240 : 60
+          map.fitBounds(bounds, { padding: { top: 60, bottom: 60, left: 60, right }, maxZoom: 12, duration: 0 })
           if (focusId === null) lastFocus.current = focusId
         }
       }
-  }, [vehicles, selectedTrId, ready])
+  }, [vehicles, selectedTrId, ready, dimmed])
 
   return <div ref={container} className={`map${dimmed ? ' map--dimmed' : ''}`} role="application" aria-label="Route network map" />
 }
