@@ -2,38 +2,38 @@
  "isMock": true,
  "alerts": [
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7001_1772787600",
    "trId": 7001,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Почта»",
+   "targetAddress": "Post Office",
    "curDevS": 99.0,
    "forecastS": 28.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7002_1772787600",
    "trId": 7002,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Тихий пруд»",
+   "targetAddress": "Quiet Pond",
    "curDevS": 852.0,
    "forecastS": 900.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7003_1772787600",
    "trId": 7003,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Мостовики»",
+   "targetAddress": "Bridge Builders",
    "curDevS": 160.0,
    "forecastS": 327.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7004_1772787600",
    "trId": 7004,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Конный двор»",
+   "targetAddress": "Horse Yard",
    "curDevS": 191.0,
    "forecastS": 177.0
   },
@@ -42,7 +42,7 @@
    "id": "7006_1772787600",
    "trId": 7006,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Планетарий»",
+   "targetAddress": "Planetarium",
    "curDevS": 157.0,
    "forecastS": 81.0
   },
@@ -51,16 +51,16 @@
    "id": "7007_1772787600",
    "trId": 7007,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Спортшкола»",
+   "targetAddress": "Sports School",
    "curDevS": 4.0,
    "forecastS": 47.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7008_1772787600",
    "trId": 7008,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Голубиная площадь»",
+   "targetAddress": "Pigeon Square",
    "curDevS": 55.0,
    "forecastS": 217.0
   },
@@ -69,7 +69,7 @@
    "id": "7009_1772787600",
    "trId": 7009,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Сиреневый бульвар»",
+   "targetAddress": "Lilac Boulevard",
    "curDevS": 110.0,
    "forecastS": 91.0
   },
@@ -78,25 +78,25 @@
    "id": "7010_1772787600",
    "trId": 7010,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Ткацкая фабрика»",
+   "targetAddress": "Weaving Mill",
    "curDevS": 76.0,
    "forecastS": 176.0
   },
   {
-   "pattern": "Опережение графика",
+   "pattern": "Ahead of schedule",
    "id": "7011_1772787600",
    "trId": 7011,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Ключевой ручей»",
+   "targetAddress": "Spring Creek",
    "curDevS": -40.0,
    "forecastS": -121.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7012_1772787600",
    "trId": 7012,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Ратуша»",
+   "targetAddress": "Town Hall",
    "curDevS": 697.0,
    "forecastS": 735.0
   },
@@ -105,7 +105,7 @@
    "id": "7013_1772787600",
    "trId": 7013,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Речной спуск»",
+   "targetAddress": "River Steps",
    "curDevS": 46.0,
    "forecastS": 203.0
   },
@@ -114,7 +114,7 @@
    "id": "7014_1772787600",
    "trId": 7014,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Липовый сквер»",
+   "targetAddress": "Linden Square",
    "curDevS": 96.0,
    "forecastS": 72.0
   },
@@ -123,7 +123,7 @@
    "id": "7015_1772787600",
    "trId": 7015,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Молодёжный центр»",
+   "targetAddress": "Youth Center",
    "curDevS": 96.0,
    "forecastS": 191.0
   },
@@ -132,7 +132,7 @@
    "id": "7016_1772787600",
    "trId": 7016,
    "t": "2026-03-06 09:00:00",
-   "targetAddress": "ост. «Черёмуховый яр»",
+   "targetAddress": "Bird Cherry Ravine",
    "curDevS": 162.0,
    "forecastS": 76.0
   },
@@ -141,34 +141,34 @@
    "id": "7001_1772787300",
    "trId": 7001,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Школа искусств»",
+   "targetAddress": "Art School",
    "curDevS": 50.0,
    "forecastS": -21.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7002_1772787300",
    "trId": 7002,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Гончарный двор»",
+   "targetAddress": "Potters Yard",
    "curDevS": 790.0,
    "forecastS": 838.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7003_1772787300",
    "trId": 7003,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Малый театр»",
+   "targetAddress": "Little Theater",
    "curDevS": 301.0,
    "forecastS": 468.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7004_1772787300",
    "trId": 7004,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Родниковая»",
+   "targetAddress": "Wellspring Street",
    "curDevS": 126.0,
    "forecastS": 112.0
   },
@@ -177,25 +177,25 @@
    "id": "7005_1772787300",
    "trId": 7005,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Парковый вход»",
+   "targetAddress": "Park Entrance",
    "curDevS": 92.0,
    "forecastS": 197.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7006_1772787300",
    "trId": 7006,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Аптекарский огород»",
-   "curDevS": 146.0,
-   "forecastS": 70.0
+   "targetAddress": "Apothecary Garden",
+   "curDevS": 145.0,
+   "forecastS": 69.0
   },
   {
    "pattern": "",
    "id": "7007_1772787300",
    "trId": 7007,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Ивовый берег»",
+   "targetAddress": "Willow Bank",
    "curDevS": 33.0,
    "forecastS": 76.0
   },
@@ -204,7 +204,7 @@
    "id": "7008_1772787300",
    "trId": 7008,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Звёздный корпус»",
+   "targetAddress": "Star Block",
    "curDevS": -43.0,
    "forecastS": 119.0
   },
@@ -213,25 +213,25 @@
    "id": "7009_1772787300",
    "trId": 7009,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Южный рынок»",
+   "targetAddress": "South Market",
    "curDevS": 98.0,
    "forecastS": 79.0
   },
   {
-   "pattern": "Опережение графика",
+   "pattern": "Ahead of schedule",
    "id": "7011_1772787300",
    "trId": 7011,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Ягодная поляна»",
+   "targetAddress": "Berry Glade",
    "curDevS": -40.0,
    "forecastS": -121.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7012_1772787300",
    "trId": 7012,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Фарфоровая»",
+   "targetAddress": "Porcelain Street",
    "curDevS": 764.0,
    "forecastS": 802.0
   },
@@ -240,7 +240,7 @@
    "id": "7013_1772787300",
    "trId": 7013,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Фонтанная площадь»",
+   "targetAddress": "Fountain Square",
    "curDevS": 41.0,
    "forecastS": 198.0
   },
@@ -249,7 +249,7 @@
    "id": "7014_1772787300",
    "trId": 7014,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Хлебозавод»",
+   "targetAddress": "Bread Factory",
    "curDevS": 85.0,
    "forecastS": 61.0
   },
@@ -258,43 +258,43 @@
    "id": "7015_1772787300",
    "trId": 7015,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Заречный квартал»",
+   "targetAddress": "Across the River",
    "curDevS": 96.0,
    "forecastS": 191.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7016_1772787300",
    "trId": 7016,
    "t": "2026-03-06 08:55:00",
-   "targetAddress": "ост. «Типография»",
+   "targetAddress": "Print Works",
    "curDevS": 218.0,
    "forecastS": 132.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7002_1772787000",
    "trId": 7002,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Планетарий»",
+   "targetAddress": "Planetarium",
    "curDevS": 830.0,
    "forecastS": 878.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7003_1772787000",
    "trId": 7003,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Спортшкола»",
+   "targetAddress": "Sports School",
    "curDevS": 325.0,
    "forecastS": 492.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7004_1772787000",
    "trId": 7004,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Голубиная площадь»",
+   "targetAddress": "Pigeon Square",
    "curDevS": 29.0,
    "forecastS": 15.0
   },
@@ -303,7 +303,7 @@
    "id": "7005_1772787000",
    "trId": 7005,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Сиреневый бульвар»",
+   "targetAddress": "Lilac Boulevard",
    "curDevS": 80.0,
    "forecastS": 185.0
   },
@@ -312,16 +312,16 @@
    "id": "7006_1772787000",
    "trId": 7006,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Ткацкая фабрика»",
+   "targetAddress": "Weaving Mill",
    "curDevS": 92.0,
    "forecastS": 16.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7007_1772787000",
    "trId": 7007,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Ключевой ручей»",
+   "targetAddress": "Spring Creek",
    "curDevS": 38.0,
    "forecastS": 81.0
   },
@@ -330,25 +330,25 @@
    "id": "7008_1772787000",
    "trId": 7008,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Ратуша»",
+   "targetAddress": "Town Hall",
    "curDevS": -39.0,
    "forecastS": 123.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7009_1772787000",
    "trId": 7009,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Речной спуск»",
+   "targetAddress": "River Steps",
    "curDevS": 117.0,
    "forecastS": 98.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7010_1772787000",
    "trId": 7010,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Липовый сквер»",
+   "targetAddress": "Linden Square",
    "curDevS": 68.0,
    "forecastS": 168.0
   },
@@ -357,25 +357,25 @@
    "id": "7011_1772787000",
    "trId": 7011,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Молодёжный центр»",
+   "targetAddress": "Youth Center",
    "curDevS": 108.0,
    "forecastS": 27.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7012_1772787000",
    "trId": 7012,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Черёмуховый яр»",
+   "targetAddress": "Bird Cherry Ravine",
    "curDevS": 502.0,
    "forecastS": 540.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7013_1772787000",
    "trId": 7013,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Библиотека»",
+   "targetAddress": "Library",
    "curDevS": 227.0,
    "forecastS": 384.0
   },
@@ -384,16 +384,16 @@
    "id": "7014_1772787000",
    "trId": 7014,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Переправа»",
+   "targetAddress": "Ferry Crossing",
    "curDevS": 81.0,
    "forecastS": 57.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7015_1772787000",
    "trId": 7015,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Вишнёвый проезд»",
+   "targetAddress": "Cherry Drive",
    "curDevS": 93.0,
    "forecastS": 188.0
   },
@@ -402,7 +402,7 @@
    "id": "7016_1772787000",
    "trId": 7016,
    "t": "2026-03-06 08:50:00",
-   "targetAddress": "ост. «Конный двор»",
+   "targetAddress": "Horse Yard",
    "curDevS": 133.0,
    "forecastS": 47.0
   },
@@ -411,16 +411,16 @@
    "id": "7001_1772786700",
    "trId": 7001,
    "t": "2026-03-06 08:45:00",
-   "targetAddress": "ост. «Парковый вход»",
+   "targetAddress": "Park Entrance",
    "curDevS": 59.0,
    "forecastS": -12.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7002_1772786700",
    "trId": 7002,
    "t": "2026-03-06 08:45:00",
-   "targetAddress": "ост. «Аптекарский огород»",
+   "targetAddress": "Apothecary Garden",
    "curDevS": 805.0,
    "forecastS": 853.0
   },
@@ -429,16 +429,16 @@
    "id": "7003_1772786700",
    "trId": 7003,
    "t": "2026-03-06 08:45:00",
-   "targetAddress": "ост. «Ивовый берег»",
+   "targetAddress": "Willow Bank",
    "curDevS": -38.0,
    "forecastS": 129.0
   },
   {
-   "pattern": "Опережение графика",
+   "pattern": "Ahead of schedule",
    "id": "7004_1772786700",
    "trId": 7004,
    "t": "2026-03-06 08:45:00",
-   "targetAddress": "ост. «Звёздный корпус»",
+   "targetAddress": "Star Block",
    "curDevS": -52.0,
    "forecastS": -66.0
   },
@@ -447,7 +447,7 @@
    "id": "7005_1772786700",
    "trId": 7005,
    "t": "2026-03-06 08:45:00",
-   "targetAddress": "ост. «Южный рынок»",
+   "targetAddress": "South Market",
    "curDevS": 120.0,
    "forecastS": 225.0
   },
@@ -456,7 +456,7 @@
    "id": "7007_1772786700",
    "trId": 7007,
    "t": "2026-03-06 08:45:00",
-   "targetAddress": "ост. «Ягодная поляна»",
+   "targetAddress": "Berry Glade",
    "curDevS": 5.0,
    "forecastS": 48.0
   },
@@ -465,7 +465,7 @@
    "id": "7008_1772786700",
    "trId": 7008,
    "t": "2026-03-06 08:45:00",
-   "targetAddress": "ост. «Фарфоровая»",
+   "targetAddress": "Porcelain Street",
    "curDevS": 53.0,
    "forecastS": 215.0
   },
@@ -474,7 +474,7 @@
    "id": "7009_1772786700",
    "trId": 7009,
    "t": "2026-03-06 08:45:00",
-   "targetAddress": "ост. «Фонтанная площадь»",
+   "targetAddress": "Fountain Square",
    "curDevS": 68.0,
    "forecastS": 49.0
   },
@@ -483,7 +483,7 @@
    "id": "7010_1772786700",
    "trId": 7010,
    "t": "2026-03-06 08:45:00",
-   "targetAddress": "ост. «Хлебозавод»",
+   "targetAddress": "Bread Factory",
    "curDevS": 24.0,
    "forecastS": 124.0
   },
@@ -492,25 +492,25 @@
    "id": "7011_1772786700",
    "trId": 7011,
    "t": "2026-03-06 08:45:00",
-   "targetAddress": "ост. «Заречный квартал»",
+   "targetAddress": "Across the River",
    "curDevS": 108.0,
    "forecastS": 27.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7012_1772786700",
    "trId": 7012,
    "t": "2026-03-06 08:45:00",
-   "targetAddress": "ост. «Типография»",
-   "curDevS": 443.0,
-   "forecastS": 481.0
+   "targetAddress": "Print Works",
+   "curDevS": 444.0,
+   "forecastS": 482.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7013_1772786700",
    "trId": 7013,
    "t": "2026-03-06 08:45:00",
-   "targetAddress": "ост. «Лесная аллея»",
+   "targetAddress": "Forest Walk",
    "curDevS": 197.0,
    "forecastS": 354.0
   },
@@ -519,16 +519,16 @@
    "id": "7014_1772786700",
    "trId": 7014,
    "t": "2026-03-06 08:45:00",
-   "targetAddress": "ост. «Северные ворота»",
+   "targetAddress": "North Gate",
    "curDevS": 56.0,
    "forecastS": 32.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7016_1772786700",
    "trId": 7016,
    "t": "2026-03-06 08:45:00",
-   "targetAddress": "ост. «Полевой стан»",
+   "targetAddress": "Field Camp",
    "curDevS": 105.0,
    "forecastS": 19.0
   },
@@ -537,16 +537,16 @@
    "id": "7001_1772786400",
    "trId": 7001,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Сиреневый бульвар»",
+   "targetAddress": "Lilac Boulevard",
    "curDevS": 63.0,
    "forecastS": -8.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7002_1772786400",
    "trId": 7002,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Ткацкая фабрика»",
+   "targetAddress": "Weaving Mill",
    "curDevS": 856.0,
    "forecastS": 904.0
   },
@@ -555,7 +555,7 @@
    "id": "7003_1772786400",
    "trId": 7003,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Ключевой ручей»",
+   "targetAddress": "Spring Creek",
    "curDevS": -38.0,
    "forecastS": 129.0
   },
@@ -564,7 +564,7 @@
    "id": "7004_1772786400",
    "trId": 7004,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Ратуша»",
+   "targetAddress": "Town Hall",
    "curDevS": -40.0,
    "forecastS": -54.0
   },
@@ -573,25 +573,25 @@
    "id": "7005_1772786400",
    "trId": 7005,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Речной спуск»",
+   "targetAddress": "River Steps",
    "curDevS": 122.0,
    "forecastS": 227.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7006_1772786400",
    "trId": 7006,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Липовый сквер»",
-   "curDevS": 150.0,
-   "forecastS": 74.0
+   "targetAddress": "Linden Square",
+   "curDevS": 151.0,
+   "forecastS": 75.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7007_1772786400",
    "trId": 7007,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Молодёжный центр»",
+   "targetAddress": "Youth Center",
    "curDevS": 142.0,
    "forecastS": 185.0
   },
@@ -600,16 +600,16 @@
    "id": "7008_1772786400",
    "trId": 7008,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Черёмуховый яр»",
+   "targetAddress": "Bird Cherry Ravine",
    "curDevS": 84.0,
    "forecastS": 246.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7009_1772786400",
    "trId": 7009,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Библиотека»",
+   "targetAddress": "Library",
    "curDevS": 237.0,
    "forecastS": 218.0
   },
@@ -618,7 +618,7 @@
    "id": "7010_1772786400",
    "trId": 7010,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Переправа»",
+   "targetAddress": "Ferry Crossing",
    "curDevS": 71.0,
    "forecastS": 171.0
   },
@@ -627,25 +627,25 @@
    "id": "7011_1772786400",
    "trId": 7011,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Вишнёвый проезд»",
+   "targetAddress": "Cherry Drive",
    "curDevS": 108.0,
    "forecastS": 27.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7012_1772786400",
    "trId": 7012,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Конный двор»",
+   "targetAddress": "Horse Yard",
    "curDevS": 355.0,
    "forecastS": 393.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7013_1772786400",
    "trId": 7013,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Школа искусств»",
+   "targetAddress": "Art School",
    "curDevS": 193.0,
    "forecastS": 350.0
   },
@@ -654,7 +654,7 @@
    "id": "7014_1772786400",
    "trId": 7014,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Рябиновая улица»",
+   "targetAddress": "Rowan Street",
    "curDevS": 52.0,
    "forecastS": 28.0
   },
@@ -663,16 +663,16 @@
    "id": "7015_1772786400",
    "trId": 7015,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Мостовики»",
+   "targetAddress": "Bridge Builders",
    "curDevS": 47.0,
    "forecastS": 142.0
   },
   {
-   "pattern": "Опережение графика",
+   "pattern": "Ahead of schedule",
    "id": "7016_1772786400",
    "trId": 7016,
    "t": "2026-03-06 08:40:00",
-   "targetAddress": "ост. «Голубиная площадь»",
+   "targetAddress": "Pigeon Square",
    "curDevS": -2.0,
    "forecastS": -88.0
   },
@@ -681,16 +681,16 @@
    "id": "7001_1772786100",
    "trId": 7001,
    "t": "2026-03-06 08:35:00",
-   "targetAddress": "ост. «Южный рынок»",
-   "curDevS": 86.0,
-   "forecastS": 15.0
+   "targetAddress": "South Market",
+   "curDevS": 87.0,
+   "forecastS": 16.0
   },
   {
    "pattern": "",
    "id": "7003_1772786100",
    "trId": 7003,
    "t": "2026-03-06 08:35:00",
-   "targetAddress": "ост. «Ягодная поляна»",
+   "targetAddress": "Berry Glade",
    "curDevS": -67.0,
    "forecastS": 100.0
   },
@@ -699,7 +699,7 @@
    "id": "7004_1772786100",
    "trId": 7004,
    "t": "2026-03-06 08:35:00",
-   "targetAddress": "ост. «Фарфоровая»",
+   "targetAddress": "Porcelain Street",
    "curDevS": 68.0,
    "forecastS": 54.0
   },
@@ -708,7 +708,7 @@
    "id": "7005_1772786100",
    "trId": 7005,
    "t": "2026-03-06 08:35:00",
-   "targetAddress": "ост. «Фонтанная площадь»",
+   "targetAddress": "Fountain Square",
    "curDevS": 194.0,
    "forecastS": 299.0
   },
@@ -717,25 +717,25 @@
    "id": "7006_1772786100",
    "trId": 7006,
    "t": "2026-03-06 08:35:00",
-   "targetAddress": "ост. «Хлебозавод»",
+   "targetAddress": "Bread Factory",
    "curDevS": 79.0,
    "forecastS": 3.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7007_1772786100",
    "trId": 7007,
    "t": "2026-03-06 08:35:00",
-   "targetAddress": "ост. «Заречный квартал»",
+   "targetAddress": "Across the River",
    "curDevS": 99.0,
    "forecastS": 142.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7008_1772786100",
    "trId": 7008,
    "t": "2026-03-06 08:35:00",
-   "targetAddress": "ост. «Типография»",
+   "targetAddress": "Print Works",
    "curDevS": 155.0,
    "forecastS": 317.0
   },
@@ -744,7 +744,7 @@
    "id": "7009_1772786100",
    "trId": 7009,
    "t": "2026-03-06 08:35:00",
-   "targetAddress": "ост. «Лесная аллея»",
+   "targetAddress": "Forest Walk",
    "curDevS": 197.0,
    "forecastS": 178.0
   },
@@ -753,25 +753,25 @@
    "id": "7010_1772786100",
    "trId": 7010,
    "t": "2026-03-06 08:35:00",
-   "targetAddress": "ост. «Северные ворота»",
+   "targetAddress": "North Gate",
    "curDevS": 92.0,
    "forecastS": 192.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7012_1772786100",
    "trId": 7012,
    "t": "2026-03-06 08:35:00",
-   "targetAddress": "ост. «Полевой стан»",
+   "targetAddress": "Field Camp",
    "curDevS": 289.0,
    "forecastS": 327.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7014_1772786100",
    "trId": 7014,
    "t": "2026-03-06 08:35:00",
-   "targetAddress": "ост. «Дом быта»",
+   "targetAddress": "Service Center",
    "curDevS": 236.0,
    "forecastS": 212.0
   },
@@ -780,16 +780,16 @@
    "id": "7015_1772786100",
    "trId": 7015,
    "t": "2026-03-06 08:35:00",
-   "targetAddress": "ост. «Малый театр»",
+   "targetAddress": "Little Theater",
    "curDevS": 53.0,
    "forecastS": 148.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7016_1772786100",
    "trId": 7016,
    "t": "2026-03-06 08:35:00",
-   "targetAddress": "ост. «Звёздный корпус»",
+   "targetAddress": "Star Block",
    "curDevS": -20.0,
    "forecastS": -106.0
   },
@@ -798,16 +798,16 @@
    "id": "7001_1772785800",
    "trId": 7001,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Речной спуск»",
+   "targetAddress": "River Steps",
    "curDevS": 59.0,
    "forecastS": -12.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7002_1772785800",
    "trId": 7002,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Липовый сквер»",
+   "targetAddress": "Linden Square",
    "curDevS": 881.0,
    "forecastS": 929.0
   },
@@ -816,7 +816,7 @@
    "id": "7003_1772785800",
    "trId": 7003,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Молодёжный центр»",
+   "targetAddress": "Youth Center",
    "curDevS": 118.0,
    "forecastS": 285.0
   },
@@ -825,25 +825,25 @@
    "id": "7004_1772785800",
    "trId": 7004,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Черёмуховый яр»",
+   "targetAddress": "Bird Cherry Ravine",
    "curDevS": 104.0,
    "forecastS": 90.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7005_1772785800",
    "trId": 7005,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Библиотека»",
+   "targetAddress": "Library",
    "curDevS": 340.0,
    "forecastS": 445.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7006_1772785800",
    "trId": 7006,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Переправа»",
+   "targetAddress": "Ferry Crossing",
    "curDevS": 68.0,
    "forecastS": -8.0
   },
@@ -852,7 +852,7 @@
    "id": "7007_1772785800",
    "trId": 7007,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Вишнёвый проезд»",
+   "targetAddress": "Cherry Drive",
    "curDevS": 66.0,
    "forecastS": 109.0
   },
@@ -861,25 +861,25 @@
    "id": "7008_1772785800",
    "trId": 7008,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Конный двор»",
+   "targetAddress": "Horse Yard",
    "curDevS": 108.0,
    "forecastS": 270.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7009_1772785800",
    "trId": 7009,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Школа искусств»",
+   "targetAddress": "Art School",
    "curDevS": 200.0,
    "forecastS": 181.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7010_1772785800",
    "trId": 7010,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Рябиновая улица»",
+   "targetAddress": "Rowan Street",
    "curDevS": 253.0,
    "forecastS": 353.0
   },
@@ -888,16 +888,16 @@
    "id": "7011_1772785800",
    "trId": 7011,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Мостовики»",
+   "targetAddress": "Bridge Builders",
    "curDevS": 88.0,
    "forecastS": 7.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7012_1772785800",
    "trId": 7012,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Голубиная площадь»",
+   "targetAddress": "Pigeon Square",
    "curDevS": 276.0,
    "forecastS": 314.0
   },
@@ -906,34 +906,34 @@
    "id": "7013_1772785800",
    "trId": 7013,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Солнечная горка»",
+   "targetAddress": "Sunny Hill",
    "curDevS": 36.0,
    "forecastS": 193.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7014_1772785800",
    "trId": 7014,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Стадион»",
+   "targetAddress": "Stadium",
    "curDevS": 148.0,
    "forecastS": 124.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7015_1772785800",
    "trId": 7015,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Спортшкола»",
+   "targetAddress": "Sports School",
    "curDevS": 76.0,
    "forecastS": 171.0
   },
   {
-   "pattern": "Опережение графика",
+   "pattern": "Ahead of schedule",
    "id": "7016_1772785800",
    "trId": 7016,
    "t": "2026-03-06 08:30:00",
-   "targetAddress": "ост. «Ратуша»",
+   "targetAddress": "Town Hall",
    "curDevS": -57.0,
    "forecastS": -143.0
   },
@@ -942,43 +942,43 @@
    "id": "7001_1772785500",
    "trId": 7001,
    "t": "2026-03-06 08:25:00",
-   "targetAddress": "ост. «Фонтанная площадь»",
+   "targetAddress": "Fountain Square",
    "curDevS": 65.0,
    "forecastS": -6.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7002_1772785500",
    "trId": 7002,
    "t": "2026-03-06 08:25:00",
-   "targetAddress": "ост. «Хлебозавод»",
+   "targetAddress": "Bread Factory",
    "curDevS": 682.0,
    "forecastS": 730.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7003_1772785500",
    "trId": 7003,
    "t": "2026-03-06 08:25:00",
-   "targetAddress": "ост. «Заречный квартал»",
+   "targetAddress": "Across the River",
    "curDevS": 118.0,
    "forecastS": 285.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7004_1772785500",
    "trId": 7004,
    "t": "2026-03-06 08:25:00",
-   "targetAddress": "ост. «Типография»",
+   "targetAddress": "Print Works",
    "curDevS": 179.0,
    "forecastS": 165.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7005_1772785500",
    "trId": 7005,
    "t": "2026-03-06 08:25:00",
-   "targetAddress": "ост. «Лесная аллея»",
+   "targetAddress": "Forest Walk",
    "curDevS": 312.0,
    "forecastS": 417.0
   },
@@ -987,25 +987,25 @@
    "id": "7006_1772785500",
    "trId": 7006,
    "t": "2026-03-06 08:25:00",
-   "targetAddress": "ост. «Северные ворота»",
+   "targetAddress": "North Gate",
    "curDevS": 33.0,
    "forecastS": -43.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7008_1772785500",
    "trId": 7008,
    "t": "2026-03-06 08:25:00",
-   "targetAddress": "ост. «Полевой стан»",
+   "targetAddress": "Field Camp",
    "curDevS": 114.0,
    "forecastS": 276.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7010_1772785500",
    "trId": 7010,
    "t": "2026-03-06 08:25:00",
-   "targetAddress": "ост. «Дом быта»",
+   "targetAddress": "Service Center",
    "curDevS": 207.0,
    "forecastS": 307.0
   },
@@ -1014,16 +1014,16 @@
    "id": "7011_1772785500",
    "trId": 7011,
    "t": "2026-03-06 08:25:00",
-   "targetAddress": "ост. «Малый театр»",
+   "targetAddress": "Little Theater",
    "curDevS": 163.0,
    "forecastS": 82.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7012_1772785500",
    "trId": 7012,
    "t": "2026-03-06 08:25:00",
-   "targetAddress": "ост. «Звёздный корпус»",
+   "targetAddress": "Star Block",
    "curDevS": 294.0,
    "forecastS": 332.0
   },
@@ -1032,16 +1032,16 @@
    "id": "7013_1772785500",
    "trId": 7013,
    "t": "2026-03-06 08:25:00",
-   "targetAddress": "ост. «Депо»",
+   "targetAddress": "Depot",
    "curDevS": 58.0,
    "forecastS": 215.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7014_1772785500",
    "trId": 7014,
    "t": "2026-03-06 08:25:00",
-   "targetAddress": "ост. «Ткацкая фабрика»",
+   "targetAddress": "Weaving Mill",
    "curDevS": 116.0,
    "forecastS": 92.0
   },
@@ -1050,16 +1050,16 @@
    "id": "7015_1772785500",
    "trId": 7015,
    "t": "2026-03-06 08:25:00",
-   "targetAddress": "ост. «Ивовый берег»",
+   "targetAddress": "Willow Bank",
    "curDevS": 39.0,
    "forecastS": 134.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7016_1772785500",
    "trId": 7016,
    "t": "2026-03-06 08:25:00",
-   "targetAddress": "ост. «Фарфоровая»",
+   "targetAddress": "Porcelain Street",
    "curDevS": 101.0,
    "forecastS": 15.0
   },
@@ -1068,43 +1068,43 @@
    "id": "7001_1772785200",
    "trId": 7001,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Библиотека»",
+   "targetAddress": "Library",
    "curDevS": 269.0,
    "forecastS": 198.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7002_1772785200",
    "trId": 7002,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Переправа»",
+   "targetAddress": "Ferry Crossing",
    "curDevS": 648.0,
    "forecastS": 696.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7003_1772785200",
    "trId": 7003,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Вишнёвый проезд»",
+   "targetAddress": "Cherry Drive",
    "curDevS": 76.0,
    "forecastS": 243.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7004_1772785200",
    "trId": 7004,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Конный двор»",
+   "targetAddress": "Horse Yard",
    "curDevS": 146.0,
    "forecastS": 132.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7005_1772785200",
    "trId": 7005,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Школа искусств»",
+   "targetAddress": "Art School",
    "curDevS": 106.0,
    "forecastS": 211.0
   },
@@ -1113,7 +1113,7 @@
    "id": "7006_1772785200",
    "trId": 7006,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Рябиновая улица»",
+   "targetAddress": "Rowan Street",
    "curDevS": 224.0,
    "forecastS": 148.0
   },
@@ -1122,7 +1122,7 @@
    "id": "7007_1772785200",
    "trId": 7007,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Мостовики»",
+   "targetAddress": "Bridge Builders",
    "curDevS": 73.0,
    "forecastS": 116.0
   },
@@ -1131,7 +1131,7 @@
    "id": "7008_1772785200",
    "trId": 7008,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Голубиная площадь»",
+   "targetAddress": "Pigeon Square",
    "curDevS": -1.0,
    "forecastS": 161.0
   },
@@ -1140,16 +1140,16 @@
    "id": "7009_1772785200",
    "trId": 7009,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Солнечная горка»",
+   "targetAddress": "Sunny Hill",
    "curDevS": 60.0,
    "forecastS": 41.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7010_1772785200",
    "trId": 7010,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Стадион»",
+   "targetAddress": "Stadium",
    "curDevS": 140.0,
    "forecastS": 240.0
   },
@@ -1158,16 +1158,16 @@
    "id": "7011_1772785200",
    "trId": 7011,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Спортшкола»",
+   "targetAddress": "Sports School",
    "curDevS": 145.0,
    "forecastS": 64.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7012_1772785200",
    "trId": 7012,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Ратуша»",
+   "targetAddress": "Town Hall",
    "curDevS": 448.0,
    "forecastS": 486.0
   },
@@ -1176,7 +1176,7 @@
    "id": "7013_1772785200",
    "trId": 7013,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Часовая башня»",
+   "targetAddress": "Clock Tower",
    "curDevS": 60.0,
    "forecastS": 217.0
   },
@@ -1185,16 +1185,16 @@
    "id": "7014_1772785200",
    "trId": 7014,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Вокзальный мост»",
+   "targetAddress": "Station Bridge",
    "curDevS": 79.0,
    "forecastS": 55.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7015_1772785200",
    "trId": 7015,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Ключевой ручей»",
+   "targetAddress": "Spring Creek",
    "curDevS": 17.0,
    "forecastS": 112.0
   },
@@ -1203,7 +1203,7 @@
    "id": "7016_1772785200",
    "trId": 7016,
    "t": "2026-03-06 08:20:00",
-   "targetAddress": "ост. «Черёмуховый яр»",
+   "targetAddress": "Bird Cherry Ravine",
    "curDevS": 42.0,
    "forecastS": -44.0
   },
@@ -1212,52 +1212,52 @@
    "id": "7001_1772784900",
    "trId": 7001,
    "t": "2026-03-06 08:15:00",
-   "targetAddress": "ост. «Лесная аллея»",
+   "targetAddress": "Forest Walk",
    "curDevS": 248.0,
    "forecastS": 177.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7002_1772784900",
    "trId": 7002,
    "t": "2026-03-06 08:15:00",
-   "targetAddress": "ост. «Северные ворота»",
+   "targetAddress": "North Gate",
    "curDevS": 816.0,
    "forecastS": 864.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7004_1772784900",
    "trId": 7004,
    "t": "2026-03-06 08:15:00",
-   "targetAddress": "ост. «Полевой стан»",
+   "targetAddress": "Field Camp",
    "curDevS": 91.0,
    "forecastS": 77.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7006_1772784900",
    "trId": 7006,
    "t": "2026-03-06 08:15:00",
-   "targetAddress": "ост. «Дом быта»",
+   "targetAddress": "Service Center",
    "curDevS": 224.0,
    "forecastS": 148.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7007_1772784900",
    "trId": 7007,
    "t": "2026-03-06 08:15:00",
-   "targetAddress": "ост. «Малый театр»",
+   "targetAddress": "Little Theater",
    "curDevS": 103.0,
    "forecastS": 146.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7008_1772784900",
    "trId": 7008,
    "t": "2026-03-06 08:15:00",
-   "targetAddress": "ост. «Звёздный корпус»",
+   "targetAddress": "Star Block",
    "curDevS": 9.0,
    "forecastS": 171.0
   },
@@ -1266,7 +1266,7 @@
    "id": "7009_1772784900",
    "trId": 7009,
    "t": "2026-03-06 08:15:00",
-   "targetAddress": "ост. «Депо»",
+   "targetAddress": "Depot",
    "curDevS": 76.0,
    "forecastS": 57.0
   },
@@ -1275,7 +1275,7 @@
    "id": "7010_1772784900",
    "trId": 7010,
    "t": "2026-03-06 08:15:00",
-   "targetAddress": "ост. «Ткацкая фабрика»",
+   "targetAddress": "Weaving Mill",
    "curDevS": 93.0,
    "forecastS": 193.0
   },
@@ -1284,7 +1284,7 @@
    "id": "7011_1772784900",
    "trId": 7011,
    "t": "2026-03-06 08:15:00",
-   "targetAddress": "ост. «Ивовый берег»",
+   "targetAddress": "Willow Bank",
    "curDevS": 194.0,
    "forecastS": 113.0
   },
@@ -1293,7 +1293,7 @@
    "id": "7012_1772784900",
    "trId": 7012,
    "t": "2026-03-06 08:15:00",
-   "targetAddress": "ост. «Фарфоровая»",
+   "targetAddress": "Porcelain Street",
    "curDevS": 82.0,
    "forecastS": 120.0
   },
@@ -1302,7 +1302,7 @@
    "id": "7013_1772784900",
    "trId": 7013,
    "t": "2026-03-06 08:15:00",
-   "targetAddress": "ост. «Обсерватория»",
+   "targetAddress": "Observatory",
    "curDevS": 126.0,
    "forecastS": 283.0
   },
@@ -1311,7 +1311,7 @@
    "id": "7014_1772784900",
    "trId": 7014,
    "t": "2026-03-06 08:15:00",
-   "targetAddress": "ост. «Двор мастеров»",
+   "targetAddress": "Craftsmen Court",
    "curDevS": 117.0,
    "forecastS": 93.0
   },
@@ -1320,7 +1320,7 @@
    "id": "7015_1772784900",
    "trId": 7015,
    "t": "2026-03-06 08:15:00",
-   "targetAddress": "ост. «Ягодная поляна»",
+   "targetAddress": "Berry Glade",
    "curDevS": -35.0,
    "forecastS": 60.0
   },
@@ -1329,7 +1329,7 @@
    "id": "7016_1772784900",
    "trId": 7016,
    "t": "2026-03-06 08:15:00",
-   "targetAddress": "ост. «Типография»",
+   "targetAddress": "Print Works",
    "curDevS": 105.0,
    "forecastS": 19.0
   },
@@ -1338,16 +1338,16 @@
    "id": "7001_1772784600",
    "trId": 7001,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Школа искусств»",
+   "targetAddress": "Art School",
    "curDevS": 291.0,
    "forecastS": 220.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7002_1772784600",
    "trId": 7002,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Рябиновая улица»",
+   "targetAddress": "Rowan Street",
    "curDevS": 768.0,
    "forecastS": 816.0
   },
@@ -1356,7 +1356,7 @@
    "id": "7003_1772784600",
    "trId": 7003,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Мостовики»",
+   "targetAddress": "Bridge Builders",
    "curDevS": 32.0,
    "forecastS": 199.0
   },
@@ -1365,7 +1365,7 @@
    "id": "7004_1772784600",
    "trId": 7004,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Голубиная площадь»",
+   "targetAddress": "Pigeon Square",
    "curDevS": -25.0,
    "forecastS": -39.0
   },
@@ -1374,25 +1374,25 @@
    "id": "7005_1772784600",
    "trId": 7005,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Солнечная горка»",
+   "targetAddress": "Sunny Hill",
    "curDevS": 4.0,
    "forecastS": 109.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7006_1772784600",
    "trId": 7006,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Стадион»",
+   "targetAddress": "Stadium",
    "curDevS": 128.0,
    "forecastS": 52.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7007_1772784600",
    "trId": 7007,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Спортшкола»",
+   "targetAddress": "Sports School",
    "curDevS": 62.0,
    "forecastS": 105.0
   },
@@ -1401,7 +1401,7 @@
    "id": "7008_1772784600",
    "trId": 7008,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Ратуша»",
+   "targetAddress": "Town Hall",
    "curDevS": -31.0,
    "forecastS": 131.0
   },
@@ -1410,7 +1410,7 @@
    "id": "7009_1772784600",
    "trId": 7009,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Часовая башня»",
+   "targetAddress": "Clock Tower",
    "curDevS": 78.0,
    "forecastS": 59.0
   },
@@ -1419,16 +1419,16 @@
    "id": "7010_1772784600",
    "trId": 7010,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Вокзальный мост»",
+   "targetAddress": "Station Bridge",
    "curDevS": 70.0,
    "forecastS": 170.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7011_1772784600",
    "trId": 7011,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Ключевой ручей»",
+   "targetAddress": "Spring Creek",
    "curDevS": 165.0,
    "forecastS": 84.0
   },
@@ -1437,16 +1437,16 @@
    "id": "7012_1772784600",
    "trId": 7012,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Черёмуховый яр»",
+   "targetAddress": "Bird Cherry Ravine",
    "curDevS": 82.0,
    "forecastS": 120.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7013_1772784600",
    "trId": 7013,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Поликлиника»",
+   "targetAddress": "Health Clinic",
    "curDevS": 151.0,
    "forecastS": 308.0
   },
@@ -1455,7 +1455,7 @@
    "id": "7014_1772784600",
    "trId": 7014,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Оранжерея»",
+   "targetAddress": "Orangery",
    "curDevS": 107.0,
    "forecastS": 83.0
   },
@@ -1464,25 +1464,25 @@
    "id": "7015_1772784600",
    "trId": 7015,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Молодёжный центр»",
+   "targetAddress": "Youth Center",
    "curDevS": 63.0,
    "forecastS": 158.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7016_1772784600",
    "trId": 7016,
    "t": "2026-03-06 08:10:00",
-   "targetAddress": "ост. «Конный двор»",
+   "targetAddress": "Horse Yard",
    "curDevS": 166.0,
    "forecastS": 80.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7002_1772784300",
    "trId": 7002,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Дом быта»",
+   "targetAddress": "Service Center",
    "curDevS": 613.0,
    "forecastS": 661.0
   },
@@ -1491,7 +1491,7 @@
    "id": "7003_1772784300",
    "trId": 7003,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Малый театр»",
+   "targetAddress": "Little Theater",
    "curDevS": 62.0,
    "forecastS": 229.0
   },
@@ -1500,7 +1500,7 @@
    "id": "7004_1772784300",
    "trId": 7004,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Звёздный корпус»",
+   "targetAddress": "Star Block",
    "curDevS": -27.0,
    "forecastS": -41.0
   },
@@ -1509,7 +1509,7 @@
    "id": "7005_1772784300",
    "trId": 7005,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Депо»",
+   "targetAddress": "Depot",
    "curDevS": 38.0,
    "forecastS": 143.0
   },
@@ -1518,7 +1518,7 @@
    "id": "7006_1772784300",
    "trId": 7006,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Ткацкая фабрика»",
+   "targetAddress": "Weaving Mill",
    "curDevS": 31.0,
    "forecastS": -45.0
   },
@@ -1527,16 +1527,16 @@
    "id": "7007_1772784300",
    "trId": 7007,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Ивовый берег»",
+   "targetAddress": "Willow Bank",
    "curDevS": 23.0,
    "forecastS": 66.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7008_1772784300",
    "trId": 7008,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Фарфоровая»",
+   "targetAddress": "Porcelain Street",
    "curDevS": 119.0,
    "forecastS": 281.0
   },
@@ -1545,16 +1545,16 @@
    "id": "7009_1772784300",
    "trId": 7009,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Обсерватория»",
+   "targetAddress": "Observatory",
    "curDevS": 48.0,
    "forecastS": 29.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7010_1772784300",
    "trId": 7010,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Двор мастеров»",
+   "targetAddress": "Craftsmen Court",
    "curDevS": 158.0,
    "forecastS": 258.0
   },
@@ -1563,7 +1563,7 @@
    "id": "7011_1772784300",
    "trId": 7011,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Ягодная поляна»",
+   "targetAddress": "Berry Glade",
    "curDevS": 63.0,
    "forecastS": -18.0
   },
@@ -1572,16 +1572,16 @@
    "id": "7012_1772784300",
    "trId": 7012,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Типография»",
+   "targetAddress": "Print Works",
    "curDevS": 110.0,
    "forecastS": 148.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7013_1772784300",
    "trId": 7013,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Библиотека»",
+   "targetAddress": "Library",
    "curDevS": 294.0,
    "forecastS": 451.0
   },
@@ -1590,7 +1590,7 @@
    "id": "7014_1772784300",
    "trId": 7014,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Музей связи»",
+   "targetAddress": "Communications Museum",
    "curDevS": 173.0,
    "forecastS": 149.0
   },
@@ -1599,7 +1599,7 @@
    "id": "7015_1772784300",
    "trId": 7015,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Заречный квартал»",
+   "targetAddress": "Across the River",
    "curDevS": 92.0,
    "forecastS": 187.0
   },
@@ -1608,25 +1608,25 @@
    "id": "7016_1772784300",
    "trId": 7016,
    "t": "2026-03-06 08:05:00",
-   "targetAddress": "ост. «Полевой стан»",
+   "targetAddress": "Field Camp",
    "curDevS": 92.0,
    "forecastS": 6.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7001_1772784000",
    "trId": 7001,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Солнечная горка»",
+   "targetAddress": "Sunny Hill",
    "curDevS": 444.0,
    "forecastS": 373.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7002_1772784000",
    "trId": 7002,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Стадион»",
+   "targetAddress": "Stadium",
    "curDevS": 626.0,
    "forecastS": 674.0
   },
@@ -1635,7 +1635,7 @@
    "id": "7003_1772784000",
    "trId": 7003,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Спортшкола»",
+   "targetAddress": "Sports School",
    "curDevS": 75.0,
    "forecastS": 242.0
   },
@@ -1644,7 +1644,7 @@
    "id": "7004_1772784000",
    "trId": 7004,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Ратуша»",
+   "targetAddress": "Town Hall",
    "curDevS": -39.0,
    "forecastS": -53.0
   },
@@ -1653,7 +1653,7 @@
    "id": "7005_1772784000",
    "trId": 7005,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Часовая башня»",
+   "targetAddress": "Clock Tower",
    "curDevS": 71.0,
    "forecastS": 176.0
   },
@@ -1662,16 +1662,16 @@
    "id": "7006_1772784000",
    "trId": 7006,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Вокзальный мост»",
+   "targetAddress": "Station Bridge",
    "curDevS": 42.0,
    "forecastS": -34.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7007_1772784000",
    "trId": 7007,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Ключевой ручей»",
+   "targetAddress": "Spring Creek",
    "curDevS": 20.0,
    "forecastS": 63.0
   },
@@ -1680,16 +1680,16 @@
    "id": "7008_1772784000",
    "trId": 7008,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Черёмуховый яр»",
+   "targetAddress": "Bird Cherry Ravine",
    "curDevS": 36.0,
    "forecastS": 198.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7009_1772784000",
    "trId": 7009,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Поликлиника»",
+   "targetAddress": "Health Clinic",
    "curDevS": 48.0,
    "forecastS": 29.0
   },
@@ -1698,7 +1698,7 @@
    "id": "7010_1772784000",
    "trId": 7010,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Оранжерея»",
+   "targetAddress": "Orangery",
    "curDevS": 84.0,
    "forecastS": 184.0
   },
@@ -1707,25 +1707,25 @@
    "id": "7011_1772784000",
    "trId": 7011,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Молодёжный центр»",
+   "targetAddress": "Youth Center",
    "curDevS": 63.0,
    "forecastS": -18.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7012_1772784000",
    "trId": 7012,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Конный двор»",
+   "targetAddress": "Horse Yard",
    "curDevS": 118.0,
    "forecastS": 156.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7013_1772784000",
    "trId": 7013,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Каток»",
+   "targetAddress": "Ice Rink",
    "curDevS": 305.0,
    "forecastS": 462.0
   },
@@ -1734,7 +1734,7 @@
    "id": "7014_1772784000",
    "trId": 7014,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Гончарный двор»",
+   "targetAddress": "Potters Yard",
    "curDevS": 231.0,
    "forecastS": 207.0
   },
@@ -1743,34 +1743,34 @@
    "id": "7015_1772784000",
    "trId": 7015,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Вишнёвый проезд»",
+   "targetAddress": "Cherry Drive",
    "curDevS": 84.0,
    "forecastS": 179.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7016_1772784000",
    "trId": 7016,
    "t": "2026-03-06 08:00:00",
-   "targetAddress": "ост. «Шёлковая»",
+   "targetAddress": "Silk Street",
    "curDevS": 66.0,
    "forecastS": -20.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7001_1772783700",
    "trId": 7001,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Депо»",
+   "targetAddress": "Depot",
    "curDevS": 459.0,
    "forecastS": 388.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7002_1772783700",
    "trId": 7002,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Ткацкая фабрика»",
+   "targetAddress": "Weaving Mill",
    "curDevS": 674.0,
    "forecastS": 722.0
   },
@@ -1779,16 +1779,16 @@
    "id": "7003_1772783700",
    "trId": 7003,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Ивовый берег»",
+   "targetAddress": "Willow Bank",
    "curDevS": 58.0,
    "forecastS": 225.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7004_1772783700",
    "trId": 7004,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Фарфоровая»",
+   "targetAddress": "Porcelain Street",
    "curDevS": 105.0,
    "forecastS": 91.0
   },
@@ -1797,7 +1797,7 @@
    "id": "7005_1772783700",
    "trId": 7005,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Обсерватория»",
+   "targetAddress": "Observatory",
    "curDevS": 87.0,
    "forecastS": 192.0
   },
@@ -1806,7 +1806,7 @@
    "id": "7006_1772783700",
    "trId": 7006,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Двор мастеров»",
+   "targetAddress": "Craftsmen Court",
    "curDevS": 64.0,
    "forecastS": -12.0
   },
@@ -1815,7 +1815,7 @@
    "id": "7007_1772783700",
    "trId": 7007,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Ягодная поляна»",
+   "targetAddress": "Berry Glade",
    "curDevS": -43.0,
    "forecastS": 0.0
   },
@@ -1824,16 +1824,16 @@
    "id": "7008_1772783700",
    "trId": 7008,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Типография»",
+   "targetAddress": "Print Works",
    "curDevS": 75.0,
    "forecastS": 237.0
   },
   {
-   "pattern": "Опережение графика",
+   "pattern": "Ahead of schedule",
    "id": "7009_1772783700",
    "trId": 7009,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Библиотека»",
+   "targetAddress": "Library",
    "curDevS": -46.0,
    "forecastS": -65.0
   },
@@ -1842,7 +1842,7 @@
    "id": "7010_1772783700",
    "trId": 7010,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Музей связи»",
+   "targetAddress": "Communications Museum",
    "curDevS": 149.0,
    "forecastS": 249.0
   },
@@ -1851,70 +1851,70 @@
    "id": "7011_1772783700",
    "trId": 7011,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Заречный квартал»",
+   "targetAddress": "Across the River",
    "curDevS": 65.0,
    "forecastS": -16.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7012_1772783700",
    "trId": 7012,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Полевой стан»",
+   "targetAddress": "Field Camp",
    "curDevS": 57.0,
    "forecastS": 95.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7013_1772783700",
    "trId": 7013,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Ореховый сад»",
+   "targetAddress": "Walnut Garden",
    "curDevS": 277.0,
    "forecastS": 434.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7014_1772783700",
    "trId": 7014,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Озёрная набережная»",
+   "targetAddress": "Lake Embankment",
    "curDevS": 403.0,
    "forecastS": 379.0
   },
   {
-   "pattern": "Опережение графика",
+   "pattern": "Ahead of schedule",
    "id": "7016_1772783700",
    "trId": 7016,
    "t": "2026-03-06 07:55:00",
-   "targetAddress": "ост. «Звёздный корпус»",
+   "targetAddress": "Star Block",
    "curDevS": -5.0,
    "forecastS": -91.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7001_1772783400",
    "trId": 7001,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Часовая башня»",
+   "targetAddress": "Clock Tower",
    "curDevS": 444.0,
    "forecastS": 373.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7002_1772783400",
    "trId": 7002,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Вокзальный мост»",
+   "targetAddress": "Station Bridge",
    "curDevS": 680.0,
    "forecastS": 728.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7003_1772783400",
    "trId": 7003,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Ключевой ручей»",
+   "targetAddress": "Spring Creek",
    "curDevS": 73.0,
    "forecastS": 240.0
   },
@@ -1923,7 +1923,7 @@
    "id": "7004_1772783400",
    "trId": 7004,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Черёмуховый яр»",
+   "targetAddress": "Bird Cherry Ravine",
    "curDevS": 54.0,
    "forecastS": 40.0
   },
@@ -1932,7 +1932,7 @@
    "id": "7005_1772783400",
    "trId": 7005,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Поликлиника»",
+   "targetAddress": "Health Clinic",
    "curDevS": 143.0,
    "forecastS": 248.0
   },
@@ -1941,7 +1941,7 @@
    "id": "7006_1772783400",
    "trId": 7006,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Оранжерея»",
+   "targetAddress": "Orangery",
    "curDevS": 69.0,
    "forecastS": -7.0
   },
@@ -1950,16 +1950,16 @@
    "id": "7007_1772783400",
    "trId": 7007,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Молодёжный центр»",
+   "targetAddress": "Youth Center",
    "curDevS": 41.0,
    "forecastS": 84.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7008_1772783400",
    "trId": 7008,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Конный двор»",
+   "targetAddress": "Horse Yard",
    "curDevS": 78.0,
    "forecastS": 240.0
   },
@@ -1968,52 +1968,52 @@
    "id": "7009_1772783400",
    "trId": 7009,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Каток»",
+   "targetAddress": "Ice Rink",
    "curDevS": 96.0,
    "forecastS": 77.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7010_1772783400",
    "trId": 7010,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Гончарный двор»",
+   "targetAddress": "Potters Yard",
    "curDevS": 220.0,
    "forecastS": 320.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7011_1772783400",
    "trId": 7011,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Вишнёвый проезд»",
+   "targetAddress": "Cherry Drive",
    "curDevS": 111.0,
    "forecastS": 30.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7012_1772783400",
    "trId": 7012,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Шёлковая»",
+   "targetAddress": "Silk Street",
    "curDevS": 19.0,
    "forecastS": 57.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7013_1772783400",
    "trId": 7013,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Школа искусств»",
+   "targetAddress": "Art School",
    "curDevS": 217.0,
    "forecastS": 374.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7014_1772783400",
    "trId": 7014,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Аптекарский огород»",
+   "targetAddress": "Apothecary Garden",
    "curDevS": 283.0,
    "forecastS": 259.0
   },
@@ -2022,34 +2022,34 @@
    "id": "7015_1772783400",
    "trId": 7015,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Мостовики»",
+   "targetAddress": "Bridge Builders",
    "curDevS": 61.0,
    "forecastS": 156.0
   },
   {
-   "pattern": "Опережение графика",
+   "pattern": "Ahead of schedule",
    "id": "7016_1772783400",
    "trId": 7016,
    "t": "2026-03-06 07:50:00",
-   "targetAddress": "ост. «Маслодельня»",
+   "targetAddress": "Creamery",
    "curDevS": 6.0,
    "forecastS": -80.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7001_1772783100",
    "trId": 7001,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Обсерватория»",
+   "targetAddress": "Observatory",
    "curDevS": 367.0,
    "forecastS": 296.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7002_1772783100",
    "trId": 7002,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Двор мастеров»",
+   "targetAddress": "Craftsmen Court",
    "curDevS": 354.0,
    "forecastS": 402.0
   },
@@ -2058,7 +2058,7 @@
    "id": "7003_1772783100",
    "trId": 7003,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Ягодная поляна»",
+   "targetAddress": "Berry Glade",
    "curDevS": 30.0,
    "forecastS": 197.0
   },
@@ -2067,16 +2067,16 @@
    "id": "7004_1772783100",
    "trId": 7004,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Типография»",
+   "targetAddress": "Print Works",
    "curDevS": 97.0,
    "forecastS": 83.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7005_1772783100",
    "trId": 7005,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Библиотека»",
+   "targetAddress": "Library",
    "curDevS": 279.0,
    "forecastS": 384.0
   },
@@ -2085,7 +2085,7 @@
    "id": "7006_1772783100",
    "trId": 7006,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Музей связи»",
+   "targetAddress": "Communications Museum",
    "curDevS": 92.0,
    "forecastS": 16.0
   },
@@ -2094,34 +2094,34 @@
    "id": "7007_1772783100",
    "trId": 7007,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Заречный квартал»",
+   "targetAddress": "Across the River",
    "curDevS": 41.0,
    "forecastS": 84.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7008_1772783100",
    "trId": 7008,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Полевой стан»",
+   "targetAddress": "Field Camp",
    "curDevS": 14.0,
    "forecastS": 176.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7009_1772783100",
    "trId": 7009,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Ореховый сад»",
+   "targetAddress": "Walnut Garden",
    "curDevS": 103.0,
    "forecastS": 84.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7010_1772783100",
    "trId": 7010,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Озёрная набережная»",
+   "targetAddress": "Lake Embankment",
    "curDevS": 386.0,
    "forecastS": 486.0
   },
@@ -2130,25 +2130,25 @@
    "id": "7012_1772783100",
    "trId": 7012,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Звёздный корпус»",
+   "targetAddress": "Star Block",
    "curDevS": -30.0,
    "forecastS": 8.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7013_1772783100",
    "trId": 7013,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Берёзовая роща»",
+   "targetAddress": "Birch Grove",
    "curDevS": 300.0,
    "forecastS": 457.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7014_1772783100",
    "trId": 7014,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Ткацкая фабрика»",
+   "targetAddress": "Weaving Mill",
    "curDevS": 155.0,
    "forecastS": 131.0
   },
@@ -2157,61 +2157,61 @@
    "id": "7015_1772783100",
    "trId": 7015,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Малый театр»",
+   "targetAddress": "Little Theater",
    "curDevS": 75.0,
    "forecastS": 170.0
   },
   {
-   "pattern": "Опережение графика",
+   "pattern": "Ahead of schedule",
    "id": "7016_1772783100",
    "trId": 7016,
    "t": "2026-03-06 07:45:00",
-   "targetAddress": "ост. «Амбулатория»",
+   "targetAddress": "Outpatient Clinic",
    "curDevS": 6.0,
    "forecastS": -80.0
   },
   {
-   "pattern": "Опережение графика",
+   "pattern": "Ahead of schedule",
    "id": "7001_1772782800",
    "trId": 7001,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Поликлиника»",
+   "targetAddress": "Health Clinic",
    "curDevS": -23.0,
    "forecastS": -94.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7002_1772782800",
    "trId": 7002,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Оранжерея»",
+   "targetAddress": "Orangery",
    "curDevS": 354.0,
    "forecastS": 402.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7003_1772782800",
    "trId": 7003,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Молодёжный центр»",
+   "targetAddress": "Youth Center",
    "curDevS": 195.0,
    "forecastS": 362.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7004_1772782800",
    "trId": 7004,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Конный двор»",
+   "targetAddress": "Horse Yard",
    "curDevS": 102.0,
    "forecastS": 88.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7005_1772782800",
    "trId": 7005,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Каток»",
+   "targetAddress": "Ice Rink",
    "curDevS": 296.0,
    "forecastS": 401.0
   },
@@ -2220,7 +2220,7 @@
    "id": "7006_1772782800",
    "trId": 7006,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Гончарный двор»",
+   "targetAddress": "Potters Yard",
    "curDevS": 148.0,
    "forecastS": 72.0
   },
@@ -2229,7 +2229,7 @@
    "id": "7007_1772782800",
    "trId": 7007,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Вишнёвый проезд»",
+   "targetAddress": "Cherry Drive",
    "curDevS": 57.0,
    "forecastS": 100.0
   },
@@ -2238,7 +2238,7 @@
    "id": "7008_1772782800",
    "trId": 7008,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Шёлковая»",
+   "targetAddress": "Silk Street",
    "curDevS": -25.0,
    "forecastS": 137.0
   },
@@ -2247,16 +2247,16 @@
    "id": "7009_1772782800",
    "trId": 7009,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Школа искусств»",
+   "targetAddress": "Art School",
    "curDevS": 19.0,
    "forecastS": 0.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7010_1772782800",
    "trId": 7010,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Аптекарский огород»",
+   "targetAddress": "Apothecary Garden",
    "curDevS": 233.0,
    "forecastS": 333.0
   },
@@ -2265,7 +2265,7 @@
    "id": "7011_1772782800",
    "trId": 7011,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Мостовики»",
+   "targetAddress": "Bridge Builders",
    "curDevS": 57.0,
    "forecastS": -24.0
   },
@@ -2274,7 +2274,7 @@
    "id": "7012_1772782800",
    "trId": 7012,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Маслодельня»",
+   "targetAddress": "Creamery",
    "curDevS": 90.0,
    "forecastS": 128.0
   },
@@ -2283,52 +2283,52 @@
    "id": "7013_1772782800",
    "trId": 7013,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Кинотеатр «Маяк»»",
+   "targetAddress": "Lighthouse Cinema",
    "curDevS": 18.0,
    "forecastS": 175.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7015_1772782800",
    "trId": 7015,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Спортшкола»",
+   "targetAddress": "Sports School",
    "curDevS": 86.0,
    "forecastS": 181.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7016_1772782800",
    "trId": 7016,
    "t": "2026-03-06 07:40:00",
-   "targetAddress": "ост. «Типография»",
+   "targetAddress": "Print Works",
    "curDevS": 37.0,
    "forecastS": -49.0
   },
   {
-   "pattern": "Опережение графика",
+   "pattern": "Ahead of schedule",
    "id": "7001_1772782500",
    "trId": 7001,
    "t": "2026-03-06 07:35:00",
-   "targetAddress": "ост. «Библиотека»",
+   "targetAddress": "Library",
    "curDevS": -23.0,
    "forecastS": -94.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7002_1772782500",
    "trId": 7002,
    "t": "2026-03-06 07:35:00",
-   "targetAddress": "ост. «Музей связи»",
+   "targetAddress": "Communications Museum",
    "curDevS": 437.0,
    "forecastS": 485.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7003_1772782500",
    "trId": 7003,
    "t": "2026-03-06 07:35:00",
-   "targetAddress": "ост. «Заречный квартал»",
+   "targetAddress": "Across the River",
    "curDevS": 229.0,
    "forecastS": 396.0
   },
@@ -2337,25 +2337,25 @@
    "id": "7004_1772782500",
    "trId": 7004,
    "t": "2026-03-06 07:35:00",
-   "targetAddress": "ост. «Полевой стан»",
+   "targetAddress": "Field Camp",
    "curDevS": 16.0,
    "forecastS": 2.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7005_1772782500",
    "trId": 7005,
    "t": "2026-03-06 07:35:00",
-   "targetAddress": "ост. «Ореховый сад»",
+   "targetAddress": "Walnut Garden",
    "curDevS": 291.0,
    "forecastS": 396.0
   },
   {
-   "pattern": "Растущая задержка",
+   "pattern": "Growing delay",
    "id": "7006_1772782500",
    "trId": 7006,
    "t": "2026-03-06 07:35:00",
-   "targetAddress": "ост. «Озёрная набережная»",
+   "targetAddress": "Lake Embankment",
    "curDevS": 301.0,
    "forecastS": 225.0
   },
@@ -2364,7 +2364,7 @@
    "id": "7008_1772782500",
    "trId": 7008,
    "t": "2026-03-06 07:35:00",
-   "targetAddress": "ост. «Звёздный корпус»",
+   "targetAddress": "Star Block",
    "curDevS": -22.0,
    "forecastS": 140.0
   },
@@ -2373,7 +2373,7 @@
    "id": "7009_1772782500",
    "trId": 7009,
    "t": "2026-03-06 07:35:00",
-   "targetAddress": "ост. «Берёзовая роща»",
+   "targetAddress": "Birch Grove",
    "curDevS": -3.0,
    "forecastS": -22.0
   },
@@ -2382,7 +2382,7 @@
    "id": "7010_1772782500",
    "trId": 7010,
    "t": "2026-03-06 07:35:00",
-   "targetAddress": "ост. «Ткацкая фабрика»",
+   "targetAddress": "Weaving Mill",
    "curDevS": 149.0,
    "forecastS": 249.0
   },
@@ -2391,7 +2391,7 @@
    "id": "7011_1772782500",
    "trId": 7011,
    "t": "2026-03-06 07:35:00",
-   "targetAddress": "ост. «Малый театр»",
+   "targetAddress": "Little Theater",
    "curDevS": 60.0,
    "forecastS": -21.0
   },
@@ -2400,7 +2400,7 @@
    "id": "7012_1772782500",
    "trId": 7012,
    "t": "2026-03-06 07:35:00",
-   "targetAddress": "ост. «Амбулатория»",
+   "targetAddress": "Outpatient Clinic",
    "curDevS": 90.0,
    "forecastS": 128.0
   },
@@ -2409,7 +2409,7 @@
    "id": "7013_1772782500",
    "trId": 7013,
    "t": "2026-03-06 07:35:00",
-   "targetAddress": "ост. «Часовая башня»",
+   "targetAddress": "Clock Tower",
    "curDevS": 18.0,
    "forecastS": 175.0
   },
@@ -2418,7 +2418,7 @@
    "id": "7014_1772782500",
    "trId": 7014,
    "t": "2026-03-06 07:35:00",
-   "targetAddress": "ост. «Липовый сквер»",
+   "targetAddress": "Linden Square",
    "curDevS": 114.0,
    "forecastS": 90.0
   },
@@ -2427,7 +2427,7 @@
    "id": "7015_1772782500",
    "trId": 7015,
    "t": "2026-03-06 07:35:00",
-   "targetAddress": "ост. «Ивовый берег»",
+   "targetAddress": "Willow Bank",
    "curDevS": -5.0,
    "forecastS": 90.0
   },
@@ -2436,25 +2436,25 @@
    "id": "7001_1772782200",
    "trId": 7001,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Каток»",
+   "targetAddress": "Ice Rink",
    "curDevS": 34.0,
    "forecastS": -37.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7002_1772782200",
    "trId": 7002,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Гончарный двор»",
+   "targetAddress": "Potters Yard",
    "curDevS": 367.0,
    "forecastS": 415.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7003_1772782200",
    "trId": 7003,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Вишнёвый проезд»",
+   "targetAddress": "Cherry Drive",
    "curDevS": 240.0,
    "forecastS": 407.0
   },
@@ -2463,16 +2463,16 @@
    "id": "7004_1772782200",
    "trId": 7004,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Шёлковая»",
+   "targetAddress": "Silk Street",
    "curDevS": 1.0,
    "forecastS": -13.0
   },
   {
-   "pattern": "Длительное отставание",
+   "pattern": "Long delay",
    "id": "7005_1772782200",
    "trId": 7005,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Школа искусств»",
+   "targetAddress": "Art School",
    "curDevS": 304.0,
    "forecastS": 409.0
   },
@@ -2481,7 +2481,7 @@
    "id": "7006_1772782200",
    "trId": 7006,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Аптекарский огород»",
+   "targetAddress": "Apothecary Garden",
    "curDevS": 155.0,
    "forecastS": 79.0
   },
@@ -2490,7 +2490,7 @@
    "id": "7007_1772782200",
    "trId": 7007,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Мостовики»",
+   "targetAddress": "Bridge Builders",
    "curDevS": 33.0,
    "forecastS": 76.0
   },
@@ -2499,7 +2499,7 @@
    "id": "7008_1772782200",
    "trId": 7008,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Маслодельня»",
+   "targetAddress": "Creamery",
    "curDevS": 75.0,
    "forecastS": 237.0
   },
@@ -2508,7 +2508,7 @@
    "id": "7009_1772782200",
    "trId": 7009,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Кинотеатр «Маяк»»",
+   "targetAddress": "Lighthouse Cinema",
    "curDevS": -11.0,
    "forecastS": -30.0
   },
@@ -2517,7 +2517,7 @@
    "id": "7011_1772782200",
    "trId": 7011,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Спортшкола»",
+   "targetAddress": "Sports School",
    "curDevS": 91.0,
    "forecastS": 10.0
   },
@@ -2526,7 +2526,7 @@
    "id": "7012_1772782200",
    "trId": 7012,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Типография»",
+   "targetAddress": "Print Works",
    "curDevS": 94.0,
    "forecastS": 132.0
   },
@@ -2535,7 +2535,7 @@
    "id": "7013_1772782200",
    "trId": 7013,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Обсерватория»",
+   "targetAddress": "Observatory",
    "curDevS": -7.0,
    "forecastS": 150.0
   },
@@ -2544,7 +2544,7 @@
    "id": "7014_1772782200",
    "trId": 7014,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Хлебозавод»",
+   "targetAddress": "Bread Factory",
    "curDevS": 87.0,
    "forecastS": 63.0
   },
@@ -2553,16 +2553,16 @@
    "id": "7015_1772782200",
    "trId": 7015,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Ключевой ручей»",
+   "targetAddress": "Spring Creek",
    "curDevS": -3.0,
    "forecastS": 92.0
   },
   {
-   "pattern": "Опережение графика",
+   "pattern": "Ahead of schedule",
    "id": "7016_1772782200",
    "trId": 7016,
    "t": "2026-03-06 07:30:00",
-   "targetAddress": "ост. «Конечная «Рассвет»»",
+   "targetAddress": "Sunrise Terminus",
    "curDevS": -16.0,
    "forecastS": -102.0
   }
