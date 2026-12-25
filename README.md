@@ -22,6 +22,23 @@ The data in this repository is synthetic. Routes, stops and tracks are invented 
 </tr>
 </table>
 
+## The ML part in brief
+
+The task is to predict, 10 to 15 minutes ahead, how many seconds late a vehicle will reach a stop. The metric is mean absolute error (MAE).
+
+> **The data is synthetic.** These figures show that the pipeline works, not how good the forecast would be on real transit.
+
+| Forecast | MAE on `test`, s |
+| --- | ---: |
+| Carry the current deviation forward | 98.94 |
+| Median delay of `train` | 84.28 |
+| Linear regression with leg features | 60.17 |
+| **CatBoost with leg features** | **56.94** |
+
+CatBoost's error is about a third lower than that of the best simple rule, mostly thanks to features of the planned leg ahead. It still misses a sharp rise in delay.
+
+Features, leakage protection, model choice, error analysis and commands to reproduce it all: [docs/ml.md](docs/ml.md).
+
 ## What I built
 
 - **Design.** A design system in Figma: palette, typefaces, grid, components and four screens (map, incident card, alert history, degraded state). Risk colors are checked for WCAG contrast, and every risk level has an icon as well as a color. The system is described in [frontend/DESIGN.md](frontend/DESIGN.md).
@@ -64,9 +81,7 @@ The project was built for a hackathon-style task on a closed dataset of city tra
 
 So that anyone can run and check the whole pipeline, I wrote a generator that produces data in the same formats and trained the models on that instead. Everything you see here runs on synthetic data.
 
-On the closed dataset, the mean absolute error was about 66 s, against 93 s for the naive rule "the delay stays what it is now". The live stream gave about 73 s. You cannot reproduce these numbers from this repository. I can only show them live.
-
-The synthetic numbers (below) say nothing about quality on real data. The generator decides how features relate to delay, so the figure only shows that the pipeline is consistent: data, training, forecast and API fit together.
+The synthetic numbers say nothing about quality on real data. The generator decides how features relate to delay, so the figure only shows that the pipeline is consistent: data, training, forecast and API fit together.
 
 ## FAQ
 
@@ -105,12 +120,12 @@ At time `T`, given telemetry packets with `event_time ≤ T` and the planned tim
 
 ## Quality and limits
 
-On the synthetic `test` split (724 points) the chosen model gets an MAE of 56.94 s. A constant at the median delay gets 84.28 s, and carrying the current deviation forward gets 98.94 s. The live model, using a deviation estimated from GPS, gets 56.8 s. These numbers check that the pipeline works. They do not describe quality on real data.
+The live model, using a deviation estimated from GPS, gets an MAE of 56.8 s on the synthetic `test` split, about the same as the forecast on the recording.
 
 Other limits:
 
 - Stream state and the alert log live in memory and disappear when the API restarts.
-- The alert rule (forecast over 2 minutes and probability of 50% or more) and the pattern thresholds were tuned by hand. The false-alert rate has not been measured.
+- The alert rule (forecast over 2 minutes and probability of 50% or more) and the pattern thresholds were tuned by hand. The false-alert rate has only been measured on synthetic data ([docs/ml.md](docs/ml.md#delay-probability)).
 - The map background is OpenStreetMap and will not load offline. The invented stops sit on top of real Toronto streets and do not match them.
 - The API has no authentication. Ports are published on `127.0.0.1` only.
 - On the "What if" screen the forecast may not change, or may move in an unexpected direction. The model learned to predict delay, not to measure the effect of actions. The effect of a spare vehicle, a new headway or a detour is not estimated, because the model has no inputs for them.

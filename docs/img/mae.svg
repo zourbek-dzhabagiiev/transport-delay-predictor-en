@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 228" width="700" height="228" role="img" aria-label="MAE on test, seconds (lower is better)" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13">
+<rect width="700" height="228" rx="8" fill="#fcfcfb"/>
+<text x="16" y="26" text-anchor="start" fill="#0b0b0b" font-size="15" font-weight="600">MAE on test, seconds (lower is better)</text>
+<text x="240" y="65" text-anchor="end" fill="#52514e">Always on schedule</text>
+<path d="M250 50h366.0a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H250z" fill="#a8a7a1"/>
+<text x="628" y="65" text-anchor="start" fill="#0b0b0b">102.1 s</text>
+<text x="240" y="99" text-anchor="end" fill="#52514e">Current deviation carried over</text>
+<path d="M250 84h354.7a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H250z" fill="#a8a7a1"/>
+<text x="616.698" y="99" text-anchor="start" fill="#0b0b0b">98.9 s</text>
+<text x="240" y="133" text-anchor="end" fill="#52514e">Median delay of train</text>
+<path d="M250 118h301.6a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H250z" fill="#a8a7a1"/>
+<text x="563.554" y="133" text-anchor="start" fill="#0b0b0b">84.3 s</text>
+<text x="240" y="167" text-anchor="end" fill="#52514e">Linear regression</text>
+<path d="M250 152h214.1a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H250z" fill="#a8a7a1"/>
+<text x="476.147" y="167" text-anchor="start" fill="#0b0b0b">60.2 s</text>
+<text x="240" y="201" text-anchor="end" fill="#0b0b0b">CatBoost</text>
+<path d="M250 186h202.4a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H250z" fill="#2a78d6"/>
+<text x="464.415" y="201" text-anchor="start" fill="#0b0b0b">56.9 s</text>
+</svg>

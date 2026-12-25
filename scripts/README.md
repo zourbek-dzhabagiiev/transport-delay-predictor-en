@@ -42,11 +42,13 @@ From the project root, run:
 
 Tested with Python 3.12. Dependency versions are pinned in [requirements-train.txt](../requirements-train.txt). If you do not have the environment yet, run `python3 -m venv .venv`, then `.venv/bin/python -m pip install -r requirements-train.txt`. The backend and CSV generation need only Python 3.10 or newer.
 
-The script compares the zero forecast, carrying `cur_dev_s` forward, median linear regression and CatBoost, with and without leg features, by cross-validation on `train` grouped by vehicle. Missing values are filled with the feature medians from `train`. The results table and conclusions are in [DEMO.md](../DEMO.md#how-quality-was-measured). The current choice is CatBoost with leg features: 56.94 s on the synthetic `test` split against 98.94 s for `cur_dev_s`.
+The script compares the zero forecast, carrying `cur_dev_s` forward, median linear regression and CatBoost, with and without leg features, by cross-validation on `train` grouped by vehicle. Missing values are filled with the feature medians from `train`. The results table and conclusions are in [docs/ml.md](../docs/ml.md). The current choice is CatBoost with leg features: 56.94 s on the synthetic `test` split against 98.94 s for `cur_dev_s`.
 
 Leg features are computed by `segment_features` from `ml`, one function for both training and inference: `seg_stops`, `seg_dist_m`, `seg_max_gap_s`, `seg_speed_kmh`.
 
 The command saves the trees, the fill values, the offline evaluation on `test` and 156 reference forecasts from CatBoost itself to [`models/delay_regression.json`](../models/delay_regression.json). The `ml.test_models` test checks the pure Python calculation against them. Override the path with `--model-out`. For inference, pass a feature row and the loaded dictionary to `predict_delay(row, model)` from `ml`; the standard library is enough. The result is a signed delay in seconds.
+
+`.venv/bin/python -m scripts.ml_report` redraws the charts in `docs/img/` and prints the error breakdown for [docs/ml.md](../docs/ml.md).
 
 ## Forecast CSV for validate
 
@@ -65,7 +67,7 @@ The second command checks UTF-8, the `sample_id;prediction` header, coverage of 
 
 From the project root, run `.venv/bin/python -m scripts.train_probability`. The script takes its settings from the saved regressions and writes two tables: the [history one](../models/delay_probability.json) and the [live one](../models/delay_probability_live.json). Change the paths with `--model-out` and `--live-model-out`.
 
-For the event `target_delay_s > 120` the estimate is the share of such late arrivals on `train` within one of five ranges of the input, in seconds: `≤ 0`, `(0, 60]`, `(60, 120]`, `(120, 180]`, `> 180`. The input (delay forecast or current deviation) is chosen by Brier score in cross-validation grouped by vehicle. The forecast was chosen. The table by forecast is built on forecasts for vehicles that did not take part in training the regression. The results are in [DEMO.md](../DEMO.md#how-quality-was-measured).
+For the event `target_delay_s > 120` the estimate is the share of such late arrivals on `train` within one of five ranges of the input, in seconds: `≤ 0`, `(0, 60]`, `(60, 120]`, `(120, 180]`, `> 180`. The input (delay forecast or current deviation) is chosen by Brier score in cross-validation grouped by vehicle. The forecast was chosen. The table by forecast is built on forecasts for vehicles that did not take part in training the regression. The results are in [docs/ml.md](../docs/ml.md).
 
 For vehicle 7001 in the first snapshot (`07:30:00`) the expected value is `probability ≈ 0.088` (9% on the card).
 

@@ -109,52 +109,15 @@ curl -fsS 'http://127.0.0.1:8000/api/v1/alerts?source=emulator'
 
 ## How quality was measured
 
-The metric is MAE, the mean absolute error of the delay forecast in seconds. Forecast points and answers come from `demo-data/labels`. Training uses `train` (three synthetic days), evaluation uses `test` (the fourth day). The model and its settings are chosen by five-fold cross-validation on `train`, grouped by vehicle: each vehicle's forecasts are checked by a model that has not seen its points. `test` takes no part in the choice.
-
-The candidates are median linear regression and CatBoost (depth 4 or 6, 300 or 1000 trees, MAE loss), each with and without leg features. Leg features describe the planned path from the vehicle's position at `T` to the target stop: number of stops, length, longest leg and timetable speed. The position is taken from the timetable and the current deviation; actual arrivals are not used.
-
-**What it was measured on.** All tables refer to the models in `models/` and can be reproduced with the commands in "Checks". The generator sets delays through the timetable speed of each leg, dwell times and random incidents, so leg features predict them easily. The gap to the simple rules below shows that training and inference work and says nothing about quality in real service.
-
-**Historical model** (724 `test` points):
-
-| Forecast | CV on `train`, s | MAE on `test`, s |
-| --- | ---: | ---: |
-| Always on schedule (`0`) | | 102.06 |
-| Constant: median delay on `train` (best simple rule) | | 84.28 |
-| Carry `cur_dev_s` forward | 93.17 | 98.94 |
-| Linear regression | 74.22 | 78.01 |
-| CatBoost | 70.18 | 72.59 |
-| Linear regression with leg features | 62.50 | 60.17 |
-| CatBoost with leg features (**chosen**) | **57.08** | **56.94** |
-
-**Live model** (724 `test` points, a 50 m matching radius chosen by cross-validation):
-
-| Forecast | CV on `train`, s | MAE on `test`, s |
-| --- | ---: | ---: |
-| Carry the GPS deviation forward | | 108.29 |
-| Always on schedule (`0`) | | 102.06 |
-| Constant: median delay on `train` (best simple rule) | | 84.28 |
-| Linear regression, deviation history | 74.07 | 78.09 |
-| CatBoost, deviation history | 68.38 | 70.50 |
-| CatBoost with leg features | 58.32 | 57.35 |
-| CatBoost with history and leg features (**chosen**) | **56.86** | **56.80** |
-
-**Probability** (Brier score on `test`, lower is better; the event rate on `train` gives 0.199):
-
-| Mode | Table by deviation | Table by forecast (**chosen**) |
-| --- | ---: | ---: |
-| History | 0.177 | **0.144** |
-| Live stream | 0.187 | **0.144** |
-
-The mean signed error of the historical model is −30.50 s, and MAE on the 198 `test` points delayed by more than 120 s is 134.03 s: the model underestimates a sharp rise in delay even on synthetic data.
+The metric is MAE, the mean absolute error of the delay forecast in seconds. Training and model choice use `train` (three synthetic days), evaluation uses `test` (the fourth day). The task, features, comparison tables, delay probability and error analysis are in [docs/ml.md](docs/ml.md).
 
 ## Model limits
 
-- The model still underestimates a sharp rise in delay. The mean signed error and the MAE on points delayed by more than 120 s are given above.
+- The model still underestimates a sharp rise in delay. The breakdown by delay size is in [docs/ml.md](docs/ml.md#where-the-model-goes-wrong).
 - The contributions on the card are the change in the forecast when one input is replaced with a typical value. CatBoost accounts for inputs jointly, so the contributions do not add up exactly and the remainder is shown on its own line.
 - Every probability range above 120 s gives at least 54% in history mode and 51% in the live stream. So the "probability of 50% or more" condition currently rejects no forecast over 120 s, and the forecast alone decides the alert.
 - GPS matching can credit a stop from another visit of the route. The problem segment drops pairs that are out of timetable order; the live model does count such passes.
-- The pattern thresholds in `ml/explain.py` and the alert rule (forecast over 120 s, probability of 50% or more) were chosen by hand. The rate of false and missed alerts has not been measured.
+- The pattern thresholds in `ml/explain.py` and the alert rule (forecast over 120 s, probability of 50% or more) were chosen by hand. The rate of false and missed alerts has only been measured on the synthetic `test` split: [docs/ml.md](docs/ml.md#delay-probability).
 - A device without a recorded track does not know its route: the coordinates for the forecast come from the recording. If a sender puts its own current time in the packet while the timetable is for another date, shift the time with `--ndtp-clock`.
 - The receiver drops packets with coordinates outside ±90/±180 and packets more than 5 minutes ahead of the server clock, and logs this. Old packets are accepted so that replaying a recording works. As a result, a packet with today's date from the same device will hide the recorded track until the API restarts.
 - An NDTP connection without data closes after 120 s, and there are at most 256 simultaneous connections. A device's GPS track is kept for the last 6 hours.
@@ -233,6 +196,6 @@ On Debian and Ubuntu the first command needs the `python3.12-venv` package. With
 .venv/bin/python -m scripts.train_probability --model-out /tmp/probability.json --live-model-out /tmp/probability_live.json
 ```
 
-The commands print the MAE and Brier scores from the tables above. Training both regressions takes several minutes.
+The commands print the MAE and Brier scores from the tables in [docs/ml.md](docs/ml.md#results). Training both regressions takes several minutes.
 
 The degradation check (source loss, empty snapshot, model failure) is described in [scripts/README.md](scripts/README.md#degradation-check).

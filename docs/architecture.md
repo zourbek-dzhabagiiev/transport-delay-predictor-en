@@ -50,6 +50,6 @@ The "Scenarios" screen calls `/api/v1/what-if`: `ml/whatif.py` replaces the devi
 | Explanation | `ml/explain.py` | patterns, problem segment and input contributions for an alert |
 | What if | `ml/whatif.py` | recalculates the forecast for a changed deviation, speed and idle time |
 
-The chosen model is CatBoost with leg features: on the synthetic `test` split it gets an MAE of 56.94 s on the recording (carrying `cur_dev_s` forward gives 98.94 s) and 56.8 s on the stream (the best simple rule gives 84.28 s). The comparison tables and the model limits are in [DEMO.md](../DEMO.md#how-quality-was-measured).
+The chosen model is CatBoost with leg features: on the synthetic `test` split it gets an MAE of 56.94 s on the recording (carrying `cur_dev_s` forward gives 98.94 s) and 56.8 s on the stream (the best simple rule gives 84.28 s). The comparison tables are in [ml.md](ml.md), the model limits in [DEMO.md](../DEMO.md#model-limits).
 
 CatBoost and numpy are needed only for retraining (`requirements-train.txt`) and are not part of the image.

@@ -31,4 +31,4 @@ The format follows a typical city transit telematics export:
 
 ## Limitations
 
-This checks that the pipeline works from a packet to an alert. It does not estimate quality. The generator itself sets how features relate to delay, so MAE figures on this data do not carry over to real data. The figures, and which data they were measured on, are in [DEMO.md](../DEMO.md#how-quality-was-measured).
+This checks that the pipeline works from a packet to an alert. It does not estimate quality. The generator itself sets how features relate to delay, so MAE figures on this data do not carry over to real data. The figures, and which data they were measured on, are in [ml.md](ml.md).
