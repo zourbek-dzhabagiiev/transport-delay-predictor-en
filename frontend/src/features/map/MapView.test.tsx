@@ -8,7 +8,7 @@ const placed = vi.hoisted(() => [] as [number, number][])
 type Feature = { properties: Record<string, unknown>; geometry: { coordinates: [number, number][] } }
 const sources = vi.hoisted(() => ({}) as Record<string, unknown[]>)
 
-// В jsdom нет WebGL, поэтому карта подменена; проверка координат остаётся настоящей.
+// jsdom has no WebGL, so the map is faked; coordinate validation stays real.
 vi.mock('maplibre-gl', async (importOriginal) => {
   const real = await importOriginal<typeof import('maplibre-gl')>()
   class Map {
@@ -46,20 +46,20 @@ const vehicle = (trId: number, lat: number, lon: number): Vehicle => ({
 afterEach(() => { cleanup(); placed.length = 0 })
 
 describe('MapView', () => {
-  it('пропускает точки с невозможными координатами', () => {
+  it('skips points with impossible coordinates', () => {
     const broken = vehicle(1, 429.5, 37)
     broken.problemPath = [{ lat: 55, lon: 37 }, { lat: 429.5, lon: 37 }, { lat: 55.1, lon: 37.1 }]
     render(<MapView vehicles={[broken, vehicle(2, 55.75, 37.6)]} selectedTrId={1} />)
     expect(placed).toEqual([[37.6, 55.75]])
   })
 
-  it('красит участки по задержке и не рисует проблемный участок без алерта', () => {
+  it('colors legs by delay and draws no problem segment without an alert', () => {
     const v = vehicle(1, 55.75, 37.6)
-    v.target = { stopId: 's', address: 'В', lat: 55.2, lon: 37.2, plannedAt: '2026-01-06 03:12:00' }
+    v.target = { stopId: 's', address: 'C', lat: 55.2, lon: 37.2, plannedAt: '2026-01-06 03:12:00' }
     v.route = [
-      { lat: 55, lon: 37, address: 'А' },
-      { lat: 55.1, lon: 37.1, address: 'Б', delayS: 30 },
-      { lat: 55.2, lon: 37.2, address: 'В', delayS: 400, forecast: true },
+      { lat: 55, lon: 37, address: 'A' },
+      { lat: 55.1, lon: 37.1, address: 'B', delayS: 30 },
+      { lat: 55.2, lon: 37.2, address: 'C', delayS: 400, forecast: true },
     ]
     render(<MapView vehicles={[v]} selectedTrId={1} />)
     expect((sources.routes as Feature[]).map((f) => [f.properties.risk, f.properties.forecast])).toEqual([['low', false], ['high', true]])
@@ -68,12 +68,12 @@ describe('MapView', () => {
 })
 
 describe('ErrorBoundary', () => {
-  it('показывает сообщение вместо упавшей карты и сохраняет остальной экран', () => {
+  it('shows a message instead of a crashed map and keeps the rest of the screen', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const Broken = () => { throw new Error('map failed') }
-    render(<><ErrorBoundary message="Карта не отображается."><Broken /></ErrorBoundary><p>Список ТС</p></>)
-    expect(screen.getByRole('alert')).toHaveTextContent('Карта не отображается.')
-    expect(screen.getByText('Список ТС')).toBeInTheDocument()
+    render(<><ErrorBoundary message="The map cannot be shown."><Broken /></ErrorBoundary><p>Vehicle list</p></>)
+    expect(screen.getByRole('alert')).toHaveTextContent('The map cannot be shown.')
+    expect(screen.getByText('Vehicle list')).toBeInTheDocument()
     vi.restoreAllMocks()
   })
 })

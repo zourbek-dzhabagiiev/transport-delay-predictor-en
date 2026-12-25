@@ -1,13 +1,13 @@
 import type { ConnectionState } from '../types/domain'
 
 const TEXT: Record<ConnectionState, string> = {
-  online: 'Система в сети',
-  degraded: 'Связь нестабильна',
-  offline: 'Нет связи с эмулятором',
-  modelDown: 'Модель недоступна',
+  online: 'System online',
+  degraded: 'Unstable connection',
+  offline: 'Emulator offline',
+  modelDown: 'Model unavailable',
 }
 
-/** Статус системы в шапке. В норме тихий текст, при проблемах цветная плашка. */
+/** System status in the header: quiet text when fine, a colored badge on problems. */
 export function ConnectionStatus({ state }: { state: ConnectionState }) {
   return (
     <span className={`conn conn--${state}`} role="status">

@@ -13,13 +13,13 @@ import { Button } from '../components/Button'
 import { Toast } from '../components/Toast'
 
 const NAV = [
-  { to: '/', label: 'Карта', end: true },
-  { to: '/alerts', label: 'Алерты' },
-  { to: '/transport', label: 'Транспорт' },
-  { to: '/scenarios', label: 'Сценарии' },
+  { to: '/', label: 'Map', end: true },
+  { to: '/alerts', label: 'Alerts' },
+  { to: '/transport', label: 'Vehicles' },
+  { to: '/scenarios', label: 'Scenarios' },
 ]
 
-/** Контекст, который AppShell отдаёт экранам через <Outlet context>. */
+/** Context AppShell passes to screens through <Outlet context>. */
 export interface ShellContext {
   status: SystemStatus
   snapshot: AsyncState<Snapshot>
@@ -29,8 +29,8 @@ export interface ShellContext {
 }
 
 /**
- * Каркас приложения: боковое меню, шапка (заголовок, обновление, источник, статус связи, пользователь).
- * Для демо состояний добавьте к адресу ?state=offline или ?state=modelDown (см. docs/frontend-guide.md).
+ * App shell: sidebar and header (title, update time, source, connection status, user).
+ * To demo states, add ?state=offline or ?state=modelDown to the URL (see docs/frontend-guide.md).
  */
 export function AppShell() {
   const [source, setSource] = useState<DataSource>(isHttpMode ? 'history' : 'emulator')
@@ -43,14 +43,14 @@ export function AppShell() {
   const navigate = useNavigate()
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(() => new Set())
   const dismiss = (id: string) => setDismissed((ids) => new Set(ids).add(id))
-  // заголовок страницы берётся из handle.title маршрута (см. App.tsx)
-  const title = (useMatches().at(-1)?.handle as { title?: string } | undefined)?.title ?? 'Диспетчерская панель'
+  // the page title comes from the route handle.title (see App.tsx)
+  const title = (useMatches().at(-1)?.handle as { title?: string } | undefined)?.title ?? 'Dispatcher panel'
 
   const base: SystemStatus = feed.status ?? {
     connection: 'online', source, lastUpdateAt: '', maeS: null, baselineMaeS: null,
   }
   const connection: ConnectionState = demo === 'offline' || demo === 'degraded' || demo === 'modelDown' ? demo : base.connection
-  // при работе по истории обрыв связи с эмулятором не мешает: данные берутся из датасета
+  // in history mode a lost emulator connection does not matter: data comes from the dataset
   const offlineNow = connection === 'offline' && source === 'emulator'
   const effective: SystemStatus = isHttpMode
     ? { ...base, connection: feed.error ? 'degraded' : base.connection }
@@ -64,7 +64,7 @@ export function AppShell() {
   const at = rawSnapshot?.snapshotT
   const recordedAlerts = useAsync(api.getAlerts, liveSelected || (isHttpMode && modelDown) ? undefined : at, modelDown)
   const alerts = liveSelected ? live.alerts : recordedAlerts
-  // между опросами потока время уходит вперёд, поэтому живой алерт не обязан совпадать с временем среза
+  // time moves on between stream polls, so a live alert need not match the snapshot time
   const notification = isHttpMode && !forecastUnavailable && alerts.status === 'ready'
     ? (liveSelected ? alerts.data.slice(0, 1) : alerts.data.filter((alert) => alert.t === at))
       .find((alert) => alert.active && !dismissed.has(alert.id))
@@ -72,8 +72,8 @@ export function AppShell() {
 
   return (
     <div className="shell">
-      <nav className="sidebar on-dark" aria-label="Основная навигация">
-        <div className="sidebar__brand">Транспорт · Диспетчер</div>
+      <nav className="sidebar on-dark" aria-label="Main navigation">
+        <div className="sidebar__brand">Transit · Dispatch</div>
         {NAV.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `nav-item${isActive ? ' nav-item--selected' : ''}`}>
             {n.label}
@@ -83,51 +83,51 @@ export function AppShell() {
       <div className="content">
         <header className="header">
           <h1 id="page-title">{title}</h1>
-          {!isHttpMode && <span className="caption">Обновлено {hhmmss(effective.lastUpdateAt) || '…'}</span>}
-          {liveSelected && effective.lastUpdateAt && <span className="caption">Последний пакет {hhmmss(effective.lastUpdateAt)}</span>}
-          <div className="source-toggle" role="group" aria-label="Источник данных">
+          {!isHttpMode && <span className="caption">Updated {hhmmss(effective.lastUpdateAt) || '…'}</span>}
+          {liveSelected && effective.lastUpdateAt && <span className="caption">Last packet {hhmmss(effective.lastUpdateAt)}</span>}
+          <div className="source-toggle" role="group" aria-label="Data source">
             {(['emulator', 'history'] as const).map((src) => (
               <button key={src} type="button" aria-pressed={source === src} className={source === src ? 'source-toggle__on' : ''} onClick={() => setSource(src)}>
-                {src === 'emulator' ? 'Эмулятор' : 'История'}
+                {src === 'emulator' ? 'Emulator' : 'History'}
               </button>
             ))}
           </div>
           {(feed.status || feed.error) && <ConnectionStatus state={effective.connection} />}
           <span className="user">
-            <span className="user__avatar" aria-hidden="true">АН</span>
-            Диспетчер А. Носов
+            <span className="user__avatar" aria-hidden="true">AM</span>
+            Dispatcher A. Morgan
           </span>
         </header>
         {isHttpMode && !liveSelected && (
-          <div className="replay-bar" role="group" aria-label="Воспроизведение истории">
+          <div className="replay-bar" role="group" aria-label="History playback">
             <div className="replay-bar__time">
-              <span className="caption">Время в записи</span>
+              <span className="caption">Recording time</span>
               {effective.lastUpdateAt
                 ? <time className="mono" dateTime={effective.lastUpdateAt.replace(' ', 'T')}>{effective.lastUpdateAt}</time>
                 : <span>—</span>}
             </div>
             <Button variant="primary" className="replay-bar__play" disabled={!replay.next || Boolean(replay.error)} onClick={replay.toggle}>
-              {replay.playing ? 'Пауза' : 'Воспроизвести'}
+              {replay.playing ? 'Pause' : 'Play'}
             </Button>
-            <Button disabled={!replay.next || Boolean(replay.error)} loading={replay.pending && Boolean(replay.status)} onClick={replay.advance}>Следующий срез</Button>
-            <Button disabled={!replay.status || replay.pending || Boolean(replay.error)} onClick={() => { replay.reset(); setDismissed(new Set()) }}>В начало</Button>
-            {!replay.next && replay.status && !replay.error && <span className="caption">Конец записи</span>}
+            <Button disabled={!replay.next || Boolean(replay.error)} loading={replay.pending && Boolean(replay.status)} onClick={replay.advance}>Next snapshot</Button>
+            <Button disabled={!replay.status || replay.pending || Boolean(replay.error)} onClick={() => { replay.reset(); setDismissed(new Set()) }}>Restart</Button>
+            {!replay.next && replay.status && !replay.error && <span className="caption">End of recording</span>}
           </div>
         )}
         <main className="body">
           {isHttpMode && feed.error && (
             <Banner tone="offline"
               text={liveSelected
-                ? `Нет связи с сервером.${at ? ` Последние данные на ${hhmmss(at)}. Прогноз недоступен.` : ''}`
-                : at ? `Нет связи с источником истории. Последний полученный срез на ${at}. Прогноз недоступен.` : 'Нет связи с источником истории.'}
-              actions={[{ label: 'Повторить', onClick: feed.retry }]}
+                ? `No connection to the server.${at ? ` Last data at ${hhmmss(at)}. Forecast unavailable.` : ''}`
+                : at ? `No connection to the history source. Last snapshot received: ${at}. Forecast unavailable.` : 'No connection to the history source.'}
+              actions={[{ label: 'Try again', onClick: feed.retry }]}
               pending={feed.pending}
             />
           )}
           {isHttpMode && !feed.error && modelDown && (
             <Banner tone="model"
-              text="Модель прогноза недоступна. Показаны телеметрия и отклонения на последней остановке, где они известны."
-              actions={[{ label: 'Повторить проверку', onClick: feed.retry }]}
+              text="Forecast model unavailable. Showing telemetry and, where known, deviations at the last stop."
+              actions={[{ label: 'Check again', onClick: feed.retry }]}
               pending={feed.pending}
             />
           )}
@@ -135,27 +135,27 @@ export function AppShell() {
             <Banner
               tone="offline"
               text={effective.lastUpdateAt
-                ? `Эмулятор перестал присылать пакеты. Показаны данные на ${hhmmss(effective.lastUpdateAt)} без прогноза.`
-                : 'От эмулятора ещё не было пакетов. Приёмник NDTP ждёт подключения.'}
-              actions={[{ label: 'Перейти на историю', onClick: () => setSource('history') }]}
+                ? `The emulator stopped sending packets. Showing data at ${hhmmss(effective.lastUpdateAt)} without a forecast.`
+                : 'No packets from the emulator yet. The NDTP receiver is waiting for a connection.'}
+              actions={[{ label: 'Switch to history', onClick: () => setSource('history') }]}
             />
           ) : (
             <Banner
               tone="offline"
-              text={`Нет связи с эмулятором. Показаны данные на ${hhmmss(effective.lastUpdateAt)}. Повторная попытка через 12 с.`}
+              text={`Emulator offline. Showing data at ${hhmmss(effective.lastUpdateAt)}. Retrying in 12 s.`}
               actions={[
-                { label: 'Переподключить', onClick: replay.retry },
-                { label: 'Перейти на историю', onClick: () => setSource('history') },
+                { label: 'Reconnect', onClick: replay.retry },
+                { label: 'Switch to history', onClick: () => setSource('history') },
               ]}
             />
           ))}
           {!isHttpMode && effective.connection === 'modelDown' && (
             <Banner
               tone="model"
-              text="Модель прогноза недоступна. Телеметрия поступает, показаны текущие отклонения без прогноза. Повторная проверка через 30 с."
+              text="Forecast model unavailable. Telemetry is arriving; showing current deviations without a forecast. Next check in 30 s."
               actions={[
-                { label: 'Повторить проверку', onClick: replay.retry },
-                { label: 'Открыть журнал', onClick: () => navigate('/alerts') },
+                { label: 'Check again', onClick: replay.retry },
+                { label: 'Open log', onClick: () => navigate('/alerts') },
               ]}
             />
           )}
@@ -164,9 +164,9 @@ export function AppShell() {
         {notification && (
           <Toast
             key={notification.id}
-            title={`Новый алерт: ТС ${notification.trId}`}
-            text={`Прогноз задержки ${formatDelay(notification.forecastS)} на ост. «${notification.targetAddress}»`}
-            actionLabel="Открыть карточку"
+            title={`New alert: vehicle ${notification.trId}`}
+            text={`Delay forecast ${formatDelay(notification.forecastS)} at “${notification.targetAddress}”`}
+            actionLabel="Open card"
             onAction={() => { dismiss(notification.id); navigate(alertIncidentPath(notification, !liveSelected)) }}
             onClose={() => dismiss(notification.id)}
           />

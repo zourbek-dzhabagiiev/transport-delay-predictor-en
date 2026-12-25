@@ -1,7 +1,7 @@
 import type { DevPoint } from '../types/domain'
 import { hhmm } from '../lib/format'
 
-/** График «Задержка, с»: факт (сплошная линия) и прогноз (пунктир) на 10-15 минут вперёд. */
+/** Delay chart: actual (solid line) and the forecast 10-15 minutes ahead (dashed). */
 export function DeviationChart({ history, forecastS }: { history: DevPoint[]; forecastS: number | null }) {
   const w = 320
   const h = 110
@@ -16,8 +16,8 @@ export function DeviationChart({ history, forecastS }: { history: DevPoint[]; fo
   const last = history[history.length - 1]
   return (
     <figure className="chart">
-      <figcaption className="caption">Задержка, с (факт по GPS и прогноз)</figcaption>
-      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Задержка: на последней остановке по GPS ${last.devS} с${forecastS === null ? '' : `, прогноз ${forecastS} с`}`}>
+      <figcaption className="caption">Delay, s (GPS actual and forecast)</figcaption>
+      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Delay: ${last.devS} s at the last stop by GPS${forecastS === null ? '' : `, forecast ${forecastS} s`}`}>
         <line x1="0" x2={w} y1={y(0)} y2={y(0)} stroke="var(--hairline)" />
         <polyline points={line} fill="none" stroke="var(--ink)" strokeWidth="2" />
         {forecastS !== null && (
@@ -26,7 +26,7 @@ export function DeviationChart({ history, forecastS }: { history: DevPoint[]; fo
       </svg>
       <div className="chart__axis caption">
         <span>{hhmm(history[0].t)}</span>
-        <span>{hhmm(last.t)}{forecastS === null ? '' : ', дальше прогноз'}</span>
+        <span>{hhmm(last.t)}{forecastS === null ? '' : ', then forecast'}</span>
       </div>
     </figure>
   )

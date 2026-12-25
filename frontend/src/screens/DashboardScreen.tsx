@@ -9,14 +9,14 @@ import { VehicleRow } from '../components/VehicleRow'
 import { SkeletonRows } from '../components/States'
 import { MapLegend } from '../features/map/MapLegend'
 
-// Карта грузится лениво: она тяжёлая (WebGL) и не нужна для остальных экранов.
+// Lazy-loaded: the map is heavy (WebGL) and other screens do not need it.
 const MapView = lazy(() => import('../features/map/MapView'))
 
 type Filter = 'all' | RiskLevel
 const FILTERS: Filter[] = ['all', 'high', 'medium', 'early', 'nodata']
-const formatMae = (seconds: number) => seconds.toLocaleString('ru-RU', { maximumFractionDigits: 2 })
+const formatMae = (seconds: number) => seconds.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
-/** Экран 01: KPI, карта с фильтром-счётчиками, список ТС по убыванию риска. */
+/** Screen 01: KPIs, map with counter filters, vehicle list by descending risk. */
 export function DashboardScreen() {
   const { snapshot, status, forecastUnavailable } = useOutletContext<ShellContext>()
   const navigate = useNavigate()
@@ -37,26 +37,26 @@ export function DashboardScreen() {
   return (
     <div className="dashboard">
       <div className="kpi-row">
-        <KpiCard label="ТС с прогнозом" value={data && !forecastUnavailable ? `${covered} из ${vehicles.length}` : '—'} />
-        <KpiCard label="Под наблюдением" value={data && !forecastUnavailable ? String((counts.medium ?? 0) + (counts.high ?? 0)) : '—'} />
-        <KpiCard label="Высокий риск" value={data && !forecastUnavailable ? String(counts.high ?? 0) : '—'} />
+        <KpiCard label="Vehicles with forecast" value={data && !forecastUnavailable ? `${covered} of ${vehicles.length}` : '—'} />
+        <KpiCard label="Under watch" value={data && !forecastUnavailable ? String((counts.medium ?? 0) + (counts.high ?? 0)) : '—'} />
+        <KpiCard label="High risk" value={data && !forecastUnavailable ? String(counts.high ?? 0) : '—'} />
         <KpiCard
-          label={status.maeScope === 'offline' ? `MAE · офлайн-оценка (${status.maeSplit})` : 'Ошибка прогноза, MAE'}
-          value={status.maeS === null ? '—' : `${formatMae(status.maeS)} с`}
-          delta={status.baselineMaeS === null ? undefined : `база ${formatMae(status.baselineMaeS)} с`}
+          label={status.maeScope === 'offline' ? `MAE · offline evaluation (${status.maeSplit})` : 'Forecast error, MAE'}
+          value={status.maeS === null ? '—' : `${formatMae(status.maeS)} s`}
+          delta={status.baselineMaeS === null ? undefined : `baseline ${formatMae(status.baselineMaeS)} s`}
         />
       </div>
       <div className="main-row">
-        <section className="panel map-panel" aria-label="Карта">
-          <div className="filters" role="group" aria-label="Фильтр по риску">
+        <section className="panel map-panel" aria-label="Map">
+          <div className="filters" role="group" aria-label="Risk filter">
             {FILTERS.map((f) => (
               <button key={f} type="button" className="chip" aria-pressed={filter === f} disabled={forecastUnavailable && f !== 'all' && f !== 'nodata'} onClick={() => setFilter(f)}>
-                {f === 'all' ? 'Все' : RISK_WORD[f]} {counts[f] ?? 0}
+                {f === 'all' ? 'All' : RISK_WORD[f]} {counts[f] ?? 0}
               </button>
             ))}
           </div>
           <div className="map-wrap">
-            <ErrorBoundary key={status.source} message="Карта не отображается. Список ТС продолжает работать.">
+            <ErrorBoundary key={status.source} message="The map cannot be shown. The vehicle list still works.">
               <Suspense fallback={<div className="map map--loading" />}>
                 <MapView vehicles={shown} onSelect={openVehicle} />
               </Suspense>
@@ -64,10 +64,10 @@ export function DashboardScreen() {
             <MapLegend />
           </div>
         </section>
-        <section className="panel list-panel" aria-label="Список ТС">
-          <h2>{forecastUnavailable ? 'Транспорт в срезе' : 'ТС по убыванию риска'}</h2>
+        <section className="panel list-panel" aria-label="Vehicle list">
+          <h2>{forecastUnavailable ? 'Vehicles in snapshot' : 'Vehicles by risk'}</h2>
           {snapshot.status === 'loading' && <SkeletonRows count={7} />}
-          {data && shown.length === 0 && <p className="caption">{vehicles.length === 0 ? (status.source === 'emulator' ? 'Транспорта из эмулятора пока нет.' : 'В этом срезе нет транспорта.') : 'Нет ТС с таким уровнем риска.'}</p>}
+          {data && shown.length === 0 && <p className="caption">{vehicles.length === 0 ? (status.source === 'emulator' ? 'No vehicles from the emulator yet.' : 'No vehicles in this snapshot.') : 'No vehicles at this risk level.'}</p>}
           {shown.map((v) => (
             <VehicleRow key={v.trId} vehicle={v} onSelect={openVehicle} />
           ))}

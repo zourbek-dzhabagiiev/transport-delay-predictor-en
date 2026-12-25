@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import type { StyleSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-// Воркер MapLibre грузим как отдельный файл со своего origin (а не из blob:), так работает строгий CSP.
+// The MapLibre worker is a separate file from our origin (not blob:), which the strict CSP allows.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 
 maplibregl.setWorkerUrl(workerUrl)
@@ -12,20 +12,19 @@ import { isPosition } from '../../lib/geo'
 import { formatDeltaLabel } from './labels'
 
 /**
- * Карта на MapLibre GL. Подложка подключается через ОДНУ переменную VITE_MAP_TILES_URL
- * (растровые тайлы вида https://.../{z}/{x}/{y}.png). Без неё рисуется пустая подложка цвета
- * холста: маршруты и маркеры всё равно видны. Чтобы заменить MapLibre на Яндекс Карты или 2ГИС,
- * достаточно переписать этот компонент, его интерфейс (props) менять не нужно.
- * Не забудьте добавить домен тайлов в connect-src и img-src в index.html (CSP).
+ * MapLibre GL map. The basemap comes from ONE variable, VITE_MAP_TILES_URL
+ * (raster tiles like https://.../{z}/{x}/{y}.png). To switch to another map library,
+ * rewrite this component; its props can stay the same.
+ * Add the tile domain to connect-src and img-src in index.html (CSP).
  *
- * TODO (см. docs/basemap-plan.md): заменить демо-подложку OSM на собственную векторную подложку Москвы
- * в формате PMTiles, покрашенную под палитру «Эмаль». Тогда внешние тайл-серверы больше не нужны.
+ * TODO (see docs/basemap-plan.md): replace the OSM demo basemap with our own vector basemap of Toronto
+ * in PMTiles format, styled with the "Enamel" palette. External tile servers would no longer be needed.
  */
 interface Props {
   vehicles: Vehicle[]
   selectedTrId?: number | null
   onSelect?: (trId: number) => void
-  /** затемнённая карта под карточкой инцидента */
+  /** dimmed map behind the incident card */
   dimmed?: boolean
 }
 
@@ -40,9 +39,9 @@ const RISK_COLOR: Record<RiskLevel, string> = {
 const DEFAULT_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 
 function buildStyle(): StyleSpecification {
-  // По умолчанию демо-подложка OpenStreetMap: только для разработки и демо (политика OSM запрещает
-  // интенсивное использование, и сервер требует Referer, см. meta referrer в index.html). Для продакшена
-  // замените на свой tile-сервер (PMTiles/OSM) или лицензированный сервис, см. docs/frontend-guide.md.
+  // The default OpenStreetMap basemap is for development and demos only: OSM policy forbids heavy use
+  // and its server requires a Referer (see meta referrer in index.html). In production use your own
+  // tile server (PMTiles/OSM) or a licensed service, see docs/frontend-guide.md.
   const tiles = import.meta.env.VITE_MAP_TILES_URL || DEFAULT_TILES
   return {
     version: 8,
@@ -56,7 +55,7 @@ function buildStyle(): StyleSpecification {
   }
 }
 
-/** Маркер строится через DOM API и textContent (без innerHTML), чтобы данные не могли внедрить разметку. */
+/** Built with the DOM API and textContent (no innerHTML), so data cannot inject markup. */
 function createVehicleMarker(id: number, onSelect: () => ((id: number) => void) | undefined, interactive: boolean) {
   const el = interactive ? document.createElement('button') : document.createElement('div')
   if (el instanceof HTMLButtonElement) {
@@ -75,7 +74,7 @@ function createVehicleMarker(id: number, onSelect: () => ((id: number) => void) 
       el.classList.add('map-marker')
       el.classList.toggle('map-marker--selected', selected)
       el.style.setProperty('--marker-color', RISK_COLOR[riskOf(v)])
-      el.setAttribute('aria-label', `ТС ${v.trId}`)
+      el.setAttribute('aria-label', `Vehicle ${v.trId}`)
       arrow.style.transform = `rotate(${v.heading ?? 0}deg)`
       label.textContent = formatDeltaLabel(v)
     },
@@ -89,13 +88,13 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
   const lastFocus = useRef<number | null | undefined>(undefined)
   const select = useRef(onSelect)
   useEffect(() => { select.current = onSelect }, [onSelect])
-  // true после события 'load': до него нельзя добавлять источники и слои
+  // true after 'load': sources and layers cannot be added before it
   const [ready, setReady] = useState(false)
 
-  // создаём карту один раз
+  // create the map once
   useEffect(() => {
     if (!container.current) return
-    const map = new maplibregl.Map({ container: container.current, style: buildStyle(), center: [37.6, 55.75], zoom: 9, attributionControl: { compact: true } })
+    const map = new maplibregl.Map({ container: container.current, style: buildStyle(), center: [-79.4, 43.705], zoom: 9, attributionControl: { compact: true } })
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
     mapRef.current = map
     map.once('load', () => setReady(true))
@@ -110,12 +109,12 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
     }
   }, [])
 
-  // обновляем маршруты и маркеры при смене данных
+  // update routes and markers when the data changes
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return
     const drawable = <T extends { lat: number; lon: number }>(points: T[]) => points.filter((p) => isPosition(p.lat, p.lon))
-      // Участок между соседними остановками красится по задержке на его конце.
+      // A leg between adjacent stops is colored by the delay at its end.
       const routeFeatures = vehicles.flatMap((v) => {
         const selected = v.trId === selectedTrId
         const points = drawable(v.route)
@@ -123,19 +122,19 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
           type: 'Feature' as const,
           properties: {
             selected,
-            // Под карточкой инцидента чужие маршруты остаются серыми, чтобы не спорить с выбранным.
+            // Behind the incident card other routes stay gray so they do not compete with the selected one.
             risk: end.delayS === undefined || (selectedTrId != null && !selected) ? 'none' : classifyRisk(end.delayS, true),
             forecast: Boolean(end.forecast),
           },
           geometry: { type: 'LineString' as const, coordinates: [[points[i].lon, points[i].lat], [end.lon, end.lat]] },
         }))
       })
-      // Окрашенные участки рисуются поверх серых, выбранное ТС поверх остальных.
+      // Colored legs are drawn over gray ones, the selected vehicle over the rest.
       const order = (f: (typeof routeFeatures)[number]) => Number(f.properties.selected) * 2 + Number(f.properties.risk !== 'none')
       routeFeatures.sort((a, b) => order(a) - order(b))
       const sel = vehicles.find((v) => v.trId === selectedTrId)
       const idx = sel?.target ? sel.route.findIndex((p) => p.address === sel.target?.address) : -1
-      // Демоданные не передают геометрию участка, для них берём отрезок маршрута перед целью.
+      // Demo data has no segment geometry, so take the route piece before the target.
       const fallback = sel && sel.problemPath === undefined && idx > 0 ? sel.route.slice(Math.max(0, idx - 2), idx + 1) : []
       const path = drawable(sel?.problemPath ?? fallback)
       const problem =
@@ -157,11 +156,11 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
         ['case', ['get', 'selected'], '#485a78', '#a9b5c9'],
       ]
       const width = ['case', ['get', 'selected'], 4, 2]
-      // Белая кайма даёт цветным линиям контраст на любом фоне подложки.
+      // A white casing keeps colored lines readable on any basemap.
       const colored = routeFeatures.filter((f) => f.properties.risk !== 'none')
       put('routes-casing', colored, { 'line-color': '#ffffff', 'line-width': ['case', ['get', 'selected'], 7, 4] })
       put('routes', routeFeatures, { 'line-color': color, 'line-width': width }, undefined, ['!', ['get', 'forecast']])
-      // Прогноз пунктиром, как на графике отклонения.
+      // The forecast is dashed, as on the deviation chart.
       put('routes-forecast', routeFeatures, { 'line-color': color, 'line-width': width, 'line-dasharray': [2, 1.5] }, { 'line-join': 'round' }, ['get', 'forecast'])
       put('problem', problem, { 'line-color': '#c8102e', 'line-width': 6 })
 
@@ -186,7 +185,7 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
           markers.current.delete(id)
         }
       }
-      // Часы истории меняют положение ТС, но не сбрасывают масштаб и положение карты.
+      // The history clock moves vehicles but keeps the map zoom and position.
       const focusId = selectedTrId ?? null
       if (lastFocus.current !== focusId) {
         const selPosition: [number, number] | null =
@@ -208,5 +207,5 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
       }
   }, [vehicles, selectedTrId, ready])
 
-  return <div ref={container} className={`map${dimmed ? ' map--dimmed' : ''}`} role="application" aria-label="Карта маршрутной сети" />
+  return <div ref={container} className={`map${dimmed ? ' map--dimmed' : ''}`} role="application" aria-label="Route network map" />
 }

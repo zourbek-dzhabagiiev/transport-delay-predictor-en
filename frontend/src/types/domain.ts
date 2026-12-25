@@ -1,10 +1,10 @@
 /**
- * Доменные типы: единый «контракт данных» между фронтендом, backend и ML-модулем.
- * Backend должен отдавать данные в этой форме (см. docs/api-contract.md).
- * Время везде строкой "YYYY-MM-DD HH:MM:SS" (как в датасете), задержки в секундах.
+ * Domain types: the data contract between frontend, backend and ML module.
+ * The backend must return data in this shape (see docs/api-contract.md).
+ * Times are "YYYY-MM-DD HH:MM:SS" strings (as in the dataset), delays are in seconds.
  */
 
-/** Целевая остановка прогнозной точки (из validate/points.csv + schedule). */
+/** Target stop of a forecast point (from validate/points.csv + schedule). */
 export interface TargetStop {
   stopId: string
   address: string
@@ -17,9 +17,9 @@ export interface RoutePoint {
   lat: number
   lon: number
   address: string
-  /** задержка для участка, который заканчивается этой остановкой; нет поля, если неизвестна */
+  /** delay of the leg ending at this stop; absent if unknown */
   delayS?: number
-  /** true: delayS это прогноз на целевой остановке, иначе отклонение по GPS при прохождении */
+  /** true: delayS is the forecast at the target stop, otherwise the GPS deviation when passing */
   forecast?: boolean
 }
 
@@ -28,7 +28,7 @@ export interface DevPoint {
   devS: number
 }
 
-/** Почему у ТС из потока эмулятора есть или нет прогноза. */
+/** Why a vehicle from the emulator stream has or lacks a forecast. */
 export type LiveStatus = 'ready' | 'stale_gps' | 'no_passed_stop' | 'no_target' | 'no_signal'
 
 export interface ForecastFactor {
@@ -36,32 +36,32 @@ export interface ForecastFactor {
   effectS: number
 }
 
-/** Одно ТС на момент прогноза. */
+/** One vehicle at forecast time. */
 export interface Vehicle {
   trId: number
   pointT: string | null
-  /** false, если у ТС нет достоверных координат (location_valid=False) */
+  /** false if the vehicle has no reliable coordinates (location_valid=False) */
   locationValid: boolean
   lat: number | null
   lon: number | null
   heading: number | null
   speedKmh: number | null
   lastFixAt: string | null
-  /** cur_dev_s: задержка на последней пройденной остановке, сек */
+  /** cur_dev_s: delay at the last passed stop, s */
   curDevS: number | null
-  /** прогноз задержки на целевой остановке через 10-15 мин, сек (в моке: имитация) */
+  /** delay forecast at the target stop 10-15 min ahead, s (simulated in the mock) */
   forecastS: number | null
-  /** вероятность опоздания больше 120 с, 0..1 (в моке: имитация) */
+  /** probability of a delay over 120 s, 0..1 (simulated in the mock) */
   probability: number | null
-  /** паттерны перед сбоем, выводимые из телеметрии */
+  /** patterns preceding a disruption, derived from telemetry */
   patterns: string[]
   reason: string | null
-  /** проблемный участок: «остановка A – остановка B», null если неизвестен */
+  /** problem segment: “stop A” – “stop B”, null if unknown */
   problemSegment: string | null
   recommendation: string | null
-  /** вклады наблюдений в прогноз, вместе дают forecastS */
+  /** contributions of observations to the forecast; they add up to forecastS */
   factors?: ForecastFactor[]
-  /** геометрия проблемного участка для карты */
+  /** problem segment geometry for the map */
   problemPath?: { lat: number; lon: number }[] | null
   target: TargetStop | null
   horizonS: number | null
@@ -77,7 +77,7 @@ export interface Snapshot {
   vehicles: Vehicle[]
 }
 
-/** Наблюдения, которые можно заменить в расчёте «что если». */
+/** Observations that a what-if calculation can replace. */
 export type WhatIfInput = 'curDevS' | 'meanSpeedKmh' | 'idleS'
 export type WhatIfChanges = Partial<Record<WhatIfInput, number>>
 
@@ -86,7 +86,7 @@ export interface ModelForecast {
   probability: number
 }
 
-/** Пересчёт прогноза моделью. Все поля кроме trId равны null, если пересчитывать нечего. */
+/** Model recalculation. All fields but trId are null if there is nothing to recalculate. */
 export interface WhatIf {
   trId: number
   pointT: string | null
@@ -110,19 +110,19 @@ export interface AlertRecord {
 export type ConnectionState = 'online' | 'degraded' | 'offline' | 'modelDown'
 export type DataSource = 'emulator' | 'history'
 
-/** Состояние системы для шапки и баннеров. */
+/** System state for the header and banners. */
 export interface SystemStatus {
   connection: ConnectionState
   source: DataSource
   lastUpdateAt: string
-  /** MAE модели в секундах, с областью оценки в maeScope. */
+  /** Model MAE in seconds; maeScope says what it was measured on. */
   maeS: number | null
-  /** MAE базового прогноза cur_dev_s (из README ≈ 93 c) */
+  /** MAE of the cur_dev_s baseline forecast */
   baselineMaeS: number | null
   maeScope?: 'offline' | null
   maeSplit?: string | null
   maeSampleCount?: number | null
 }
 
-/** Уровни риска (форма и слово, а не только цвет). */
+/** Risk levels (shown by shape and word, not only color). */
 export type RiskLevel = 'high' | 'medium' | 'low' | 'early' | 'nodata'

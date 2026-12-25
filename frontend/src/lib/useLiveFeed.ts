@@ -11,7 +11,7 @@ interface Frame {
 
 const POLL_INTERVAL_MS = 2000
 
-/** Опрашивает текущее состояние потока эмулятора, пока он выбран источником. */
+/** Polls the emulator stream while it is the selected source. */
 export function useLiveFeed(enabled: boolean) {
   const [result, setResult] = useState<{ frame?: Frame; error?: Error }>({})
   const [tick, setTick] = useState(0)

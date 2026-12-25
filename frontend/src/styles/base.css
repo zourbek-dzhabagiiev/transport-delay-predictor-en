@@ -1,4 +1,4 @@
-/* Базовые стили: сброс, типографика, фокус, утилиты. */
+/* Base styles: reset, typography, focus, utilities. */
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { height: 100%; }
 * { scrollbar-color: var(--ink-2) var(--canvas); scrollbar-width: auto; }
@@ -27,11 +27,11 @@ button { cursor: pointer; }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .caption { font-size: 13px; color: var(--ink-2); }
 
-/* видимый фокус для клавиатуры: 2 px снаружи (в макете Focus ring) */
+/* visible keyboard focus: 2 px outside (Focus ring in the design) */
 :focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
 .on-dark :focus-visible { outline-color: var(--highlight); }
 
-/* уважаем системную настройку «меньше анимации» */
+/* respect the system "reduce motion" setting */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

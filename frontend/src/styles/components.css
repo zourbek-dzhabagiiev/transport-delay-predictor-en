@@ -1,4 +1,4 @@
-/* Стили компонентов. Имена классов = имена компонентов Figma (Risk Badge, Vehicle Row, KPI Card...). */
+/* Component styles. Class names match Figma component names (Risk Badge, Vehicle Row, KPI Card...). */
 
 /* Button: Primary / Secondary / Ghost */
 .btn { white-space: nowrap; height: var(--control-h); padding: 0 var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--hairline); background: var(--surface); font-weight: 600; }
@@ -85,7 +85,7 @@
 .map-marker__label { background: var(--surface); padding: 1px 6px; border-radius: var(--radius-sm); font-size: 12px; white-space: nowrap; }
 button.map-marker:hover .map-marker__label { background: var(--action-subtle); }
 
-/* Простые переходы (только цвет и фон, 120 мс): без декоративной анимации */
+/* Simple transitions (color and background only, 120 ms): no decorative animation */
 .btn, .chip, .vrow, .nav-item, .table tbody tr, .source-toggle button { transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out; }
 .toast { animation: toast-in 160ms ease-out; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

@@ -1,4 +1,4 @@
-/** Форматирование задержки: «+6 мин 12 с», «−1 мин 20 с», «0 с». Знак важен: + опоздание, − опережение. */
+/** Formats a delay: "+6 min 12 s", "−1 min 20 s", "0 s". + means late, − means ahead. */
 const signOf = (seconds: number, shown: number) => shown === 0 ? '' : seconds > 0 ? '+' : '−'
 
 export function formatDelay(seconds: number): string {
@@ -6,21 +6,21 @@ export function formatDelay(seconds: number): string {
   const sign = signOf(seconds, abs)
   const m = Math.floor(abs / 60)
   const s = abs % 60
-  if (m === 0) return `${sign}${s} с`
-  return s === 0 ? `${sign}${m} мин` : `${sign}${m} мин ${s} с`
+  if (m === 0) return `${sign}${s} s`
+  return s === 0 ? `${sign}${m} min` : `${sign}${m} min ${s} s`
 }
 
-/** Короткий вариант для подписей на карте: «+6 мин». */
+/** Short form for map labels: "+6 min". */
 export function formatDelayShort(seconds: number): string {
   const minutes = Math.round(Math.abs(seconds) / 60)
-  return `${signOf(seconds, minutes)}${minutes} мин`
+  return `${signOf(seconds, minutes)}${minutes} min`
 }
 
-/** Положительный интервал до остановки, без знака отклонения. */
+/** Time until the stop: positive, without a deviation sign. */
 export function formatHorizon(seconds: number): string {
   const minutes = Math.floor(seconds / 60)
   const remainder = seconds % 60
-  return remainder ? `${minutes} мин ${remainder} с` : `${minutes} мин`
+  return remainder ? `${minutes} min ${remainder} s` : `${minutes} min`
 }
 
 /** "2026-03-06 07:45:00" -> "07:45" */

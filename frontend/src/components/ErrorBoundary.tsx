@@ -18,7 +18,7 @@ export class ErrorBoundary extends Component<Props, { failed: boolean }> {
     return (
       <div className="map map--failed" role="alert">
         <p className="caption">{this.props.message}</p>
-        <Button onClick={() => this.setState({ failed: false })}>Повторить</Button>
+        <Button onClick={() => this.setState({ failed: false })}>Try again</Button>
       </div>
     )
   }

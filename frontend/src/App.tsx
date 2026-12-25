@@ -6,16 +6,16 @@ import { AlertsScreen } from './screens/AlertsScreen'
 import { TransportScreen } from './screens/TransportScreen'
 import { ScenariosScreen } from './screens/ScenariosScreen'
 
-/** Маршруты приложения. Добавляйте новый экран здесь и пункт в NAV (layout/AppShell.tsx). */
+/** App routes. Add a new screen here and an item to NAV (layout/AppShell.tsx). */
 const router = createBrowserRouter([
   {
     element: <AppShell />,
     children: [
-      { path: '/', handle: { title: 'Карта маршрутной сети' }, element: <DashboardScreen /> },
-      { path: '/incident/:trId', handle: { title: 'Карточка инцидента' }, element: <IncidentScreen /> },
-      { path: '/alerts', handle: { title: 'Алерты и история' }, element: <AlertsScreen /> },
-      { path: '/transport', handle: { title: 'Транспорт' }, element: <TransportScreen /> },
-      { path: '/scenarios', handle: { title: 'Сценарии' }, element: <ScenariosScreen /> },
+      { path: '/', handle: { title: 'Route network map' }, element: <DashboardScreen /> },
+      { path: '/incident/:trId', handle: { title: 'Incident card' }, element: <IncidentScreen /> },
+      { path: '/alerts', handle: { title: 'Alerts and history' }, element: <AlertsScreen /> },
+      { path: '/transport', handle: { title: 'Vehicles' }, element: <TransportScreen /> },
+      { path: '/scenarios', handle: { title: 'Scenarios' }, element: <ScenariosScreen /> },
     ],
   },
 ])

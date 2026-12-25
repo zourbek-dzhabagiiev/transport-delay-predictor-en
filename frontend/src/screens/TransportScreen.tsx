@@ -5,17 +5,17 @@ import { formatDelay } from '../lib/format'
 import { RiskBadge } from '../components/RiskBadge'
 import { SkeletonRows } from '../components/States'
 
-/** Экран 05: таблица по ТС. Маршрутов и названий остановок в данных нет, поэтому строки идут по tr_id. */
+/** Screen 05: vehicle table. The data has no route or stop names, so rows are keyed by tr_id. */
 export function TransportScreen() {
   const { snapshot } = useOutletContext<ShellContext>()
   if (snapshot.status === 'loading') return <SkeletonRows />
-  if (snapshot.status === 'error') return <p role="alert">Не удалось загрузить данные.</p>
-  if (snapshot.data.vehicles.length === 0) return <p>В этом срезе нет транспорта.</p>
+  if (snapshot.status === 'error') return <p role="alert">Could not load data.</p>
+  if (snapshot.data.vehicles.length === 0) return <p>No vehicles in this snapshot.</p>
   return (
     <div className="panel table-panel">
       <table className="table">
         <thead>
-          <tr><th>ТС</th><th>Целевая остановка</th><th>Ост. в окне</th><th>Отклонение на последней остановке</th><th>Прогноз</th><th>Риск</th></tr>
+          <tr><th>Vehicle</th><th>Target stop</th><th>Stops in window</th><th>Deviation at the last stop</th><th>Forecast</th><th>Risk</th></tr>
         </thead>
         <tbody>
           {sortByRisk(snapshot.data.vehicles).map((v) => (
@@ -24,7 +24,7 @@ export function TransportScreen() {
               <td>{v.target?.address ?? '—'}</td>
               <td className="mono">{v.route.length}</td>
               <td className="mono">{v.curDevS === null ? '—' : formatDelay(v.curDevS)}</td>
-              <td className="mono">{v.forecastS === null ? 'Нет прогноза' : formatDelay(v.forecastS)}</td>
+              <td className="mono">{v.forecastS === null ? 'No forecast' : formatDelay(v.forecastS)}</td>
               <td><RiskBadge level={riskOf(v)} /></td>
             </tr>
           ))}

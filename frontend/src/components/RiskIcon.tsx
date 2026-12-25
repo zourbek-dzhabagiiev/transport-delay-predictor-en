@@ -1,9 +1,9 @@
 import type { RiskLevel } from '../types/domain'
 
 /**
- * Значок риска. Форма разная у каждого уровня, поэтому уровень читается и без цвета:
- * высокий = треугольник с «!», средний = ромб, в графике = квадрат с галочкой,
- * раньше графика = шестиугольник со стрелкой вниз, нет данных = пунктирный квадрат.
+ * Risk icon. Each level has its own shape, so it reads without color:
+ * high = triangle with "!", medium = diamond, on schedule = square with a check,
+ * ahead of schedule = hexagon with a down arrow, no data = dashed square.
  */
 const COLOR: Record<RiskLevel, string> = {
   high: 'var(--risk-high)',

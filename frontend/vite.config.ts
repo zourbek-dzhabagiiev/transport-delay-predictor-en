@@ -2,7 +2,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Прокси держит запросы браузера в пределах одного origin.
+// The proxy keeps browser requests on a single origin.
 const proxy = { '/api/v1': 'http://127.0.0.1:8000' }
 export default defineConfig({
   plugins: [react()],

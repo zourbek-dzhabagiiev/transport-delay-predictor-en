@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 
-/** Модальное окно на нативном <dialog>: фокус-ловушка и Escape работают из коробки. */
+/** Modal on a native <dialog>: the focus trap and Escape come built in. */
 export function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {

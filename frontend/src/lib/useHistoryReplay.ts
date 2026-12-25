@@ -10,7 +10,7 @@ interface Frame {
 
 const REPLAY_INTERVAL_MS = 5000
 
-/** Один срез для шапки, карты и карточки. Навигация не сбрасывает часы истории. */
+/** One snapshot for header, map and card. Navigation does not reset the history clock. */
 export function useHistoryReplay(enabled = true) {
   const [request, setRequest] = useState<{ at?: string }>({})
   const [result, setResult] = useState<{ request: typeof request; frame?: Frame; error?: Error }>()

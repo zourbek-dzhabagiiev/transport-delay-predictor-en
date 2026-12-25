@@ -2,7 +2,7 @@ import type { AlertRecord, DataSource, Snapshot, SystemStatus, WhatIf, WhatIfCha
 
 export interface SnapshotRequest {
   at?: string
-  /** по умолчанию история */
+  /** history by default */
   source?: DataSource
   signal?: AbortSignal
 }
@@ -13,17 +13,17 @@ export interface WhatIfRequest extends SnapshotRequest {
 }
 
 /**
- * Интерфейс доступа к данным. Экраны знают только про него.
- * Реализации: mockApi.ts (данные из датасета), httpApi.ts (реальный backend).
- * Выбор реализации: src/data/index.ts (переменная окружения VITE_API_MODE).
+ * Data access interface, the only thing screens know about.
+ * Implementations: mockApi.ts (dataset data), httpApi.ts (real backend).
+ * src/data/index.ts picks one by the VITE_API_MODE environment variable.
  */
 export interface DispatcherApi {
-  /** Текущий срез: все ТС с прогнозом и позицией. Backend: GET /api/v1/snapshot */
+  /** Current snapshot: all vehicles with forecast and position. Backend: GET /api/v1/snapshot */
   getSnapshot(request?: SnapshotRequest): Promise<Snapshot>
-  /** История и активные алерты. Backend: GET /api/v1/alerts */
+  /** Alert history and active alerts. Backend: GET /api/v1/alerts */
   getAlerts(request?: SnapshotRequest): Promise<AlertRecord[]>
-  /** Состояние связи, источника и модели. Backend: GET /api/v1/status */
+  /** State of the connection, source and model. Backend: GET /api/v1/status */
   getStatus(request?: SnapshotRequest): Promise<SystemStatus>
-  /** Прогноз при изменённых наблюдениях. Backend: GET /api/v1/what-if */
+  /** Forecast for changed observations. Backend: GET /api/v1/what-if */
   getWhatIf(request: WhatIfRequest): Promise<WhatIf>
 }

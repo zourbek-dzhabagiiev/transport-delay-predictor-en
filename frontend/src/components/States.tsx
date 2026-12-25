@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** Пустое состояние: что это за место, почему пусто и одно следующее действие. */
+/** Empty state: what this place is, why it is empty and one next action. */
 export function EmptyState({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
   return (
     <div className="empty">
@@ -11,10 +11,10 @@ export function EmptyState({ title, text, action }: { title: string; text: strin
   )
 }
 
-/** Строки-заглушки на время загрузки. */
+/** Placeholder rows while loading. */
 export function SkeletonRows({ count = 8 }: { count?: number }) {
   return (
-    <div aria-busy="true" aria-label="Загрузка данных">
+    <div aria-busy="true" aria-label="Loading data">
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="skeleton-row">
           <span /><span /><span /><span />

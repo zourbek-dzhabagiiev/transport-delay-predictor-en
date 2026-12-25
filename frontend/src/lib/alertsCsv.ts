@@ -1,0 +1,11 @@
+type Row = { t: string; trId: number; forecastS: number; pattern: string; targetAddress: string }
+
+export function alertsCsv(rows: Row[]): string {
+  // Values starting with = + - @ are prefixed to block CSV injection in spreadsheets.
+  const safe = (v: string | number) => {
+    const t = String(v).replace(/"/g, '""')
+    return `"${/^[=+\-@]/.test(t) ? "'" + t : t}"`
+  }
+  const lines = ['Time,Vehicle,"Forecast, s",Pattern,Stop', ...rows.map((r) => [r.t, r.trId, r.forecastS, r.pattern, r.targetAddress].map(safe).join(','))]
+  return '\uFEFF' + lines.join('\n')
+}

@@ -3,8 +3,8 @@ import { RISK_LABEL } from '../lib/risk'
 import { RiskIcon } from './RiskIcon'
 
 /**
- * Плашка риска: значок + слово. Для «В графике» и «Нет данных» плашки нет,
- * только значок и текст («тишина в норме»: взгляд идёт на проблему).
+ * Risk badge: icon and word. "On schedule" and "No data" get no badge,
+ * only the icon and text, so the eye goes to problems.
  */
 export function RiskBadge({ level }: { level: RiskLevel }) {
   const quiet = level === 'low' || level === 'nodata'

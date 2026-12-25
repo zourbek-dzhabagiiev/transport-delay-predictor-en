@@ -1,4 +1,4 @@
-/** Карточка показателя: подпись, крупное число (Oswald), дельта и мини-график. */
+/** KPI card: label, large number (Oswald), delta and sparkline. */
 export function KpiCard({ label, value, delta, spark }: { label: string; value: string; delta?: string; spark?: number[] }) {
   return (
     <div className="kpi">

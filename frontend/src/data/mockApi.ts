@@ -3,7 +3,7 @@ import type { AlertRecord, Snapshot, SystemStatus } from '../types/domain'
 import snapshot from './mock/snapshot.json'
 import alerts from './mock/alerts.json'
 
-/** Небольшая задержка, чтобы на экранах был виден режим загрузки (skeleton). */
+/** Small delay so the loading (skeleton) state is visible. */
 const LATENCY_MS = 300
 const wait = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS))
 const timestamp = (value: string) => Date.parse(value.replace(' ', 'T') + 'Z')
@@ -17,12 +17,12 @@ const mockSnapshot: Snapshot = {
 }
 
 /**
- * Мок-реализация: данные собраны из настоящего датасета скриптом scripts/build_mock_data.py.
- * Прогноз в них ИМИТАЦИЯ (см. скрипт), пока нет ML-модуля.
+ * Mock implementation: scripts/build_mock_data.py builds the data from the dataset.
+ * Its forecast is SIMULATED (see the script), with no ML module involved.
  */
 export const mockApi: DispatcherApi = {
   getSnapshot: () => wait(mockSnapshot),
-  // в демо на заглушках модели нет, пересчитывать нечем
+  // the mock demo has no model to recalculate with
   getWhatIf: ({ trId }) => wait({ trId, pointT: null, target: null, inputs: null, base: null, changed: null }),
   getAlerts: ({ at = mockSnapshot.snapshotT } = {}) => wait<AlertRecord[]>(alerts.alerts
     .filter((a) => a.t <= at)

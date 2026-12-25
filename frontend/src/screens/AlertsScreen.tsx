@@ -5,6 +5,7 @@ import { alertIncidentPath } from '../lib/alertIncidentPath'
 import type { ShellContext } from '../layout/AppShell'
 import { classifyRisk } from '../lib/risk'
 import { formatDelay, hhmm } from '../lib/format'
+import { alertsCsv } from '../lib/alertsCsv'
 import type { RiskLevel } from '../types/domain'
 import { RiskBadge } from '../components/RiskBadge'
 import { Button } from '../components/Button'
@@ -34,86 +35,80 @@ export function AlertsScreen() {
   const slice = rows.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE)
   const reset = () => { setRisk('all'); setQuery(''); setPage(0) }
   if (isHttpMode && modelDown) {
-    return <EmptyState title="Алерты недоступны" text="Для расчёта алертов нужна модель прогноза." />
+    return <EmptyState title="Alerts unavailable" text="Alerts need the forecast model." />
   }
 
   return (
     <div className="alerts">
       <div className="toolbar">
-        <div className="tabs" role="group" aria-label="Тип алертов">
+        <div className="tabs" role="group" aria-label="Alert type">
           {(['active', 'history'] as const).map((t) => (
             <button key={t} type="button" aria-pressed={tab === t} className="chip" onClick={() => { setTab(t); setPage(0) }}>
-              {t === 'active' ? 'Активные' : 'История'}
+              {t === 'active' ? 'Active' : 'History'}
             </button>
           ))}
         </div>
-        <Button onClick={() => exportCsv(rows)} disabled={rows.length === 0}>Экспортировать в CSV</Button>
+        <Button onClick={() => exportCsv(rows)} disabled={rows.length === 0}>Export to CSV</Button>
       </div>
       <div className="toolbar">
-        <div className="filters" role="group" aria-label="Фильтр по риску">
+        <div className="filters" role="group" aria-label="Risk filter">
           {(['all', 'high', 'medium', 'early'] as const).map((r) => (
             <button key={r} type="button" className="chip" aria-pressed={risk === r} onClick={() => { setRisk(r); setPage(0) }}>
-              {{ all: 'Все', high: 'Высокий', medium: 'Средний', early: 'Раньше' }[r]}
+              {{ all: 'All', high: 'High', medium: 'Medium', early: 'Early' }[r]}
             </button>
           ))}
         </div>
         <label className="search">
-          <span className="visually-hidden">Найти ТС по номеру</span>
-          {/* только цифры и не длиннее 8 знаков; значение живёт в состоянии React и в HTML не вставляется */}
-          <input type="search" inputMode="numeric" placeholder="Найти ТС по номеру" value={query} maxLength={8} onChange={(e) => { setQuery(e.target.value.replace(/\D/g, '')); setPage(0) }} />
+          <span className="visually-hidden">Find a vehicle by number</span>
+          {/* digits only, 8 at most; the value stays in React state and is never inserted as HTML */}
+          <input type="search" inputMode="numeric" placeholder="Find a vehicle by number" value={query} maxLength={8} onChange={(e) => { setQuery(e.target.value.replace(/\D/g, '')); setPage(0) }} />
         </label>
       </div>
       <div className="panel table-panel">
         <table className="table">
           <thead>
-            <tr><th>Время</th><th>ТС</th><th>Риск</th><th>Прогноз</th><th>Паттерн</th><th>Остановка</th><th>Статус</th></tr>
+            <tr><th>Time</th><th>Vehicle</th><th>Risk</th><th>Forecast</th><th>Pattern</th><th>Stop</th><th>Status</th></tr>
           </thead>
           <tbody>
             {slice.map((a) => (
               <tr key={a.id}>
                 <td className="mono">{hhmm(a.t)}</td>
-                <td><Link className="mono row-link" to={alertIncidentPath(a, isHttpMode && status.source === 'history')}>ТС {a.trId}</Link></td>
+                <td><Link className="mono row-link" to={alertIncidentPath(a, isHttpMode && status.source === 'history')}>{a.trId}</Link></td>
                 <td><RiskBadge level={a.level} /></td>
                 <td className="mono">{formatDelay(a.forecastS)}</td>
                 <td>{a.pattern ? <span className="tag">{a.pattern}</span> : '—'}</td>
                 <td>{a.targetAddress}</td>
-                <td>{a.active ? 'Активен' : 'Закрыт'}</td>
+                <td>{a.active ? 'Active' : 'Closed'}</td>
               </tr>
             ))}
           </tbody>
         </table>
         {alerts.status === 'loading' && snapshot.status !== 'error' && <SkeletonRows />}
-        {alerts.status === 'error' && <p role="alert" className="pad">Не удалось загрузить алерты. <Button onClick={alerts.reload}>Повторить</Button></p>}
+        {alerts.status === 'error' && <p role="alert" className="pad">Could not load alerts. <Button onClick={alerts.reload}>Try again</Button></p>}
         {alerts.status === 'ready' && rows.length === 0 && (
           <EmptyState
-            title={tab === 'active' ? 'Активных алертов нет' : 'Алертов не найдено'}
-            text={risk !== 'all' || query ? 'Измените запрос или сбросьте фильтры.' : 'На выбранное время нет таких предупреждений.'}
+            title={tab === 'active' ? 'No active alerts' : 'No alerts found'}
+            text={risk !== 'all' || query ? 'Change the search or reset the filters.' : 'No such warnings at the selected time.'}
             action={tab === 'active'
-              ? <Button onClick={() => { setTab('history'); reset() }}>Показать историю алертов</Button>
-              : risk !== 'all' || query ? <Button onClick={reset}>Сбросить фильтры</Button> : undefined}
+              ? <Button onClick={() => { setTab('history'); reset() }}>Show alert history</Button>
+              : risk !== 'all' || query ? <Button onClick={reset}>Reset filters</Button> : undefined}
           />
         )}
       </div>
       <div className="pagination">
-        <span className="caption">{alerts.status === 'ready' ? `Показано ${slice.length} из ${rows.length}` : '—'}</span>
+        <span className="caption">{alerts.status === 'ready' ? `Showing ${slice.length} of ${rows.length}` : '—'}</span>
         <span>
-          <Button aria-label="Предыдущая страница" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Назад</Button>
+          <Button aria-label="Previous page" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Back</Button>
           <span className="caption"> {currentPage + 1} / {pages} </span>
-          <Button aria-label="Следующая страница" disabled={currentPage + 1 >= pages} onClick={() => setPage(currentPage + 1)}>Вперёд</Button>
+          <Button aria-label="Next page" disabled={currentPage + 1 >= pages} onClick={() => setPage(currentPage + 1)}>Next</Button>
         </span>
       </div>
     </div>
   )
 }
 
-/** CSV из текущей выборки. Значения начинающиеся с = + - @ экранируются (защита от CSV-инъекции в Excel). */
-function exportCsv(rows: { t: string; trId: number; forecastS: number; pattern: string; targetAddress: string }[]) {
-  const safe = (v: string | number) => {
-    const t = String(v).replace(/"/g, '""')
-    return `"${/^[=+\-@]/.test(t) ? "'" + t : t}"`
-  }
-  const lines = ['Время;ТС;Прогноз, с;Паттерн;Остановка', ...rows.map((r) => [r.t, r.trId, r.forecastS, r.pattern, r.targetAddress].map(safe).join(';'))]
-  const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }))
+function exportCsv(rows: Parameters<typeof alertsCsv>[0]) {
+  const url = URL.createObjectURL(new Blob([alertsCsv(rows)], { type: 'text/csv;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
   a.download = 'alerts.csv'

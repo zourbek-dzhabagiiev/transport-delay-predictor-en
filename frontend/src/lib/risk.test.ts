@@ -2,36 +2,36 @@ import { classifyRisk } from './risk'
 import { formatDelay, formatDelayShort } from './format'
 
 describe('classifyRisk', () => {
-  it('делит задержку по порогам из README', () => {
+  it('splits delays by the README thresholds', () => {
     expect(classifyRisk(-61, true)).toBe('early')
     expect(classifyRisk(0, true)).toBe('low')
     expect(classifyRisk(121, true)).toBe('medium')
     expect(classifyRisk(301, true)).toBe('high')
   })
-  it('без координат риск не считается', () => {
+  it('does not rate risk without coordinates', () => {
     expect(classifyRisk(500, false)).toBe('nodata')
   })
-  it('отличает отсутствие прогноза от прибытия по графику', () => {
+  it('tells a missing forecast from an on-time arrival', () => {
     expect(classifyRisk(null, true)).toBe('nodata')
     expect(classifyRisk(0, true)).toBe('low')
   })
 })
 
 describe('formatDelay', () => {
-  it('ставит знак и разбивает на минуты и секунды', () => {
-    expect(formatDelay(372)).toBe('+6 мин 12 с')
-    expect(formatDelay(-80)).toBe('−1 мин 20 с')
-    expect(formatDelay(0)).toBe('0 с')
-    expect(formatDelay(120)).toBe('+2 мин')
+  it('adds the sign and splits into minutes and seconds', () => {
+    expect(formatDelay(372)).toBe('+6 min 12 s')
+    expect(formatDelay(-80)).toBe('−1 min 20 s')
+    expect(formatDelay(0)).toBe('0 s')
+    expect(formatDelay(120)).toBe('+2 min')
   })
 })
 
-describe('округление около нуля', () => {
-  it('не ставит знак, если на экране остаётся ноль', () => {
-    expect(formatDelay(-0.16)).toBe('0 с')
-    expect(formatDelay(0.4)).toBe('0 с')
-    expect(formatDelayShort(-29)).toBe('0 мин')
-    expect(formatDelayShort(29)).toBe('0 мин')
-    expect(formatDelayShort(-30)).toBe('−1 мин')
+describe('rounding near zero', () => {
+  it('drops the sign when the shown value is zero', () => {
+    expect(formatDelay(-0.16)).toBe('0 s')
+    expect(formatDelay(0.4)).toBe('0 s')
+    expect(formatDelayShort(-29)).toBe('0 min')
+    expect(formatDelayShort(29)).toBe('0 min')
+    expect(formatDelayShort(-30)).toBe('−1 min')
   })
 })

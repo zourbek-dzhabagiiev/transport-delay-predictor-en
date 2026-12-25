@@ -1,8 +1,8 @@
 import type { RiskLevel, Vehicle } from '../types/domain'
 
 /**
- * Пороги из README датасета: early < -60 с, ontime -60..120 с, late > 120 с.
- * Позднее делим на средний (120..300 с) и высокий (> 300 с): у 5,5% точек задержка > 300 с.
+ * Thresholds from the dataset README: early < -60 s, on time -60..120 s, late > 120 s.
+ * Late is split into medium (120..300 s) and high (> 300 s): 5.5% of points are over 300 s late.
  */
 export const THRESHOLDS = { earlyS: -60, mediumS: 120, highS: 300 } as const
 
@@ -15,23 +15,23 @@ export function classifyRisk(forecastS: number | null, locationValid: boolean): 
 }
 
 export const RISK_LABEL: Record<RiskLevel, string> = {
-  high: 'Высокий риск',
-  medium: 'Средний риск',
-  low: 'В графике',
-  early: 'Раньше графика',
-  nodata: 'Нет данных',
+  high: 'High risk',
+  medium: 'Medium risk',
+  low: 'On schedule',
+  early: 'Ahead of schedule',
+  nodata: 'No data',
 }
 
-/** Короткое слово для строки списка. */
+/** Short word for a list row. */
 export const RISK_WORD: Record<RiskLevel, string> = {
-  high: 'Высокий',
-  medium: 'Средний',
-  low: 'Низкий',
-  early: 'Раньше',
-  nodata: 'Нет данных',
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
+  early: 'Early',
+  nodata: 'No data',
 }
 
-/** Порядок сортировки списка: сначала самые опасные. */
+/** List sort order: riskiest first. */
 const ORDER: Record<RiskLevel, number> = { high: 0, medium: 1, early: 2, low: 3, nodata: 4 }
 
 export function riskOf(v: Vehicle): RiskLevel {

@@ -1,6 +1,6 @@
 import { Button } from './Button'
 
-/** Уведомление внизу экрана. role="status": скринридер прочитает его вежливо, не перебивая. */
+/** Notification at the bottom. role="status" lets screen readers announce it without interrupting. */
 export function Toast({ title, text, actionLabel, onAction, onClose }: { title: string; text: string; actionLabel?: string; onAction?: () => void; onClose: () => void }) {
   return (
     <div className="toast" role="status">
@@ -14,8 +14,8 @@ export function Toast({ title, text, actionLabel, onAction, onClose }: { title: 
             {actionLabel}
           </Button>
         )}
-        <Button variant="ghost" className="toast__btn" onClick={onClose} aria-label="Закрыть уведомление">
-          Закрыть
+        <Button variant="ghost" className="toast__btn" onClick={onClose} aria-label="Close notification">
+          Close
         </Button>
       </div>
     </div>
