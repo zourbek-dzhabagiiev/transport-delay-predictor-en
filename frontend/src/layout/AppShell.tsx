@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { NavLink, Outlet, useMatches, useNavigate, useSearchParams } from 'react-router-dom'
-import { api, isHttpMode } from '../data'
+import { api, isDemo, isHttpMode } from '../data'
 import { useHistoryReplay } from '../lib/useHistoryReplay'
 import { useLiveFeed } from '../lib/useLiveFeed'
 import { useAsync, type AsyncState } from '../lib/useAsync'
@@ -87,7 +87,7 @@ export function AppShell() {
           {liveSelected && effective.lastUpdateAt && <span className="caption">Last packet {hhmmss(effective.lastUpdateAt)}</span>}
           <div className="source-toggle" role="group" aria-label="Data source">
             {(['emulator', 'history'] as const).map((src) => (
-              <button key={src} type="button" aria-pressed={source === src} className={source === src ? 'source-toggle__on' : ''} onClick={() => setSource(src)}>
+              <button key={src} type="button" disabled={isDemo && src === 'emulator'} aria-pressed={source === src} className={source === src ? 'source-toggle__on' : ''} onClick={() => setSource(src)}>
                 {src === 'emulator' ? 'Emulator' : 'History'}
               </button>
             ))}
@@ -98,6 +98,11 @@ export function AppShell() {
             Dispatcher A. Morgan
           </span>
         </header>
+        {isDemo && (
+          <p className="demo-note" role="note">
+            <strong>Demo on synthetic data without a backend.</strong> The emulator and What if work only when the project runs with its backend.
+          </p>
+        )}
         {isHttpMode && !liveSelected && (
           <div className="replay-bar" role="group" aria-label="History playback">
             <div className="replay-bar__time">

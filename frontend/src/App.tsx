@@ -18,7 +18,7 @@ const router = createBrowserRouter([
       { path: '/scenarios', handle: { title: 'Scenarios' }, element: <ScenariosScreen /> },
     ],
   },
-])
+], { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' })
 
 export default function App() {
   return <RouterProvider router={router} />

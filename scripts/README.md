@@ -213,5 +213,5 @@ In the browser: run `python3 -B -m backend.api` and `npm run dev` from `frontend
 All tests:
 
 ```sh
-python3 -B -m unittest backend.test_{alerts,api,explain,history,live,matching,ndtp,whatif} ml.test_{boundary,features,models,route}
+python3 -B -m unittest backend.test_{alerts,api,explain,export_demo,history,live,matching,ndtp,whatif} ml.test_{boundary,features,models,route}
 ```

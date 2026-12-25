@@ -17,8 +17,9 @@ const mockSnapshot: Snapshot = {
 }
 
 /**
- * Mock implementation: scripts/build_mock_data.py builds the data from the dataset.
- * Its forecast is SIMULATED (see the script), with no ML module involved.
+ * Mock implementation for working on the interface without a backend: scripts/build_mock_data.py builds
+ * the data from the synthetic set. Its forecast is simulated (see the script);
+ * the MAE shown here is the offline evaluation of the saved model, not an error of these forecasts.
  */
 export const mockApi: DispatcherApi = {
   getSnapshot: () => wait(mockSnapshot),

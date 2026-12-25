@@ -27,6 +27,8 @@ Open **http://127.0.0.1:5173/** in Google Chrome and check the scenario:
 
 For the standalone demo with mock data, run `VITE_API_MODE=mock npm run dev`. The full scenario with alerts and the live stream is described in [DEMO.md](../DEMO.md).
 
+The hosted demo on GitHub Pages is built with `VITE_API_MODE=demo`: instead of a backend the app reads its answers, saved beforehand by `backend/export_demo.py`. The build steps are in [pages.yml](../.github/workflows/pages.yml).
+
 The dev server compiles TypeScript and JSX and serves the page over HTTP.
 To view the production build, run `npm run build && npm run preview` and open [the preview](http://127.0.0.1:4173/).
 

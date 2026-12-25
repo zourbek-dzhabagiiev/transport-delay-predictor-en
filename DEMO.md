@@ -141,7 +141,7 @@ The metric is MAE, the mean absolute error of the delay forecast in seconds. Tra
 Backend and ML tests need the data from `python3 -m scripts.generate_data`. Expected: `OK` (57 tests).
 
 ```bash
-python3 -B -m unittest backend.test_{alerts,api,explain,history,live,matching,ndtp,whatif} ml.test_{boundary,features,models,route}
+python3 -B -m unittest backend.test_{alerts,api,explain,export_demo,history,live,matching,ndtp,whatif} ml.test_{boundary,features,models,route}
 ```
 
 Frontend (33 tests, types, linter, build):
