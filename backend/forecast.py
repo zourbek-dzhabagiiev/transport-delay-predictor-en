@@ -28,7 +28,7 @@ def target_stop(row: dict, stop: dict) -> dict:
     lon, lat = map(optional_number, coordinates) if len(coordinates) == 2 else (None, None)
     return {
         "stopId": row["target_stop_id"],
-        "address": stop["building_address"] or "Адрес не указан",
+        "address": stop["building_address"] or "No address",
         "lat": lat,
         "lon": lon,
         "plannedAt": row["target_time_begin"],

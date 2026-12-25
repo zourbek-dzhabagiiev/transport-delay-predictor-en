@@ -8,7 +8,7 @@ def ns(seconds: float) -> int:
 
 
 STOPS = tuple(
-    Stop(str(index), ns(planned), 55.0 + index / 100, 37.0, f"Остановка {index}")
+    Stop(str(index), ns(planned), 55.0 + index / 100, 37.0, f"Stop {index}")
     for index, planned in enumerate((-4000, 1000, 1100, 1700, 2000, 4000))
 )
 FIXES = [Fix(ns(1030), 55.01, 37.0), Fix(ns(1180), 55.02, 37.0)]
@@ -26,7 +26,7 @@ class RouteViewTest(unittest.TestCase):
 
     def test_a_match_of_another_visit_is_not_drawn(self):
         # The stop planned at 2000 sits where the vehicle passes between two earlier ones.
-        stops = (*STOPS[:3], Stop("loop", ns(2000), 55.015, 37.0, "Повтор"))
+        stops = (*STOPS[:3], Stop("loop", ns(2000), 55.015, 37.0, "Repeat"))
         fixes = sorted([*FIXES, Fix(ns(1100), 55.015, 37.0)])
         history = route_view(stops, fixes, ns(1200), 50)["devHistory"]
         self.assertEqual([point["devS"] for point in history], [30, 80])

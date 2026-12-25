@@ -42,26 +42,24 @@ DEMO_SLOW = ("07:36", "07:52", 1.8)
 
 ROUTES = (
     # centre lat, centre lon, radius m, stop names
-    (55.652, 37.515, 1650, ("Берёзовая роща", "Школа искусств", "Ореховый сад", "Почта", "Лесная аллея",
-                            "Каток", "Трамвайное кольцо", "Библиотека", "Яблоневый двор", "Фонтанная площадь",
-                            "Поликлиника", "Ветеранов труда", "Речной спуск", "Обсерватория", "Мельница",
-                            "Южный рынок", "Часовая башня", "Сиреневый бульвар", "Депо", "Кинотеатр «Маяк»",
-                            "Парковый вход", "Солнечная горка")),
-    (55.668, 37.566, 1500, ("Вокзальный мост", "Ткацкая фабрика", "Кленовый переулок", "Стадион",
-                            "Аптекарский огород", "Дом быта", "Озёрная набережная", "Планетарий",
-                            "Рябиновая улица", "Гончарный двор", "Лицей", "Северные ворота", "Музей связи",
-                            "Тихий пруд", "Переправа", "Оранжерея", "Хлебозавод", "Двор мастеров",
-                            "Смотровая", "Липовый сквер")),
-    (55.628, 37.552, 1800, ("Академия", "Вишнёвый проезд", "Бассейн", "Старая пожарная часть",
-                            "Заречный квартал", "Картинная галерея", "Дубовая роща", "Молодёжный центр",
-                            "Станция юннатов", "Ягодная поляна", "Торговые ряды", "Телефонный узел",
-                            "Ключевой ручей", "Новые дома", "Ремесленный колледж", "Ивовый берег",
-                            "Колокольный холм", "Спортшкола", "Книжный развал", "Березняк", "Малый театр",
-                            "Зелёный тупик", "Окружная", "Мостовики")),
-    (55.644, 37.605, 1400, ("Конный двор", "Типография", "Черёмуховый яр", "Детский парк", "Амбулатория",
-                            "Фарфоровая", "Маслодельня", "Ратуша", "Садоводы", "Лодочная станция",
-                            "Звёздный корпус", "Кузнечная слобода", "Шёлковая", "Голубиная площадь",
-                            "Архив", "Полевой стан", "Родниковая", "Конечная «Рассвет»")),
+    (43.709, -79.435, 1650, ("Birch Grove", "Art School", "Walnut Garden", "Post Office", "Forest Walk",
+                             "Ice Rink", "Tram Loop", "Library", "Apple Orchard", "Fountain Square",
+                             "Health Clinic", "Labor Veterans", "River Steps", "Observatory", "Windmill",
+                             "South Market", "Clock Tower", "Lilac Boulevard", "Depot", "Lighthouse Cinema",
+                             "Park Entrance", "Sunny Hill")),
+    (43.725, -79.395, 1500, ("Station Bridge", "Weaving Mill", "Maple Lane", "Stadium", "Apothecary Garden",
+                             "Service Center", "Lake Embankment", "Planetarium", "Rowan Street", "Potters Yard",
+                             "Lyceum", "North Gate", "Communications Museum", "Quiet Pond", "Ferry Crossing",
+                             "Orangery", "Bread Factory", "Craftsmen Court", "Lookout", "Linden Square")),
+    (43.685, -79.406, 1800, ("Academy", "Cherry Drive", "Swimming Pool", "Old Fire Station", "Across the River",
+                             "Art Gallery", "Oak Grove", "Youth Center", "Nature Club", "Berry Glade",
+                             "Market Arcade", "Telephone Exchange", "Spring Creek", "New Homes", "Trade College",
+                             "Willow Bank", "Bell Hill", "Sports School", "Book Market", "Birch Wood",
+                             "Little Theater", "Green Court", "Ring Road", "Bridge Builders")),
+    (43.701, -79.364, 1400, ("Horse Yard", "Print Works", "Bird Cherry Ravine", "Children’s Park",
+                             "Outpatient Clinic", "Porcelain Street", "Creamery", "Town Hall", "Gardeners",
+                             "Boathouse", "Star Block", "Blacksmith Quarter", "Silk Street", "Pigeon Square",
+                             "Archive", "Field Camp", "Wellspring Street", "Sunrise Terminus")),
 )
 VEHICLES_PER_ROUTE = 4
 
@@ -91,7 +89,7 @@ def build_routes(seed: int) -> list[dict]:
             angle = 2 * pi * index / len(names)
             stretch = 1 + 0.22 * sin(3 * angle + number) + rng.uniform(-0.04, 0.04)
             point = offset((lat, lon), radius * stretch * sin(angle), radius * 1.25 * stretch * cos(angle))
-            stops.append((round(point[0], 7), round(point[1], 7), f"ост. «{name}»"))
+            stops.append((round(point[0], 7), round(point[1], 7), name))
         # Legs planned faster than traffic allows are where delays grow.
         plan_speeds = [rng.uniform(20, 29) for _ in stops]
         routes.append({"stops": stops, "plan_speeds": plan_speeds})

@@ -14,7 +14,7 @@ class HistoryAlertsTest(unittest.TestCase):
                 "curDevS": 210,
                 "forecastS": delay,
                 "probability": probability,
-                "target": {"stopId": "5", "address": "Остановка", "plannedAt": "2026-01-06 03:51:00"},
+                "target": {"stopId": "5", "address": "Stop", "plannedAt": "2026-01-06 03:51:00"},
             }
 
         first = point(38, 147, 0.5)

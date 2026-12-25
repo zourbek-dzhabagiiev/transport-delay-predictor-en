@@ -23,8 +23,8 @@ def empty_explanation() -> dict:
 def duration(seconds: float) -> str:
     minutes, rest = divmod(round(abs(seconds)), 60)
     if not minutes:
-        return f"{rest} с"
-    return f"{minutes} мин {rest} с" if rest else f"{minutes} мин"
+        return f"{rest} s"
+    return f"{minutes} min {rest} s" if rest else f"{minutes} min"
 
 
 def deviation(seconds: float) -> str:
@@ -33,18 +33,18 @@ def deviation(seconds: float) -> str:
 
 
 FACTOR_LABELS = {
-    "cur_dev_s": lambda v: f"Отклонение на последней остановке {deviation(v)}",
-    "median_dev_s": lambda v: f"Медиана отклонения на последних остановках {deviation(v)}",
-    "dev_age_s": lambda v: f"Последняя остановка пройдена {duration(v)} назад",
-    "overdue_s": lambda v: (f"Плановое время следующей остановки прошло {duration(v)} назад"
-                            if v else "Просроченных плановых остановок нет"),
-    "mean_speed_kmh": lambda v: f"Средняя скорость за 5 минут {round(v)} км/ч",
-    "idle_s": lambda v: f"Стоянка за 5 минут: {duration(v)}",
-    "gps_age_s": lambda v: f"Достоверные координаты получены {duration(v)} назад",
-    "seg_stops": lambda v: f"Остановок по плану впереди, вместе с целевой: {round(v)}",
-    "seg_dist_m": lambda v: f"До целевой остановки по плану {v / 1000:.1f} км".replace(".", ","),
-    "seg_max_gap_s": lambda v: f"Самый долгий плановый перегон впереди: {duration(v)}",
-    "seg_speed_kmh": lambda v: f"Плановая скорость на участке {round(v)} км/ч",
+    "cur_dev_s": lambda v: f"Deviation at the last stop {deviation(v)}",
+    "median_dev_s": lambda v: f"Median deviation at recent stops {deviation(v)}",
+    "dev_age_s": lambda v: f"Last stop passed {duration(v)} ago",
+    "overdue_s": lambda v: (f"The next stop was due {duration(v)} ago"
+                            if v else "No planned stops are overdue"),
+    "mean_speed_kmh": lambda v: f"Average speed over 5 minutes {round(v)} km/h",
+    "idle_s": lambda v: f"Standing still in the last 5 minutes: {duration(v)}",
+    "gps_age_s": lambda v: f"Last valid GPS fix received {duration(v)} ago",
+    "seg_stops": lambda v: f"Planned stops ahead, including the target stop: {round(v)}",
+    "seg_dist_m": lambda v: f"{v / 1000:.1f} km to the target stop on the timetable",
+    "seg_max_gap_s": lambda v: f"Longest planned leg ahead: {duration(v)}",
+    "seg_speed_kmh": lambda v: f"Timetable speed on this stretch {round(v)} km/h",
 }
 
 
@@ -59,13 +59,13 @@ def factors(row: dict, model: dict, delay_s: float) -> list[dict]:
             items.append({"label": FACTOR_LABELS[name](float(row[name])), "effectS": round(effect)})
     items.sort(key=lambda item: -abs(item["effectS"]))
     base = round(delay_s) - sum(item["effectS"] for item in items)
-    return [*items, {"label": "Остальное: базовый уровень, горизонт и совместное влияние входов", "effectS": base}]
+    return [*items, {"label": "Other: baseline, horizon and combined effect of the inputs", "effectS": base}]
 
 
 def name(stop) -> str:
     if stop.address:
-        return f"«{stop.address}»"
-    return f"остановка без адреса (по плану в {format_timestamp_ns(stop.planned_ns)[11:16]})"
+        return f"“{stop.address}”"
+    return f"stop without an address (planned at {format_timestamp_ns(stop.planned_ns)[11:16]})"
 
 
 def point(lat: float, lon: float) -> dict:
@@ -105,23 +105,23 @@ def explain(delay_s, probability, row: dict, model: dict,
     pending = None
     if features.get("overdue_s", 0) >= OVERDUE_S:
         pending = [stop for stop in stops if stop.planned_ns <= at_ns][-1]
-        patterns.append("Остановка не пройдена по плану")
-        facts.append(f"GPS не отметил прохождение: {name(pending)}, "
-                     f"плановое время прошло {duration(features['overdue_s'])} назад.")
+        patterns.append("Planned stop not passed")
+        facts.append(f"GPS has not recorded a pass: {name(pending)}, "
+                     f"planned {duration(features['overdue_s'])} ago.")
     if growth:
         increase, (first, first_at), (second, second_at) = growth
-        patterns.append("Отставание растёт")
+        patterns.append("Growing delay")
         facts.append(
-            f"По GPS отклонение выросло с {deviation((first_at - first.planned_ns) / NS_PER_SECOND)} "
-            f"до {deviation((second_at - second.planned_ns) / NS_PER_SECOND)} "
-            f"на участке {name(first)} – {name(second)}."
+            f"GPS shows the deviation grew from {deviation((first_at - first.planned_ns) / NS_PER_SECOND)} "
+            f"to {deviation((second_at - second.planned_ns) / NS_PER_SECOND)} "
+            f"between {name(first)} and {name(second)}."
         )
     if idle_s is not None and idle_s >= IDLE_S:
-        patterns.append("Стоянка")
-        facts.append(f"За последние 5 минут ТС стояло {duration(idle_s)}.")
+        patterns.append("Standing still")
+        facts.append(f"The vehicle stood still for {duration(idle_s)} in the last 5 minutes.")
     if speed is not None and speed <= SLOW_KMH:
-        patterns.append("Низкая скорость")
-        facts.append(f"Средняя скорость за 5 минут {round(speed)} км/ч.")
+        patterns.append("Low speed")
+        facts.append(f"Average speed over 5 minutes was {round(speed)} km/h.")
 
     if growth:
         _, (first, first_at), (second, second_at) = growth
@@ -135,12 +135,12 @@ def explain(delay_s, probability, row: dict, model: dict,
         result["problemPath"] = [point(last.lat, last.lon), point(pending.lat, pending.lon)]
 
     if pending or (idle_s is not None and idle_s >= IDLE_S):
-        advice = "Можно связаться с водителем и уточнить, что задерживает движение."
+        advice = "You can contact the driver and ask what is holding the vehicle up."
     elif growth:
-        advice = "Можно проверить дорожную обстановку на выделенном участке и предупредить водителя."
+        advice = "You can check traffic on the highlighted segment and warn the driver."
     else:
-        advice = ("Можно оставить ТС под наблюдением и, если отставание сохранится, "
-                  "рассмотреть корректировку интервала.")
+        advice = ("You can keep the vehicle under watch and, if the delay persists, "
+                  "consider adjusting the headway.")
 
     return {**result, "patterns": patterns, "factors": factors(row, model, delay_s),
             "reason": " ".join(facts) or None, "recommendation": advice}

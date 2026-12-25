@@ -131,7 +131,7 @@ class LiveSource:
             "horizonS": state["horizonS"],
             "target": {
                 "stopId": state["targetStopId"],
-                "address": state["targetAddress"] or "Адрес не указан",
+                "address": state["targetAddress"] or "No address",
                 "lat": state["targetLat"],
                 "lon": state["targetLon"],
                 "plannedAt": format_timestamp_ns(state["targetPlannedNs"]),
