@@ -94,7 +94,7 @@ a simplified "Vehicles" screen, estimating the effect of dispatcher actions (on 
 - [docs/api-contract.md](docs/api-contract.md): what data the interface needs (for backend and ML)
 - [docs/basemap-plan.md](docs/basemap-plan.md): plan for a Toronto basemap (PMTiles), not implemented yet
 - [docs/security.md](docs/security.md): what is done for security and what the server needs
-- [CONTRIBUTING.md](CONTRIBUTING.md): team working rules
+- [CONTRIBUTING.md](CONTRIBUTING.md): contribution rules
 - Design: the project's Figma file ("Enamel" palette)
 
 ## Data and licenses

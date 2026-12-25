@@ -106,19 +106,19 @@ In the first response `snapshotT` is `2026-03-06 07:30:00`. Vehicle `7001` has t
 
 A request to `/alerts` at `07:45:00` returns 13 records, 11 active, two of them for vehicle `7001` (stops "Observatory" and "Health Clinic"). Repeating the request returns the same records with the same `id`. At `07:30:00` there are two records.
 
-All three methods accept `at`. Without it the server uses the time of the first forecast point, or the time given at startup with `--at`. A request with `at` picks the snapshot for that request only. If a vehicle has telemetry for the chosen time but no forecast point, it stays in the response with `forecastS: null`. The response fields are described in the [API contract](../frontend/docs/api-contract.md#historical-http-api-t06).
+All three methods accept `at`. Without it the server uses the time of the first forecast point, or the time given at startup with `--at`. A request with `at` picks the snapshot for that request only. If a vehicle has telemetry for the chosen time but no forecast point, it stays in the response with `forecastS: null`. The response fields are described in the [API contract](../frontend/docs/api-contract.md#historical-http-api).
 
-### Degradation check (T10)
+### Degradation check
 
 From the project root, start the backend; from `frontend/`, run `npm run dev`. Open [the map](http://127.0.0.1:5173/) in Google Chrome. Before each run with different parameters, stop your previous backend process.
 
 1. **Source loss.** Run `python3 -B -m backend.api` and open the card of vehicle 7001 from the list on the map at `07:30:00`. Stop the backend and press "Next snapshot". The card keeps the measured deviation, while the forecast and probability disappear. A banner shows the time of the last snapshot received. Start the backend again and press "Try again". At `07:35:00` the card shows a forecast of about +27 s and 12% probability.
 2. **Empty snapshot.** Run `python3 -B -m backend.api --at '2026-03-05 00:00:00'` and reload the map. The list says "No vehicles in this snapshot." and the system stays online. Press "Next snapshot" to see the vehicles at `07:30:00`.
-3. **Model failure.** Run `python3 -B -m backend.api --at '2026-03-06 07:45:00' --model-path models/missing-t10.json` and reload the map. Open the card of vehicle 7001. You see the model banner and the deviation at the last stop. There is no forecast or probability, and the log says alerts are unavailable. Start the backend with the usual command and press "Check again" in the same tab. The card gets back the forecast and probability at `07:45:00`. "Next snapshot" moves time forward.
+3. **Model failure.** Run `python3 -B -m backend.api --at '2026-03-06 07:45:00' --model-path models/missing.json` and reload the map. Open the card of vehicle 7001. You see the model banner and the deviation at the last stop. There is no forecast or probability, and the log says alerts are unavailable. Start the backend with the usual command and press "Check again" in the same tab. The card gets back the forecast and probability at `07:45:00`. "Next snapshot" moves time forward.
 
 From the project root, `python3 -B -m unittest backend.test_api` checks the API response for an empty snapshot and that telemetry with the measured deviation survives a missing model file.
 
-## Receiving live NDTP telemetry (T11)
+## Receiving live NDTP telemetry
 
 All commands run from the project root. Test:
 
@@ -144,7 +144,7 @@ The receiver terminal should show `Handshake accepted: unit_id=500001`, then JSO
 
 The `backend.ndtp` module yields `Telemetry` events from `read_telemetry(stream)`. Use the coordinates for geographic calculations only when `location_valid: true`. TCP can deliver one frame in pieces or several in a row, so the receiver reads the NPL header first, then the length it states. The CRC covers NPH and the whole body, although only the first `G6CellNav00` cell is decoded from the body.
 
-## Matching the stream to the timetable (T12)
+## Matching the stream to the timetable
 
 From the project root, start the receiver with matching in the first terminal and the track player in the second:
 
@@ -168,7 +168,7 @@ The live model is trained separately and does not change the model for `submissi
 
 The environment is the same as for `train_regression`. The script chooses the radius, model type and features by cross-validation on `train` grouped by vehicle and saves `models/delay_regression_live.json`. Run `train_probability` again after it.
 
-## Live forecast (T13)
+## Live forecast
 
 `backend.api` starts both the HTTP API and the NDTP receiver on `127.0.0.1:9201` (`--ndtp-port`, `--ndtp-host`). Do not run a separate `backend.matching` on the same port meanwhile. From the project root:
 
@@ -198,7 +198,7 @@ If a device is silent for more than 120 seconds by the server clock, its forecas
 
 Tests of the live path: `python3 -B -m unittest backend.test_live`.
 
-## Alert explanation (T14)
+## Alert explanation
 
 Tests and the case they check (vehicle 7001 at 07:45, segment “Art School” – “Walnut Garden”), from the project root:
 
@@ -206,7 +206,7 @@ Tests and the case they check (vehicle 7001 at 07:45, segment “Art School” �
 python3 -B -m unittest backend.test_explain
 ```
 
-In the browser: run `python3 -B -m backend.api` and `npm run dev` from `frontend/`, open [the card](http://127.0.0.1:5173/incident/7001?at=2026-03-06+07%3A45%3A00). For the live source, repeat the commands from the T13 section, switch to "Emulator" and open the alert for vehicle 7001.
+In the browser: run `python3 -B -m backend.api` and `npm run dev` from `frontend/`, open [the card](http://127.0.0.1:5173/incident/7001?at=2026-03-06+07%3A45%3A00). For the live source, repeat the commands from the "Live forecast" section, switch to "Emulator" and open the alert for vehicle 7001.
 
 All tests:
 

@@ -1,4 +1,4 @@
-# How to work as a team
+# Contributing
 
 ## Branches and commits
 - `main` always works. New work goes in a `feature/<short-name>` or `fix/<short-name>` branch, then a Pull Request into `main`.
@@ -19,6 +19,6 @@ npm run security      # if you touched data, dependencies or the map
 - Security: no `innerHTML`/`dangerouslySetInnerHTML`/`eval`, no secrets in code, `VITE_*` variables are public. See `docs/security.md`.
 - Accessibility: interactive elements are `<button>` or `<a>`, icon buttons have an `aria-label`, risk is not shown by color alone.
 
-## Who owns what
-Frontend: this directory. Backend and the ML module: separate parts of the team, with the shared contract in `docs/api-contract.md`.
-If you change the contract, tell the others.
+## Layout
+Frontend: this directory. Backend and the ML module: `backend/` and `ml/` in the project root, with the shared contract in `docs/api-contract.md`.
+If you change the contract, update both sides.

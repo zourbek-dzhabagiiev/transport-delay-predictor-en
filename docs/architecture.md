@@ -31,7 +31,7 @@ flowchart LR
 
 The API methods are described in [openapi.yaml](openapi.yaml).
 
-The "Scenarios" screen calls `/api/v1/what-if`: `ml/whatif.py` replaces the deviation, speed or idle time in the feature row and computes the forecast with the same model. It is a model estimate and does not measure the effect of dispatcher actions. The assumptions are listed in the [API contract](../frontend/docs/api-contract.md#what-if-t24).
+The "Scenarios" screen calls `/api/v1/what-if`: `ml/whatif.py` replaces the deviation, speed or idle time in the feature row and computes the forecast with the same model. It is a model estimate and does not measure the effect of dispatcher actions. The assumptions are listed in the [API contract](../frontend/docs/api-contract.md#what-if).
 
 ## ML pipeline
 
