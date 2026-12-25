@@ -2,7 +2,7 @@
 
 from ml.explain import empty_explanation, explain, factors
 from ml.features import (
-    DATASET, EPOCH, METRES_PER_DEGREE, NS_PER_SECOND, POINT_COLUMNS, POINT_FILES, WINDOW_S, MotionFeatures,
+    DATASET, EPOCH, METERS_PER_DEGREE, NS_PER_SECOND, POINT_COLUMNS, POINT_FILES, WINDOW_S, MotionFeatures,
     TelemetrySample, build_features, format_timestamp_ns, iter_feature_rows, parse_timestamp_ns,
     segment_features,
 )

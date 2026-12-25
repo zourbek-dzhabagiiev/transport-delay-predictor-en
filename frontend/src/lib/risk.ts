@@ -32,12 +32,12 @@ export const RISK_WORD: Record<RiskLevel, string> = {
 }
 
 /** List sort order: riskiest first. */
-const ORDER: Record<RiskLevel, number> = { high: 0, medium: 1, early: 2, low: 3, nodata: 4 }
+export const RISK_ORDER: Record<RiskLevel, number> = { high: 0, medium: 1, early: 2, low: 3, nodata: 4 }
 
 export function riskOf(v: Vehicle): RiskLevel {
   return classifyRisk(v.forecastS, v.locationValid)
 }
 
 export function sortByRisk(vehicles: Vehicle[]): Vehicle[] {
-  return [...vehicles].sort((a, b) => ORDER[riskOf(a)] - ORDER[riskOf(b)] || (b.forecastS ?? -Infinity) - (a.forecastS ?? -Infinity) || a.trId - b.trId)
+  return [...vehicles].sort((a, b) => RISK_ORDER[riskOf(a)] - RISK_ORDER[riskOf(b)] || (b.forecastS ?? -Infinity) - (a.forecastS ?? -Infinity) || a.trId - b.trId)
 }

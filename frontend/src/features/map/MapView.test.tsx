@@ -7,6 +7,7 @@ import MapView from './MapView'
 const placed = vi.hoisted(() => [] as [number, number][])
 type Feature = { properties: Record<string, unknown>; geometry: { coordinates: [number, number][] } }
 const fits = vi.hoisted(() => [] as unknown[])
+const elements = vi.hoisted(() => [] as HTMLElement[])
 const sources = vi.hoisted(() => ({}) as Record<string, unknown[]>)
 
 // jsdom has no WebGL, so the map is faked; coordinate validation stays real.
@@ -26,6 +27,7 @@ vi.mock('maplibre-gl', async (importOriginal) => {
     remove() {}
   }
   class Marker {
+    constructor(options: { element: HTMLElement }) { elements.push(options.element) }
     setLngLat(position: [number, number]) {
       real.LngLat.convert(position)
       placed.push(position)
@@ -44,7 +46,7 @@ const vehicle = (trId: number, lat: number, lon: number): Vehicle => ({
   devHistory: [], route: [],
 })
 
-afterEach(() => { cleanup(); placed.length = 0; fits.length = 0; vi.restoreAllMocks() })
+afterEach(() => { cleanup(); placed.length = 0; fits.length = 0; elements.length = 0; vi.restoreAllMocks() })
 
 describe('MapView', () => {
   it('skips points with impossible coordinates', () => {
@@ -58,6 +60,14 @@ describe('MapView', () => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(742)
     render(<MapView vehicles={[vehicle(1, 55.75, 37.6)]} />)
     expect(fits).toEqual([{ top: 40, bottom: 40, left: 60, right: 270 }])
+  })
+
+  it('stacks riskier vehicles above quieter ones and the selected one on top', () => {
+    const forecasts = [400, 200, 0]
+    render(<MapView vehicles={forecasts.map((forecastS, i) => ({ ...vehicle(i + 1, 55.75, 37.6), forecastS }))} selectedTrId={3} />)
+    const [high, medium, selected] = elements.map((el) => Number(el.style.zIndex))
+    expect(high).toBeGreaterThan(medium)
+    expect(selected).toBeGreaterThan(high)
   })
 
   it('colors legs by delay and draws no problem segment without an alert', () => {

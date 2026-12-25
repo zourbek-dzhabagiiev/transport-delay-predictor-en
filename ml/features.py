@@ -26,7 +26,7 @@ WINDOW_S = 300
 IDLE_SPEED_KMH = 2
 MAX_OBSERVED_GAP_S = 30
 NS_PER_SECOND = 1_000_000_000
-METRES_PER_DEGREE = 111_320
+METERS_PER_DEGREE = 111_320
 EPOCH = datetime(1970, 1, 1)
 
 
@@ -88,7 +88,7 @@ def build_features(at_ns: int, samples: Iterable[TelemetrySample]) -> MotionFeat
 
 
 def distance_m(start, end) -> float:
-    return METRES_PER_DEGREE * hypot(
+    return METERS_PER_DEGREE * hypot(
         start.lat - end.lat, (start.lon - end.lon) * cos(radians(start.lat))
     )
 

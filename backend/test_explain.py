@@ -2,7 +2,7 @@ import unittest
 
 from backend.forecast import HistoryForecasts
 from ml import (
-    METRES_PER_DEGREE, NS_PER_SECOND, Fix, Stop, empty_explanation, explain, factors,
+    METERS_PER_DEGREE, NS_PER_SECOND, Fix, Stop, empty_explanation, explain, factors,
     parse_timestamp_ns,
 )
 
@@ -13,8 +13,8 @@ def at(seconds):
 
 STOPS = (
     Stop("1", at(100), 55.0, 37.0, "First"),
-    Stop("2", at(400), 55.0 + 1000 / METRES_PER_DEGREE, 37.0, "Second"),
-    Stop("3", at(700), 55.0 + 2000 / METRES_PER_DEGREE, 37.0, ""),
+    Stop("2", at(400), 55.0 + 1000 / METERS_PER_DEGREE, 37.0, "Second"),
+    Stop("3", at(700), 55.0 + 2000 / METERS_PER_DEGREE, 37.0, ""),
 )
 MODEL = {"selected": "median_regression", "regression": {
     "intercept": 100.0,

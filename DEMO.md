@@ -162,7 +162,7 @@ The mean signed error of the historical model is −30.50 s, and MAE on the 198 
 - Stream state and the live alert log are kept in memory and are lost when the API restarts.
 - In the alert log, "Pattern" is recorded at the moment the alert fired, while the card of a live alert shows the current state.
 - The route on the map joins the scheduled stops with straight lines and covers 20 minutes before and after the snapshot. Deviations on segments and on the chart are estimated from GPS.
-- The map background is a demo one (OpenStreetMap) and will not load offline. The invented stops do not match the real streets under them.
+- The map uses public OpenStreetMap tiles, meant for demos only, and will not load offline. The invented stops do not match the real streets under them.
 
 ## Conclusions
 
@@ -181,7 +181,7 @@ Backend and ML tests need the data from `python3 -m scripts.generate_data`. Expe
 python3 -B -m unittest backend.test_{alerts,api,explain,history,live,matching,ndtp,whatif} ml.test_{boundary,features,models,route}
 ```
 
-Frontend (31 tests, types, linter, build):
+Frontend (33 tests, types, linter, build):
 
 ```bash
 npm --prefix frontend test
@@ -235,4 +235,4 @@ On Debian and Ubuntu the first command needs the `python3.12-venv` package. With
 
 The commands print the MAE and Brier scores from the tables above. Training both regressions takes several minutes.
 
-The degradation check (source loss, empty snapshot, model failure) is described in [scripts/README.md](scripts/README.md#degradation-check-t10).
+The degradation check (source loss, empty snapshot, model failure) is described in [scripts/README.md](scripts/README.md#degradation-check).

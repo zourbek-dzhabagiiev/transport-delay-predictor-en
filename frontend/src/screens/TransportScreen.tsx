@@ -5,7 +5,7 @@ import { formatDelay } from '../lib/format'
 import { RiskBadge } from '../components/RiskBadge'
 import { SkeletonRows } from '../components/States'
 
-/** Screen 05: vehicle table. The data has no route or stop names, so rows are keyed by tr_id. */
+/** Screen 05: vehicle table. The data has no route numbers, so rows are keyed by tr_id. */
 export function TransportScreen() {
   const { snapshot } = useOutletContext<ShellContext>()
   if (snapshot.status === 'loading') return <SkeletonRows />

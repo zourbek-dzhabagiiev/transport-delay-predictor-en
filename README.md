@@ -32,7 +32,7 @@ The data in this repository is synthetic. Routes, stops and tracks are invented 
 - **ML** ([ml/](ml/), [scripts/](scripts/)). Features from telemetry (speed, idle time, GPS freshness, distance to the stop), GPS-to-stop matching, CatBoost against linear regression with model choice by cross-validation grouped by vehicle, delay probability, and the what-if recalculation. The model runs in plain Python from JSON, so CatBoost is not needed to run the project.
 - **Infrastructure.** One-command start with Docker Compose, nginx, an OpenAPI description, CI on GitHub Actions (Python 3.10 and 3.12, type checks, linter, tests and the frontend build), and a synthetic data generator.
 
-The project is about 2,800 lines of Python, 1,800 lines of TypeScript and 1,200 lines of tests: 57 Python tests and 31 frontend tests.
+The project is about 2,800 lines of Python, 1,800 lines of TypeScript and 1,200 lines of tests: 57 Python tests and 33 frontend tests.
 
 ## Run it with one command
 

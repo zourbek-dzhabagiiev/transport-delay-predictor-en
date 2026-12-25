@@ -33,7 +33,7 @@ INCIDENTS_PER_HOUR = 0.3
 FIRST_TR_ID = 7001
 FIRST_UNIT_ID = 500001
 FIRST_STOP_VISIT_ID = 9_000_000_000
-METRES_PER_DEGREE = 111_320
+METERS_PER_DEGREE = 111_320
 
 # The vehicle of the demo scenarios runs normally and then meets one scripted jam.
 DEMO_VEHICLE = str(FIRST_TR_ID)
@@ -41,7 +41,7 @@ DEMO_HALT = ("07:36", 270)
 DEMO_SLOW = ("07:36", "07:52", 1.8)
 
 ROUTES = (
-    # centre lat, centre lon, radius m, stop names
+    # center lat, center lon, radius m, stop names
     (43.709, -79.435, 1650, ("Birch Grove", "Art School", "Walnut Garden", "Post Office", "Forest Walk",
                              "Ice Rink", "Tram Loop", "Library", "Apple Orchard", "Fountain Square",
                              "Health Clinic", "Labor Veterans", "River Steps", "Observatory", "Windmill",
@@ -68,15 +68,15 @@ def at_time(date: str, clock: str) -> datetime:
     return datetime.fromisoformat(f"{date} {clock}:00")
 
 
-def metres(a: tuple, b: tuple) -> float:
-    north = (b[0] - a[0]) * METRES_PER_DEGREE
-    east = (b[1] - a[1]) * METRES_PER_DEGREE * cos(radians(a[0]))
+def meters(a: tuple, b: tuple) -> float:
+    north = (b[0] - a[0]) * METERS_PER_DEGREE
+    east = (b[1] - a[1]) * METERS_PER_DEGREE * cos(radians(a[0]))
     return (north * north + east * east) ** 0.5
 
 
 def offset(point: tuple, north_m: float, east_m: float) -> tuple:
-    return (point[0] + north_m / METRES_PER_DEGREE,
-            point[1] + east_m / (METRES_PER_DEGREE * cos(radians(point[0]))))
+    return (point[0] + north_m / METERS_PER_DEGREE,
+            point[1] + east_m / (METERS_PER_DEGREE * cos(radians(point[0]))))
 
 
 def build_routes(seed: int) -> list[dict]:
@@ -104,7 +104,7 @@ def planned_visits(route: dict, departure: datetime, last: datetime) -> list[tup
     while visits[-1][1] < last:
         previous = route["stops"][index]
         index = (index + 1) % len(route["stops"])
-        elapsed += metres(previous, route["stops"][index]) / route["plan_speeds"][index] * 3.6 + DWELL_S
+        elapsed += meters(previous, route["stops"][index]) / route["plan_speeds"][index] * 3.6 + DWELL_S
         if index == 1 and len(visits) > 1:
             elapsed += LAYOVER_S
         planned = departure + timedelta(seconds=round(elapsed / 60) * 60)
@@ -158,7 +158,7 @@ def drive(route: dict, zone: dict, visits: list, date: str, rng: Random, is_demo
             factor *= 0.9
         if is_demo and slow_from <= departure < slow_to:
             factor *= DEMO_SLOW[2]
-        travel = metres(position, target) / CRUISE_KMH * 3.6 * factor
+        travel = meters(position, target) / CRUISE_KMH * 3.6 * factor
         end = departure + timedelta(seconds=travel)
         if halts and halts[0][0] < end:
             _, duration = halts.pop(0)
@@ -191,7 +191,7 @@ def telemetry(pieces: list, until: datetime, rng: Random):
             yield moment, None
         else:
             point = offset(point, rng.gauss(0, 4), rng.gauss(0, 4))
-            length = metres(a, b)
+            length = meters(a, b)
             speed = length / duration * 3.6 * rng.uniform(0.85, 1.15) if length else 0.0
             north, east = (b[0] - a[0]), (b[1] - a[1]) * cos(radians(a[0]))
             heading = degrees(atan2(east, north)) % 360 if length else 0.0

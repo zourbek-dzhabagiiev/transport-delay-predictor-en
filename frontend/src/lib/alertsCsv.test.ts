@@ -15,6 +15,9 @@ describe('alertsCsv', () => {
   it('exports a negative forecast as a plain number', () => {
     expect(alertsCsv([{ ...row, forecastS: -20 }])).toContain(',"-20",')
   })
+  it('rounds the forecast to whole seconds', () => {
+    expect(alertsCsv([{ ...row, forecastS: 297.47661200000096 }])).toContain(',"297",')
+  })
   it('still escapes a text value that starts with a minus', () => {
     expect(alertsCsv([{ ...row, targetAddress: '-1+1' }])).toContain(`,"'-1+1"`)
   })

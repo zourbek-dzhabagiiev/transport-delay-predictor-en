@@ -7,7 +7,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 
 maplibregl.setWorkerUrl(workerUrl)
 import type { RiskLevel, Vehicle } from '../../types/domain'
-import { classifyRisk, riskOf } from '../../lib/risk'
+import { classifyRisk, RISK_ORDER, riskOf } from '../../lib/risk'
 import { isPosition } from '../../lib/geo'
 import { formatDeltaLabel } from './labels'
 
@@ -74,6 +74,7 @@ function createVehicleMarker(id: number, onSelect: () => ((id: number) => void) 
       el.classList.add('map-marker')
       el.classList.toggle('map-marker--selected', selected)
       el.style.setProperty('--marker-color', RISK_COLOR[riskOf(v)])
+      el.style.zIndex = String(selected ? 6 : 5 - RISK_ORDER[riskOf(v)])
       el.setAttribute('aria-label', `Vehicle ${v.trId}`)
       arrow.style.transform = `rotate(${v.heading ?? 0}deg)`
       label.textContent = formatDeltaLabel(v)

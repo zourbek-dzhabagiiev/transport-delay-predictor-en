@@ -1,7 +1,7 @@
 import unittest
 
 from ml.features import (
-    METRES_PER_DEGREE, MotionFeatures, TelemetrySample, build_features, parse_timestamp_ns,
+    METERS_PER_DEGREE, MotionFeatures, TelemetrySample, build_features, parse_timestamp_ns,
     segment_features,
 )
 from ml.matching import Stop
