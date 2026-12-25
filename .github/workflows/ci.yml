@@ -1,4 +1,4 @@
-# Проверки при каждом push и pull request: тесты Python и CSV; типы, линтер, тесты (включая тесты безопасности), сборка, npm audit.
+# Checks on every push and pull request: Python tests and CSV; types, linter, tests (including security tests), build, npm audit.
 name: CI
 on:
   push:

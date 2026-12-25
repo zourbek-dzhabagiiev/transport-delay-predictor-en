@@ -1,5 +1,5 @@
-# Две цели: api (backend + ml, только стандартная библиотека Python) и web (сборка фронтенда за nginx).
-# Данные в образ api попадают синтетические: он создаёт их при сборке (scripts/generate_data.py).
+# Two targets: api (backend + ml, Python standard library only) and web (the frontend build behind nginx).
+# The api image holds synthetic data, which it generates during the build (scripts/generate_data.py).
 
 FROM python:3.12-slim AS api
 WORKDIR /app

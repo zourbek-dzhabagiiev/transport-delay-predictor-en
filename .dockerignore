@@ -1,4 +1,4 @@
-# Разрешительный список: всё остальное (датасет, .git, служебные файлы) в контекст сборки не попадает.
+# Allowlist: everything else (datasets, .git, tooling files) stays out of the build context.
 *
 !backend
 !ml

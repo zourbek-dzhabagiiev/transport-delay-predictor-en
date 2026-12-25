@@ -1,11 +1,11 @@
-## Что сделано
-<!-- Коротко: что и зачем -->
+## What changed
+<!-- Briefly: what and why -->
 
-## Как проверить
-<!-- Шаги или адрес экрана -->
+## How to check
+<!-- Steps or screen address -->
 
-## Чек-лист
-- [ ] `npm run typecheck`, `npm run lint`, `npm test` проходят
-- [ ] Новые поля данных отражены в `src/types/domain.ts` и `docs/api-contract.md`
-- [ ] Нет `innerHTML`, `dangerouslySetInnerHTML`, секретов и ключей в коде
-- [ ] Комментарии к неочевидной логике на русском
+## Checklist
+- [ ] `npm run typecheck`, `npm run lint`, `npm test` pass
+- [ ] New data fields are reflected in `src/types/domain.ts` and `docs/api-contract.md`
+- [ ] No `innerHTML`, `dangerouslySetInnerHTML`, secrets or keys in the code
+- [ ] Comments on non-obvious logic are in English

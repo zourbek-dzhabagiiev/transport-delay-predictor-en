@@ -1,4 +1,4 @@
-# Запуск: docker compose up --build. Карта: http://127.0.0.1:8080
+# Run: docker compose up --build. Map: http://127.0.0.1:8080
 name: transport-delay
 
 services:
