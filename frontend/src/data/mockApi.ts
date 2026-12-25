@@ -32,7 +32,9 @@ export const mockApi: DispatcherApi = {
       connection: 'online',
       source: 'emulator',
       lastUpdateAt: mockSnapshot.snapshotT,
-      maeS: 75,
-      baselineMaeS: 93,
+      maeS: 56.94,
+      baselineMaeS: 98.94,
+      maeScope: 'offline',
+      maeSplit: 'test',
     }),
 }

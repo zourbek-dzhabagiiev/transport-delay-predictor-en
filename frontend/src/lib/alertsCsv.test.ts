@@ -12,4 +12,10 @@ describe('alertsCsv', () => {
   it('escapes values that a spreadsheet would read as a formula', () => {
     expect(alertsCsv([{ ...row, targetAddress: '=1+1' }])).toContain(`,"'=1+1"`)
   })
+  it('exports a negative forecast as a plain number', () => {
+    expect(alertsCsv([{ ...row, forecastS: -20 }])).toContain(',"-20",')
+  })
+  it('still escapes a text value that starts with a minus', () => {
+    expect(alertsCsv([{ ...row, targetAddress: '-1+1' }])).toContain(`,"'-1+1"`)
+  })
 })

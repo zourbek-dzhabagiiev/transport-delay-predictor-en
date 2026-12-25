@@ -17,7 +17,7 @@ export function DeviationChart({ history, forecastS }: { history: DevPoint[]; fo
   return (
     <figure className="chart">
       <figcaption className="caption">Delay, s (GPS actual and forecast)</figcaption>
-      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Delay: ${last.devS} s at the last stop by GPS${forecastS === null ? '' : `, forecast ${forecastS} s`}`}>
+      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Delay: ${Math.round(last.devS)} s at the last stop by GPS${forecastS === null ? '' : `, forecast ${Math.round(forecastS)} s`}`}>
         <line x1="0" x2={w} y1={y(0)} y2={y(0)} stroke="var(--hairline)" />
         <polyline points={line} fill="none" stroke="var(--ink)" strokeWidth="2" />
         {forecastS !== null && (
