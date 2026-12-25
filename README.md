@@ -2,6 +2,8 @@
 
 A dispatcher dashboard that shows which bus or tram will be late to a stop 10 to 15 minutes from now, while there is still time to do something about it. Each forecast comes with a probability of delay, a plain-language reason ("standing still", "low speed", "growing delay") and the segment of the route where the problem is.
 
+**Live demo:** https://zourbek-dzhabagiiev.github.io/transport-delay-predictor-en/ (recorded backend answers on synthetic data; the emulator and What if need a local run).
+
 It is built for dispatchers at a city transit operator: someone who watches dozens of vehicles at once and needs to see a growing delay early.
 
 This is a learning project, and I built all of it myself: the design, frontend, backend, model and Docker packaging. The full data path works end to end: tracker packets come in, get matched to the timetable, produce a forecast, and reach the API, the map and the alerts.
@@ -89,7 +91,7 @@ The synthetic numbers say nothing about quality on real data. The generator deci
 
 **Is an MAE of 56.94 s on synthetic data good?** It tells you nothing about real-world quality. It only shows the pipeline works.
 
-**Can I see it without installing Docker?** There is no hosted version because it needs a running backend. The project starts with one command, and I can demo it live on a call.
+**Can I see it without installing Docker?** Yes, [the demo on GitHub Pages](https://zourbek-dzhabagiiev.github.io/transport-delay-predictor-en/): map, vehicle cards, alerts and replay of the recording. No backend runs there, so the emulator and What if need the project running, and I can demo it live on a call.
 
 **What would you do next with a real customer?** Train on their data and test on other days and routes, keep state in a database, measure the false-alert rate and tune thresholds, and add authentication. The current limits are listed below.
 
