@@ -1,5 +1,5 @@
 import { classifyRisk } from './risk'
-import { formatDelay } from './format'
+import { formatDelay, formatDelayShort } from './format'
 
 describe('classifyRisk', () => {
   it('делит задержку по порогам из README', () => {
@@ -23,5 +23,15 @@ describe('formatDelay', () => {
     expect(formatDelay(-80)).toBe('−1 мин 20 с')
     expect(formatDelay(0)).toBe('0 с')
     expect(formatDelay(120)).toBe('+2 мин')
+  })
+})
+
+describe('округление около нуля', () => {
+  it('не ставит знак, если на экране остаётся ноль', () => {
+    expect(formatDelay(-0.16)).toBe('0 с')
+    expect(formatDelay(0.4)).toBe('0 с')
+    expect(formatDelayShort(-29)).toBe('0 мин')
+    expect(formatDelayShort(29)).toBe('0 мин')
+    expect(formatDelayShort(-30)).toBe('−1 мин')
   })
 })
