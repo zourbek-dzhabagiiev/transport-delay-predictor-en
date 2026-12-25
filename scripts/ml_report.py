@@ -117,6 +117,18 @@ def main() -> None:
     late = sum(delay > DELAY_THRESHOLD_S for _, delay in test)
     print(f"\nalerts: {len(alerts)}, of them delayed: {sum(alerts)}, delayed points: {late}")
 
+    print("\nalert if forecast > s | alerts | false | precision | recall")
+    for threshold in (150, 120, 90, 60, 30):
+        fired = [delay > DELAY_THRESHOLD_S for _, delay, forecast in rows if forecast > threshold]
+        print(f"{threshold} | {len(fired)} | {len(fired) - sum(fired)} | {mean(fired):.0%} | {sum(fired) / late:.0%}")
+    naive = [delay > DELAY_THRESHOLD_S for row, delay in test if float(row["cur_dev_s"]) > DELAY_THRESHOLD_S]
+    print(f"cur_dev_s > {DELAY_THRESHOLD_S}: {len(naive)} alerts, "
+          f"precision {mean(naive):.0%}, recall {sum(naive) / late:.0%}")
+    missed = [(row, delay) for row, delay, forecast in rows
+              if delay > DELAY_THRESHOLD_S and forecast <= DELAY_THRESHOLD_S]
+    grew = sum(delay - float(row["cur_dev_s"]) > 60 for row, delay in missed)
+    print(f"missed: {len(missed)}, of them delay grew by more than 60 s after T: {grew}")
+
 
 if __name__ == "__main__":
     main()

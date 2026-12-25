@@ -119,6 +119,35 @@ In the 120 to 180 range the table understates the risk: it says 54% and 77% were
 
 An alert fires when the forecast is over 120 s and the probability is 50% or more. On `test` that happens 92 times and 81 of those are confirmed (88%). There are 198 delayed points in total, so the alert caught 41% of them in advance.
 
+### Why the alert catches less than half of the delays
+
+88% and 41% answer different questions: can an alert be trusted, and how many of the delays did the dispatcher hear about in advance.
+
+- The model is trained to reduce mean absolute error, so it predicts the "middle" outcome. A forecast above 120 s appears when a delay is already more likely than not, which gives few false alarms and many misses.
+- In 98 of the 117 missed delays, the delay grew by more than 60 s after `T`. A random halt that has not started yet is not in the telemetry.
+
+Lowering the forecast threshold catches more delays at the cost of false alarms. A delay still means more than 120 s.
+
+| Alert if the forecast exceeds | Alerts | False | Confirmed | Delays caught |
+| --- | ---: | ---: | ---: | ---: |
+| 150 s | 61 | 0 | 100% | 31% |
+| **120 s (current)** | 92 | 11 | 88% | 41% |
+| 90 s | 170 | 56 | 67% | 58% |
+| 60 s | 297 | 161 | 46% | 69% |
+| 30 s | 430 | 266 | 38% | 83% |
+
+The threshold here applies to the forecast alone: below 120 s the probability table gives less than 50%, so under the current probability condition such an alert would not fire.
+
+The simple rule "already more than 120 s late" raises 191 alerts, 48% of them are confirmed and it catches 46% of the delays. The model with a 90 s threshold does better on both.
+
+The table is computed on `test` for illustration. The threshold has to be chosen on `train`, otherwise the estimate comes out too optimistic. The right value depends on what costs more, an unnecessary check or a missed delay.
+
+Other things to try, none of them tested:
+
+- two levels: "keep an eye on it" from 60 to 90 s and an alert from 120 s;
+- features about other vehicles on the path ahead, which may help with congestion but not with random halts;
+- a separate model for the probability of a delay instead of the five-range table.
+
 ## Where the model goes wrong
 
 ![Forecast against actual delay on test: near zero the points sit on the diagonal, at large delays the forecast is well below the actual value](img/test-forecast.svg)
