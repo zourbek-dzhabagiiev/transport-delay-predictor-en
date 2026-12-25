@@ -57,7 +57,7 @@ describe('MapView', () => {
   it('keeps the overview clear of the legend on a wide map', () => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(742)
     render(<MapView vehicles={[vehicle(1, 55.75, 37.6)]} />)
-    expect(fits).toEqual([{ top: 60, bottom: 60, left: 60, right: 240 }])
+    expect(fits).toEqual([{ top: 40, bottom: 40, left: 60, right: 270 }])
   })
 
   it('colors legs by delay and draws no problem segment without an alert', () => {

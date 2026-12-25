@@ -202,8 +202,9 @@ export default function MapView({ vehicles, selectedTrId, onSelect, dimmed }: Pr
           lastFocus.current = focusId
         } else if (!bounds.isEmpty()) {
           // the legend sits on the right of the overview map, so wide maps keep that side free
-          const right = !dimmed && (container.current?.clientWidth ?? 0) > 600 ? 240 : 60
-          map.fitBounds(bounds, { padding: { top: 60, bottom: 60, left: 60, right }, maxZoom: 12, duration: 0 })
+          const withLegend = !dimmed && (container.current?.clientWidth ?? 0) > 600
+          const padding = withLegend ? { top: 40, bottom: 40, left: 60, right: 270 } : 60
+          map.fitBounds(bounds, { padding, maxZoom: 12, duration: 0 })
           if (focusId === null) lastFocus.current = focusId
         }
       }
