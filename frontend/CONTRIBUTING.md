@@ -1,24 +1,24 @@
-# Как работать в команде
+# How to work as a team
 
-## Ветки и коммиты
-- `main` всегда рабочая. Новая работа идёт в ветке `feature/<коротко>` или `fix/<коротко>`, затем Pull Request в `main`.
-- Один PR = одна задача. Заполните шаблон PR. CI (GitHub Actions) должен быть зелёным.
-- Коммиты короткие и по делу: «Добавить фильтр по маршруту в алертах».
+## Branches and commits
+- `main` always works. New work goes in a `feature/<short-name>` or `fix/<short-name>` branch, then a Pull Request into `main`.
+- One PR = one task. Fill in the PR template. CI (GitHub Actions) must be green.
+- Keep commits short and to the point: "Add a route filter to alerts".
 
-## Перед коммитом
+## Before you commit
 ```bash
 npm run typecheck && npm run lint && npm test
-npm run security      # если трогали данные, зависимости или карту
+npm run security      # if you touched data, dependencies or the map
 ```
 
-## Правила кода
-- Данные экраны получают только через `src/data` (интерфейс `DispatcherApi`). Не вызывайте `fetch` в компонентах.
-- Новые поля данных сначала описываются в `src/types/domain.ts` и `docs/api-contract.md`, потом в мок-скрипте `scripts/build_mock_data.py`.
-- Стили: классы в `src/styles/*.css`, значения только из `tokens.css`. Имена компонентов совпадают с Figma.
-- Комментарии на русском и только там, где логика неочевидна («почему», а не «что»).
-- Безопасность: нет `innerHTML`/`dangerouslySetInnerHTML`/`eval`, нет секретов в коде, переменные `VITE_*` публичны. Подробнее: `docs/security.md`.
-- Доступность: интерактивные элементы это `<button>` или `<a>`, у иконок-кнопок есть `aria-label`, риск не только цветом.
+## Code rules
+- Screens get data only through `src/data` (the `DispatcherApi` interface). Do not call `fetch` in components.
+- Describe new data fields first in `src/types/domain.ts` and `docs/api-contract.md`, then in the mock script `scripts/build_mock_data.py`.
+- Styles: classes in `src/styles/*.css`, values only from `tokens.css`. Component names match Figma.
+- Write comments in English, and only where the logic is not obvious ("why", not "what").
+- Security: no `innerHTML`/`dangerouslySetInnerHTML`/`eval`, no secrets in code, `VITE_*` variables are public. See `docs/security.md`.
+- Accessibility: interactive elements are `<button>` or `<a>`, icon buttons have an `aria-label`, risk is not shown by color alone.
 
-## Кто за что отвечает
-Фронтенд: этот репозиторий. Backend и ML-модуль: отдельные части команды, общий контракт в `docs/api-contract.md`.
-Меняете контракт, предупредите остальных.
+## Who owns what
+Frontend: this directory. Backend and the ML module: separate parts of the team, with the shared contract in `docs/api-contract.md`.
+If you change the contract, tell the others.

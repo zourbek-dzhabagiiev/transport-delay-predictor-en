@@ -1,101 +1,101 @@
-# Контракт данных (frontend ↔ backend ↔ ML)
+# Data contract (frontend ↔ backend ↔ ML)
 
-Фронтенд читает данные через интерфейс `DispatcherApi` в `src/data/api.ts`. Типы: `src/types/domain.ts`.
-По умолчанию работает исторический HTTP API. `VITE_API_MODE=mock` включает автономное демо (см. `.env.example`).
+The frontend reads data through the `DispatcherApi` interface in `src/data/api.ts`. Types: `src/types/domain.ts`.
+The history HTTP API is the default. `VITE_API_MODE=mock` turns on the standalone demo (see `.env.example`).
 
-Время везде строкой `YYYY-MM-DD HH:MM:SS`, задержки в секундах (`+` опоздание, `−` опережение).
-Ответы должны быть JSON, `Content-Type: application/json`.
+Times are always strings `YYYY-MM-DD HH:MM:SS`, delays are in seconds (`+` late, `−` early).
+Responses must be JSON, `Content-Type: application/json`.
 
-| Метод | Ответ | Кому нужен |
+| Method | Response | Used by |
 |---|---|---|
-| `GET /api/v1/snapshot` | `Snapshot`: `snapshotT`, `isMock`, `vehicles[]` | карта, список ТС, KPI, карточка инцидента |
-| `GET /api/v1/alerts` | `AlertRecord[]` | журнал и уведомления |
-| `GET /api/v1/status` | `SystemStatus`: `connection`, `source`, `lastUpdateAt`, `maeS`, `baselineMaeS` | шапка, баннеры, KPI «Ошибка прогноза» |
-| `GET /api/v1/what-if` | `WhatIf`: прогноз при изменённых наблюдениях | раздел «Сценарии» |
+| `GET /api/v1/snapshot` | `Snapshot`: `snapshotT`, `isMock`, `vehicles[]` | map, vehicle list, KPIs, incident card |
+| `GET /api/v1/alerts` | `AlertRecord[]` | log and notifications |
+| `GET /api/v1/status` | `SystemStatus`: `connection`, `source`, `lastUpdateAt`, `maeS`, `baselineMaeS` | header, banners, "Forecast error, MAE" KPI |
+| `GET /api/v1/what-if` | `WhatIf`: forecast for changed observations | "Scenarios" screen |
 
-## Исторический HTTP API (T06)
+## Historical HTTP API (T06)
 
-Все три метода принимают необязательный параметр `at` на шкале данных. Он выбирает срез только для текущего запроса. Без параметра используется заданное при запуске время или первая прогнозная точка. Неверное значение `at` даёт HTTP 400 с полем `error`. Команды запуска и проверки приведены в [инструкции к скриптам](../../scripts/README.md#http-api-истории).
+All three methods accept an optional `at` parameter on the dataset scale. It picks the snapshot for the current request only. Without it, the time set at startup or the first forecast point is used. An invalid `at` value gives HTTP 400 with an `error` field. Commands to run and check are in the [scripts README](../../scripts/README.md#history-http-api).
 
-- В `snapshot` поле `snapshotT` равно выбранному времени, а `isMock` равно `false`. Для каждого ТС с доступной телеметрией позиция берётся из последнего пакета с `event_time ≤ snapshotT`. `lastFixAt` содержит время последнего валидного GPS-пакета и может включать доли секунды.
-- Начиная с T07 `nextReplayT` содержит ближайшее время прогнозной точки строго позже `snapshotT`, или `null` в конце записи. Плеер запрашивает этот срез и статус на возвращённый `snapshotT`; открытие карточки не меняет время записи.
-- Прогноз доступен в точном совпадении `(trId, snapshotT)` с точкой из `validate/points.csv`. Тогда `pointT` равно `snapshotT`, `target` содержит плановую остановку, а `horizonS` — число секунд до неё в интервале `(600, 900]`. Для остальных ТС `pointT`, `curDevS`, `forecastS`, `target` и `horizonS` равны `null`. Прогноз `0` означает прибытие по графику.
-- `probability` — оценка вероятности задержки на целевой остановке строго свыше 120 с, число от 0 до 1. При отсутствии прогнозной точки значение равно `null`. [Метод оценки](../../scripts/README.md#вероятность-задержки-свыше-120-секунд).
-- `devHistory` и `route` описаны в разделе «Маршрут и отклонение». Поля объяснения описаны в разделе «Объяснение алерта».
-- В `status` значения `maeS` и `baselineMaeS` подписаны полями `maeScope: "offline"`, `maeSplit: "test"` и `maeSampleCount: 353`. Базовый прогноз использует `cur_dev_s`. `lastUpdateAt` совпадает со временем выбранного среза.
+- In `snapshot`, `snapshotT` equals the chosen time and `isMock` is `false`. For each vehicle with telemetry, the position comes from the last packet with `event_time ≤ snapshotT`. `lastFixAt` holds the time of the last valid GPS packet and may include fractions of a second.
+- Since T07, `nextReplayT` holds the nearest forecast point time strictly after `snapshotT`, or `null` at the end of the recording. The player requests that snapshot and the status for the returned `snapshotT`; opening a card does not change the recording time.
+- A forecast is available when `(trId, snapshotT)` exactly matches a point in `validate/points.csv`. Then `pointT` equals `snapshotT`, `target` holds the scheduled stop, and `horizonS` is the number of seconds to it, in the interval `(600, 900]`. For other vehicles `pointT`, `curDevS`, `forecastS`, `target` and `horizonS` are `null`. A forecast of `0` means arrival on schedule.
+- `probability` estimates the probability that the delay at the target stop is strictly over 120 s, a number from 0 to 1. Without a forecast point it is `null`. [How it is estimated](../../scripts/README.md#probability-of-a-delay-over-120-seconds).
+- `devHistory` and `route` are described in "Route and deviation". The explanation fields are described in "Alert explanation".
+- In `status`, the `maeS` and `baselineMaeS` values are labeled by `maeScope: "offline"`, `maeSplit: "test"` and `maeSampleCount: 724`. The baseline uses `cur_dev_s`. `lastUpdateAt` matches the time of the chosen snapshot.
 
-### Алерты (T09)
+### Alerts (T09)
 
-Правило для исторического демо: прогноз `forecastS > 120` и вероятность события `target_delay_s > 120` не ниже 50%. Нужна телеметрия ТС на момент прогноза. Пороги выбраны для учебного сценария; качество правила для эксплуатации не оценивалось.
+The rule for the history demo: forecast `forecastS > 120` and probability of the event `target_delay_s > 120` of at least 50%. The vehicle's telemetry at the forecast moment is required. The thresholds were chosen for a learning scenario; the quality of the rule for real operation has not been assessed.
 
-В журнал попадает первый подходящий прогноз для каждой комбинации ТС, ID остановки и времени планового прибытия. Из них строится стабильный `id`. Запись хранит `trId`, время срабатывания `t`, `targetAddress`, `curDevS`, `forecastS` и `pattern` (первый из `patterns` на момент срабатывания или пустая строка). Ответ содержит записи с `t ≤ at`, начиная с новых. Поле `active` истинно до планового прибытия; после него запись остаётся в истории. Чтение журнала не создаёт событий.
+The log gets the first matching forecast for each combination of vehicle, stop ID and planned arrival time. A stable `id` is built from these. A record holds `trId`, the trigger time `t`, `targetAddress`, `curDevS`, `forecastS` and `pattern` (the first of `patterns` at the trigger moment, or an empty string). The response contains records with `t ≤ at`, newest first. `active` is true until the planned arrival; after that the record stays in history. Reading the log creates no events.
 
-Фронтенд запрашивает журнал на время принятого среза. Алерт с временем текущего среза может открыть уведомление; ссылки из уведомления и журнала открывают карточку на момент срабатывания, сохраняя ход общих часов записи.
+The frontend requests the log for the time of the accepted snapshot. An alert with the current snapshot's time may open a notification; links from the notification and the log open the card at the trigger moment while the shared recording clock keeps going.
 
-### Деградация (T10)
+### Degradation (T10)
 
-- Пустой срез успешно возвращает HTTP 200 и `vehicles: []`. Время и возможность перейти к следующему срезу передаются обычным способом.
-- Если при запуске не удалось загрузить модели или вычислить прогнозы по точкам записи, `status.connection` равен `modelDown`. В срезе остаются телеметрия, `pointT` и наблюдаемое `curDevS` в известных точках. `forecastS`, `probability`, `target` и `horizonS` равны `null`; журнал API пуст. Модели загружаются при запуске, поэтому для восстановления прогноза нужен перезапуск backend с рабочими файлами.
-- Если запрос среза или статуса не удался, фронтенд сохраняет последний принятый срез вместе с его временем и скрывает прогноз и его риск. «Повторить» запрашивает тот же срез, на котором возникла ошибка.
+- An empty snapshot returns HTTP 200 and `vehicles: []`. The time and the ability to go to the next snapshot are passed as usual.
+- If the models could not be loaded at startup or forecasts for the recording points could not be computed, `status.connection` is `modelDown`. The snapshot keeps telemetry, `pointT` and the observed `curDevS` at known points. `forecastS`, `probability`, `target` and `horizonS` are `null`; the API log is empty. Models load at startup, so restoring the forecast needs a backend restart with working files.
+- If a snapshot or status request fails, the frontend keeps the last accepted snapshot with its time and hides the forecast and its risk. "Try again" requests the same snapshot on which the error occurred.
 
-### Объяснение алерта (T14)
+### Alert explanation (T14)
 
-Заполняется в обоих источниках, только если прогноз проходит правило алерта. Иначе, а также без модели, массивы пустые, остальные поля `null`. Используются пакеты с `event_time ≤ pointT` и плановое расписание.
+Filled in for both sources, only if the forecast passes the alert rule. Otherwise, and without a model, the arrays are empty and the other fields are `null`. It uses packets with `event_time ≤ pointT` and the planned timetable.
 
-- `patterns`: «Остановка не пройдена по плану» (проход не отмечен, плановое время прошло не меньше 120 с назад), «Отставание растёт» (рост не меньше 60 с между соседними пройденными остановками из последних пяти), «Стоянка» (не меньше 60 с за 5 минут), «Низкая скорость» (в среднем не выше 8 км/ч за 5 минут).
-- `reason`: те же наблюдения с числами. Это не установленная причина задержки.
-- `problemSegment` и `problemPath`: пара остановок с наибольшим ростом отставания и GPS-трек между ними. Если роста нет, но остановка не пройдена, это отрезок от последней пройденной до неё (прямая). Иначе `null`.
-- `factors`: `{label, effectS}`. Вклад входа равен изменению прогноза по сравнению с тем, где этот вход заменён типичным значением. Вклады меньше 5 с, горизонт и совместное влияние входов собраны в последней строке, поэтому сумма равна округлённому `forecastS`.
-- `recommendation`: возможное действие диспетчера по фиксированному правилу. Оно никуда не отправляется.
+- `patterns`: "Planned stop not passed" (no pass recorded and the planned time was at least 120 s ago), "Growing delay" (growth of at least 60 s between neighboring passed stops among the last five), "Standing still" (at least 60 s out of 5 minutes), "Low speed" (no more than 8 km/h on average over 5 minutes).
+- `reason`: the same observations with numbers. It is not an established cause of the delay.
+- `problemSegment` and `problemPath`: the pair of stops with the largest growth in delay and the GPS track between them. If there is no growth but a stop was not passed, it is the stretch from the last passed stop to it (a straight line). Otherwise `null`.
+- `factors`: `{label, effectS}`. The contribution of an input is the change in the forecast compared with replacing that input with a typical value. Contributions under 5 s, the horizon and the combined effect of the inputs are gathered in the last line, so the sum equals the rounded `forecastS`.
+- `recommendation`: a possible dispatcher action from a fixed rule. It is not sent anywhere.
 
-Проходы остановок для объяснения определяются по GPS (радиус 50 м в истории, радиус живой модели в потоке). Историческая модель берёт `cur_dev_s` из данных, поэтому оно может расходиться с отклонениями по GPS в `reason`.
+Stop passes for the explanation are detected from GPS (a 50 m radius in history, the live model's radius in the stream). The historical model takes `cur_dev_s` from the data, so it may differ from the GPS deviations in `reason`.
 
-### Маршрут и отклонение (T20)
+### Route and deviation (T20)
 
-Заполняется в обоих источниках и не зависит от модели. Используются плановое расписание и GPS-пакеты с `event_time ≤` момента среза (`snapshotT` в истории, `pointT` в потоке).
+Filled in for both sources and independent of the model. It uses the planned timetable and GPS packets with `event_time ≤` the snapshot moment (`snapshotT` in history, `pointT` in the stream).
 
-- `route`: плановые остановки ТС от 20 минут до и 20 минут после момента среза, по порядку расписания: `{lat, lon, address, delayS?, forecast?}`. Адрес может быть пустой строкой. Между остановками это прямые, а не геометрия дорог.
-- `delayS` относится к участку, который заканчивается этой остановкой. Без `forecast` это отклонение по GPS в момент прохождения. С `forecast: true` это прогноз `forecastS`: такие участки идут от последней пройденной остановки до целевой. Модель прогнозирует только целевую остановку, отдельных оценок для промежуточных нет. Нет поля: задержка участка неизвестна.
-- `devHistory`: `{t, devS}` для остановок, пройденных по GPS за 30 минут. `t` это время прохождения. Проходы, которые расходятся с порядком расписания (совпадение из другого захода), не показываются. В истории `curDevS` берётся из датасета и может расходиться с последней точкой `devHistory`.
+- `route`: the vehicle's scheduled stops from 20 minutes before to 20 minutes after the snapshot moment, in timetable order: `{lat, lon, address, delayS?, forecast?}`. The address may be an empty string. Stops are joined by straight lines, not road geometry.
+- `delayS` refers to the segment that ends at this stop. Without `forecast` it is the GPS deviation at the moment of passing. With `forecast: true` it is the forecast `forecastS`: such segments run from the last passed stop to the target stop. The model forecasts only the target stop, with no separate estimates for the ones in between. No field: the segment delay is unknown.
+- `devHistory`: `{t, devS}` for stops passed according to GPS in the last 30 minutes. `t` is the passing time. Passes that contradict the timetable order (a match from another visit) are not shown. In history `curDevS` comes from the dataset and may differ from the last `devHistory` point.
 
-## Живой источник (T13)
+## Live source (T13)
 
-Все три метода принимают `source=history` (по умолчанию) или `source=emulator`. С `emulator` параметр `at` недопустим (HTTP 400): отдаётся только текущее состояние потока.
+All three methods accept `source=history` (default) or `source=emulator`. With `emulator`, the `at` parameter is not allowed (HTTP 400): only the current stream state is returned.
 
-- `snapshotT` равно самому позднему `event_time` среди устройств, пустая строка до первого пакета. `nextReplayT` равно `null`.
-- У каждого ТС свой `pointT`, время его последнего пакета. Прогноз считается только по пакетам с `event_time ≤ pointT` и плану.
-- `liveStatus`: `ready`, `stale_gps`, `no_passed_stop`, `no_target` или `no_signal` (нет пакетов больше 120 с по часам сервера).
-- `status.connection` равен `offline`, пока пакетов нет или все устройства молчат.
-- `id` алертов начинается с `live:`. Фронтенд опрашивает три метода раз в 2 с, ссылка из алерта открывает текущее состояние ТС.
+- `snapshotT` is the latest `event_time` among devices, an empty string before the first packet. `nextReplayT` is `null`.
+- Each vehicle has its own `pointT`, the time of its last packet. The forecast uses only packets with `event_time ≤ pointT` and the plan.
+- `liveStatus`: `ready`, `stale_gps`, `no_passed_stop`, `no_target` or `no_signal` (no packets for more than 120 s by the server clock).
+- `status.connection` is `offline` while there are no packets or all devices are silent.
+- Alert `id` starts with `live:`. The frontend polls the three methods every 2 s; a link from an alert opens the current state of the vehicle.
 
-## Что если (T24)
+## What if (T24)
 
-`GET /api/v1/what-if?trId=7001&curDevS=0&meanSpeedKmh=25&idleS=0` пересчитывает прогноз одного ТС той же моделью при заменённых наблюдениях. Обязателен только `trId`. `source` и `at` работают так же, как у `snapshot`.
+`GET /api/v1/what-if?trId=7001&curDevS=0&meanSpeedKmh=25&idleS=0` recalculates one vehicle's forecast with the same model and replaced observations. Only `trId` is required. `source` and `at` work as in `snapshot`.
 
-| Параметр | Что заменяет | Диапазон |
+| Parameter | What it replaces | Range |
 | --- | --- | --- |
-| `curDevS` | отклонение на последней остановке, с | −3600…3600 |
-| `meanSpeedKmh` | средняя скорость за 5 минут, км/ч | 0…120 |
-| `idleS` | стоянка за 5 минут, с | 0…300 |
+| `curDevS` | deviation at the last stop, s | −3600…3600 |
+| `meanSpeedKmh` | average speed over 5 minutes, km/h | 0…120 |
+| `idleS` | idle time over 5 minutes, s | 0…300 |
 
-Ответ: `{trId, pointT, target, inputs, base, changed}`. `inputs` это наблюдаемые значения трёх входов, `base` прогноз по ним (`{forecastS, probability}`, совпадает со `snapshot`), `changed` прогноз после замены. Без прогноза (неизвестное ТС, нет прогнозной точки, устройство молчит, модель не загружена) всё, кроме `trId`, равно `null`, статус 200. Значение вне диапазона или неизвестный параметр дают HTTP 400.
+Response: `{trId, pointT, target, inputs, base, changed}`. `inputs` are the observed values of the three inputs, `base` is the forecast from them (`{forecastS, probability}`, the same as in `snapshot`), `changed` is the forecast after replacement. Without a forecast (unknown vehicle, no forecast point, silent device, model not loaded) everything except `trId` is `null`, with status 200. A value out of range or an unknown parameter gives HTTP 400.
 
-Допущения:
+Assumptions:
 
-- Это оценка «что предсказала бы модель при таких наблюдениях», а не измеренный эффект действия. Причинных связей модель не знает.
-- Незаданные входы остаются как есть, хотя в жизни скорость, стоянка и отклонение связаны. Возможны сочетания, которых не было в обучающих данных.
-- Отклонение задаёт положение ТС на плановом пути, поэтому вместе с `curDevS` заново считаются признаки участка. В потоке на ту же величину сдвигается медиана отклонений. Давность прохода и просрочка остановки не меняются.
-- Модель ступенчатая: небольшое изменение может не сдвинуть прогноз или сдвинуть его в неожиданную сторону. Средняя ошибка самого прогноза приведена в `status.maeS`, разницу меньше неё не стоит считать значимой.
-- Резервное ТС, новый интервал и объезд через входы модели не выражаются, поэтому их эффект не оценивается.
+- This estimates "what the model would predict with these observations", not the measured effect of an action. The model knows no causal links.
+- Inputs you do not set stay as they are, although in reality speed, idle time and deviation are linked. Combinations absent from the training data are possible.
+- The deviation sets the vehicle's position on the planned path, so leg features are recalculated along with `curDevS`. In the stream the median deviation shifts by the same amount. The age of the pass and the stop's overdue time do not change.
+- The model is stepwise: a small change may not move the forecast, or may move it in an unexpected direction. The mean error of the forecast itself is in `status.maeS`; a difference smaller than that should not be treated as significant.
+- A spare vehicle, a new headway and a detour cannot be expressed through the model inputs, so their effect is not estimated.
 
-## Vehicle (одно ТС на момент прогноза)
-`trId`, `pointT`, `locationValid`, `lat`, `lon`, `heading`, `speedKmh`, `lastFixAt`, `curDevS` (задержка на последней остановке, `cur_dev_s`),
-`forecastS` (прогноз на целевую остановку через 10-15 мин), `target{stopId,address,lat,lon,plannedAt}`, `devHistory[]`, `route[]`.
+## Vehicle (one vehicle at the forecast moment)
+`trId`, `pointT`, `locationValid`, `lat`, `lon`, `heading`, `speedKmh`, `lastFixAt`, `curDevS` (delay at the last stop, `cur_dev_s`),
+`forecastS` (forecast for the target stop 10 to 15 min ahead), `target{stopId,address,lat,lon,plannedAt}`, `devHistory[]`, `route[]`.
 
-Правила:
-- Если `locationValid=false`, координаты, курс и скорость могут быть `null`, фронтенд покажет «Нет координат».
-- Анти-утечка: прогноз для момента `T` строится только по данным `event_time ≤ T`.
-- `connection`: `online | degraded | offline | modelDown`. При `modelDown` фронтенд показывает текущие отклонения без прогноза.
+Rules:
+- If `locationValid=false`, coordinates, heading and speed may be `null`, and the frontend shows "No coordinates".
+- No leakage: the forecast for moment `T` uses only data with `event_time ≤ T`.
+- `connection`: `online | degraded | offline | modelDown`. With `modelDown` the frontend shows current deviations without a forecast.
 
-## Чего пока нет в данных (фронтенд это учитывает)
-Номера маршрута, номера борта и названий остановок в датасете нет: есть `tr_id` и адрес остановки. Установленных причин задержек в датасете нет, поэтому `reason` перечисляет только наблюдения.
+## What the data does not have (the frontend accounts for this)
+The dataset has no route numbers or fleet numbers: there is a `tr_id` and a stop address. It has no established causes of delays, so `reason` lists only observations.

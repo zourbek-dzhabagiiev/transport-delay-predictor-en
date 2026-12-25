@@ -1,29 +1,28 @@
-# План: подложка Москвы (PMTiles)
+# Plan: a Toronto basemap (PMTiles)
 
-**Статус: не реализовано.** Сейчас `MapView.tsx` использует демо-тайлы OpenStreetMap (только для разработки, политика OSM запрещает
-интенсивное использование). Ниже план замены на собственную векторную подложку. Это задача для фронтендера.
+**Status: not implemented.** For now `MapView.tsx` uses the OpenStreetMap demo tiles (for development only; the OSM policy forbids
+heavy use). Below is the plan for replacing them with our own vector basemap. This is a task for a frontend developer.
 
-## Идея
-Векторные тайлы OpenStreetMap в формате PMTiles (Protomaps), один файл на статике, без сторонних сервисов и ключей.
-Стиль красится под палитру «Эмаль» (`src/styles/tokens.css`): приглушённая светлая подложка, чтобы маркеры риска читались.
+## The idea
+OpenStreetMap vector tiles in PMTiles format (Protomaps): one file served as a static asset, with no third-party services or keys.
+The style is colored to match the "Enamel" palette (`src/styles/tokens.css`): a muted light background, so that risk markers stay readable.
 
-## Шаги
-1. **Вырезать Москву** утилитой `pmtiles` (`brew install pmtiles`) из ежедневной выгрузки https://build.protomaps.com:
-   `pmtiles extract <url выгрузки>.pmtiles public/tiles/moscow.pmtiles --bbox=37.0,55.4,38.0,56.1 --maxzoom=14`.
-   Синтетический парк ТС лежит в 55,52–56,03° с. ш. и 37,12–37,89° в. д., прямоугольник его покрывает. Размер порядка 100 МБ.
-2. **Подключить в `src/features/map/MapView.tsx`**: пакет `pmtiles`, `maplibregl.addProtocol('pmtiles', new Protocol().tile)`,
-   источник `type: 'vector', url: 'pmtiles:///tiles/moscow.pmtiles'`. Слои (дороги, вода, парки, подписи) взять из `@protomaps/basemaps`
-   и перекрасить цветами из `tokens.css`. Props компонента не меняются. Оставить запасной вариант: нет файла, включается демо-подложка.
-3. **Подписи улиц**: MapLibre нужны файлы шрифтов (glyphs). Скачать их в `public/fonts/` (из https://github.com/protomaps/basemaps-assets),
-   указать `glyphs: '/fonts/{fontstack}/{range}.pbf'`. Русские названия брать из `name:ru`.
-4. **CSP** (`index.html`): убрать `https://tile.openstreetmap.org` из `img-src` и `connect-src`, остаётся только `'self'`.
-   Тогда координаты ТС не уходят наружу. Вернуть `Referrer-Policy` в `no-referrer` (Referer нужен был только OSM).
-5. **Файл не коммитить** (велик для git): добавить `public/tiles/` в `.gitignore`, команду `npm run tiles` в `package.json`
-   (скрипт скачивания), описание в README.
-6. **Подпись** «© OpenStreetMap contributors» (лицензия ODbL) оставить в углу карты.
+## Steps
+1. **Cut out Toronto** with the `pmtiles` tool (`brew install pmtiles`) from the daily build at https://build.protomaps.com:
+   `pmtiles extract <build url>.pmtiles public/tiles/toronto.pmtiles --bbox=-79.65,43.58,-79.10,43.86 --maxzoom=14`.
+   The synthetic fleet moves between 43.67 and 43.74° N and between 79.34 and 79.46° W, so the rectangle covers it.
+2. **Wire it into `src/features/map/MapView.tsx`**: the `pmtiles` package, `maplibregl.addProtocol('pmtiles', new Protocol().tile)`,
+   a source with `type: 'vector', url: 'pmtiles:///tiles/toronto.pmtiles'`. Take the layers (roads, water, parks, labels) from `@protomaps/basemaps`
+   and recolor them with colors from `tokens.css`. The component props stay the same. Keep a fallback: if the file is missing, the demo basemap is used.
+3. **Street labels**: MapLibre needs font files (glyphs). Download them into `public/fonts/` (from https://github.com/protomaps/basemaps-assets)
+   and set `glyphs: '/fonts/{fontstack}/{range}.pbf'`. Take English names from `name:en`.
+4. **CSP** (`index.html`): remove `https://tile.openstreetmap.org` from `img-src` and `connect-src`, leaving only `'self'`.
+   Vehicle coordinates then never leave the server. Put `Referrer-Policy` back to `no-referrer` (only OSM needed the Referer).
+5. **Do not commit the file** (too large for git): add `public/tiles/` to `.gitignore`, an `npm run tiles` command to `package.json`
+   (a download script), and a description to the README.
+6. **Keep the attribution** "© OpenStreetMap contributors" (ODbL license) in the corner of the map.
 
-## Альтернативы (если понадобится российская интеграция)
-- Яндекс Карты JS API 3.0: нужен ключ, привязанный к домену, бесплатно 25 000 запросов в сутки.
-- 2ГИС MapGL: бесплатно только демо-ключ на месяц, дальше платно.
-В обоих случаях переписывается только `MapView.tsx`. Карта зависит от внешнего сервиса, при обрыве связи она не работает,
-поэтому для диспетчерского экрана PMTiles надёжнее.
+## Alternatives
+A hosted map service (MapTiler, Mapbox and others) can replace the basemap too. It needs an API key, and terms and prices depend on the provider.
+Only `MapView.tsx` changes. The map then depends on an external service and stops working when the connection drops,
+so PMTiles is the more reliable choice for a dispatcher screen.

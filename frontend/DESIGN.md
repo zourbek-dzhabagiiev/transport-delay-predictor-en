@@ -1,7 +1,7 @@
 ---
 version: alpha
-name: "Транспорт · Диспетчер"
-description: "Диспетчерская панель «Эмаль» для прогноза задержек транспорта."
+name: "Transit · Dispatch"
+description: "The \"Enamel\" dispatcher panel for forecasting transit delays."
 colors:
   primary: "#0A3D91"
   background: "#EEF2F8"
@@ -30,36 +30,36 @@ components:
 
 ## Overview
 
-«Эмаль» напоминает табло городского транспорта: тёмно-синяя рамка, белая рабочая поверхность и короткие подписи. Диспетчер на рабочем компьютере находит нужное ТС по карте или списку и проверяет прогноз для остановки. Интерфейс на русском; адреса приходят из московского датасета. Главный ориентир — маркер ТС с курсом и подписью. Остальные элементы поддерживают карту, без декоративных панелей и анимации вокруг показателей.
+"Enamel" looks like a city transit departure board: a navy frame, a white work surface and short labels. A dispatcher at a desktop computer finds a vehicle on the map or in the list and checks the forecast for a stop. The interface is in English; stop names come from the synthetic dataset. The main landmark is the vehicle marker with its heading and label. Everything else supports the map, with no decorative panels and no animation around the figures.
 
-Источник токенов — [tokens.css](src/styles/tokens.css); [base.css](src/styles/base.css), [components.css](src/styles/components.css) и [screens.css](src/styles/screens.css) используют его переменные.
+Tokens come from [tokens.css](src/styles/tokens.css); [base.css](src/styles/base.css), [components.css](src/styles/components.css) and [screens.css](src/styles/screens.css) use its variables.
 
 ## Colors
 
-Синий обозначает действие и навигацию, жёлтый выделяет активную ссылку и фокус на тёмном фоне. Численный прогноз в карточке набран цветом основного текста; уровень рядом показывает RiskBadge цветом, формой и словом.
+Blue means action and navigation, yellow marks the active link and focus on the dark background. The numeric forecast on the card is set in the main text color; the RiskBadge next to it shows the level by color, shape and word.
 
 ## Typography
 
-Oswald — заголовки и крупные числа, Source Sans 3 — подписи, адреса и действия, Overpass Mono — идентификаторы и время записи. Шрифты подключены локально с кириллицей.
+Oswald for headings and large figures, Source Sans 3 for labels, stop names and actions, Overpass Mono for identifiers and recording time. The fonts are bundled locally.
 
 ## Layout
 
-На широком экране карта и список или карточка видны одновременно. На узком экране панели складываются; управление записью переносится на новую строку. Полосы прокрутки используют цвета поверхности и текста, в режиме высокой контрастности — системные цвета.
+On a wide screen the map and the list or card are visible together. On a narrow screen the panels stack and the playback controls wrap to a new line. Scrollbars use the surface and text colors, and system colors in high contrast mode.
 
 ## Elevation & Depth
 
-Тонкая граница отделяет панели; лёгкая подложка и контур отделяют маркер от карты. Диалог подтверждения в демо расположен над рабочей поверхностью.
+A thin border separates the panels; a light backing and outline separate the marker from the map. The confirmation dialog in the demo sits above the work surface.
 
 ## Shapes
 
-У панелей и кнопок углы 4–6 px, у маркера транспорта круглый контур. Контур отмечает положение ТС.
+Panels and buttons have 4 to 6 px corners, the vehicle marker has a round outline. The outline marks the vehicle's position.
 
 ## Components
 
-`Button` задаёт размер и состояния управления, `RiskBadge` — форму и название уровня, `KpiCard` — подписи и показатели. При смене среза маркеры обновляют позицию, камера сохраняет выбранный масштаб и область.
+`Button` sets the size and states of a control, `RiskBadge` the shape and name of a level, `KpiCard` the labels and figures. When the snapshot changes, markers update their position and the camera keeps the chosen zoom and area.
 
 ## Do's and Don'ts
 
-- Пишите «Время в записи» для исторического среза; подписывайте отдельно время планового прибытия.
-- Показывайте отсутствие прогноза и отсутствие вероятности явным текстом. Нулевой прогноз — известное значение.
-- Не используйте цвет без подписи или формы. Не сбрасывайте карту во время воспроизведения.
+- Write "Recording time" for a history snapshot; label the planned arrival time separately.
+- Show a missing forecast and a missing probability with explicit text. A zero forecast is a known value.
+- Do not use color without a label or shape. Do not reset the map during playback.

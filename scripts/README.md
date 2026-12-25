@@ -1,99 +1,99 @@
-# Офлайн-оценка прогноза
+# Offline forecast evaluation
 
-Данные для всех скриптов создаёт `python3 -m scripts.generate_data` (синтетические, папка `demo-data/`, описание в [docs/demo-data.md](../docs/demo-data.md)). Другой каталог задаёт переменная `DATASET_DIR`.
+The data for all scripts comes from `python3 -m scripts.generate_data` (synthetic, in `demo-data/`, described in [docs/demo-data.md](../docs/demo-data.md)). The `DATASET_DIR` variable points to another directory.
 
-Из корня проекта запустите `python3 -m scripts.evaluate_baseline`. Скрипт использует стандартную библиотеку Python и читает `demo-data/labels/labels_test.csv`.
+From the project root, run `python3 -m scripts.evaluate_baseline`. The script uses the Python standard library and reads `demo-data/labels/labels_test.csv`.
 
-`T` — момент прогноза для данного ТС. Цель уже задана полями `target_stop_id` и `target_time_begin`. Это первая остановка с плановым прибытием в интервале `(T + 10 минут, T + 15 минут]`. Целевая задержка `target_delay_s` равна фактическому времени прибытия минус плановое, в секундах.
+`T` is the forecast moment for a given vehicle. The target is already set by the `target_stop_id` and `target_time_begin` fields. It is the first stop with a planned arrival in the window `(T + 10 minutes, T + 15 minutes]`. The target delay `target_delay_s` is the actual arrival time minus the planned one, in seconds.
 
-Скрипт сравнивает два правила на одних и тех же прогнозных точках. Первое всегда предсказывает прибытие по графику (`0`). Второе переносит на целевую остановку отклонение `cur_dev_s` с последней пройденной остановки, известное в момент `T`. MAE — среднее значение `|факт − прогноз|` в секундах. Меньше — лучше.
+The script compares two rules on the same forecast points. The first always predicts arrival on schedule (`0`). The second carries the deviation `cur_dev_s` from the last passed stop, known at `T`, forward to the target stop. MAE is the mean of `|actual − forecast|` in seconds. Lower is better.
 
-## Разделение данных
+## Data split
 
-- `train` используется для обучения с целевой переменной из `labels_train.csv`. Оба baseline обходятся без обучения.
-- `test` используется для локальной оценки. `target_delay_s` из `labels_test.csv` нужен только для расчёта ошибки.
-- `validate` используется для подготовки прогноза по `validate/points.csv`. Телеметрия `test` и `validate` совпадает, а фактическое прибытие для целевых точек `validate` есть в расписаниях с фактом. Эти фактические значения исключаются из подготовки прогнозов.
+- `train` is used for training, with the target variable from `labels_train.csv`. Neither baseline needs training.
+- `test` is used for local evaluation. `target_delay_s` from `labels_test.csv` is needed only to compute the error.
+- `validate` is used to produce forecasts for `validate/points.csv`. The telemetry of `test` and `validate` is the same, and the actual arrival at the `validate` target points is present in the schedules that include actual times. These actual values are excluded when forecasts are prepared.
 
-Для построения признаков доступны `cur_dev_s`, плановое расписание и пакеты с `event_time ≤ T`. Поля фактического прибытия (`time_fact_begin`), целевой задержки (`target_delay_s`) и её класса (`target_class`) исключаются из входов прогноза.
+Features may use `cur_dev_s`, the planned timetable and packets with `event_time ≤ T`. The actual arrival time (`time_fact_begin`), the target delay (`target_delay_s`) and its class (`target_class`) are excluded from the forecast inputs.
 
-## Признаки движения
+## Movement features
 
-Команда `python3 -m scripts.build_features train` печатает CSV в стандартный вывод. Аргумент можно заменить на `test` или `validate`. Для вызова из Python используйте `iter_feature_rows(split)` из `ml`. Функция `build_features(at_ns, samples)` рассчитывает признаки для одного ТС по уже разобранным пакетам.
+`python3 -m scripts.build_features train` prints CSV to standard output. The argument can be `test` or `validate` instead. From Python, use `iter_feature_rows(split)` from `ml`. The function `build_features(at_ns, samples)` computes the features for one vehicle from already parsed packets.
 
-Скрипт сохраняет порядок прогнозных точек и берёт `target_stop_id`, `target_time_begin` и `cur_dev_s` из входной строки. `horizon_s` — разница между плановым прибытием и `T` в секундах. Для обучения и оценки целевую задержку можно присоединить отдельно по `sample_id`.
+The script keeps the order of the forecast points and takes `target_stop_id`, `target_time_begin` and `cur_dev_s` from the input row. `horizon_s` is the difference between the planned arrival and `T` in seconds. For training and evaluation the target delay can be joined separately by `sample_id`.
 
-Для каждого ТС берём пакеты в окне `[T − 5 минут, T]` включительно. Временные отметки сравниваются с точностью до наносекунды. Валидным GPS считаем пакет с `location_valid=True` и заполненными координатами.
+For each vehicle we take the packets in the window `[T − 5 minutes, T]`, inclusive. Timestamps are compared to the nanosecond. A packet has valid GPS when `location_valid=True` and the coordinates are filled in.
 
-| Признак | Расчёт | Когда значение пропущено |
+| Feature | Calculation | When the value is missing |
 | --- | --- | --- |
-| `mean_speed_kmh` | Среднее по временным отметкам с валидным GPS и конечной неотрицательной скоростью. При нескольких скоростях на одну отметку берём медиану. | Скорость не наблюдалась. |
-| `idle_s` | Сумма интервалов между соседними отметками пакетов, если обе скорости валидны и не выше 2 км/ч. Учитываем интервалы до 30 секунд и не перескакиваем через отметки без валидной скорости. | Нет ни одного интервала до 30 секунд со скоростями на обоих концах. Ноль означает, что такой интервал был, но простоя не наблюдали. |
-| `gps_age_s` | Секунды от `event_time` последнего пакета с валидным GPS до `T`. Используем общую шкалу `event_time`: в `train` поле `gps_time` может заметно отставать или опережать отметку пакета. | В окне нет валидного GPS. |
+| `mean_speed_kmh` | Mean over timestamps with valid GPS and a finite non-negative speed. When one timestamp has several speeds, we take the median. | No speed was observed. |
+| `idle_s` | Sum of the intervals between neighboring packet timestamps where both speeds are valid and no higher than 2 km/h. Intervals up to 30 seconds count, and we do not skip over timestamps without a valid speed. | There is no interval of up to 30 seconds with speeds at both ends. Zero means there was such an interval but no standing was observed. |
+| `gps_age_s` | Seconds from the `event_time` of the last packet with valid GPS to `T`. We use the shared `event_time` scale: in `train` the `gps_time` field can be well behind or ahead of the packet timestamp. | There is no valid GPS in the window. |
 
-Пропуски представлены как `None` в Python и пустые поля в CSV. Проверка границ окна, будущего пакета и пропусков GPS запускается командой `python3 -m unittest ml.test_features`.
+Missing values are `None` in Python and empty fields in CSV. `python3 -m unittest ml.test_features` checks the window boundaries, a future packet and missing GPS.
 
-## Обучение регрессии задержки
+## Training the delay regression
 
-Из корня проекта запустите:
+From the project root, run:
 
 ```sh
 .venv/bin/python -m scripts.train_regression
 ```
 
-Проверено с Python 3.12. Версии зависимостей зафиксированы в [requirements-train.txt](../requirements-train.txt). Если окружение ещё не создано, выполните `python3 -m venv .venv`, затем `.venv/bin/python -m pip install -r requirements-train.txt`. Backend и генерации CSV нужен только Python 3.10 или новее.
+Tested with Python 3.12. Dependency versions are pinned in [requirements-train.txt](../requirements-train.txt). If you do not have the environment yet, run `python3 -m venv .venv`, then `.venv/bin/python -m pip install -r requirements-train.txt`. The backend and CSV generation need only Python 3.10 or newer.
 
-Скрипт сравнивает нулевой прогноз, перенос `cur_dev_s`, медианную линейную регрессию и CatBoost, с признаками участка и без них, по кросс-валидации на `train` с разбиением по ТС. Пропуски заменяются медианами признаков из `train`. Таблица результатов и выводы в [DEMO.md](../DEMO.md#как-измерено-качество). Сейчас выбран CatBoost с признаками участка: на синтетическом `test` 56,7 с против 99,0 с у `cur_dev_s`.
+The script compares the zero forecast, carrying `cur_dev_s` forward, median linear regression and CatBoost, with and without leg features, by cross-validation on `train` grouped by vehicle. Missing values are filled with the feature medians from `train`. The results table and conclusions are in [DEMO.md](../DEMO.md#how-quality-was-measured). The current choice is CatBoost with leg features: 56.94 s on the synthetic `test` split against 98.94 s for `cur_dev_s`.
 
-Признаки участка считает `segment_features` из `ml`, одна функция для обучения и инференса: `seg_stops`, `seg_dist_m`, `seg_max_gap_s`, `seg_speed_kmh`.
+Leg features are computed by `segment_features` from `ml`, one function for both training and inference: `seg_stops`, `seg_dist_m`, `seg_max_gap_s`, `seg_speed_kmh`.
 
-Команда сохраняет в [`models/delay_regression.json`](../models/delay_regression.json) деревья, значения для заполнения пропусков, офлайн-оценку на `test` и 156 эталонных прогнозов самого CatBoost. Тест `ml.test_models` сверяет с ними расчёт на чистом Python. Путь можно переопределить аргументом `--model-out`. Для инференса передайте строку признаков и загруженный словарь в `predict_delay(row, model)` из `ml`: достаточно стандартной библиотеки. Результат это задержка в секундах со знаком.
+The command saves the trees, the fill values, the offline evaluation on `test` and 156 reference forecasts from CatBoost itself to [`models/delay_regression.json`](../models/delay_regression.json). The `ml.test_models` test checks the pure Python calculation against them. Override the path with `--model-out`. For inference, pass a feature row and the loaded dictionary to `predict_delay(row, model)` from `ml`; the standard library is enough. The result is a signed delay in seconds.
 
-## CSV с прогнозами для validate
+## Forecast CSV for validate
 
-Из корня проекта выполните:
+From the project root, run:
 
 ```sh
 python3 -m scripts.generate_submission
 python3 -m scripts.generate_submission --check
 ```
 
-Первая команда применяет сохранённую модель к точкам `validate` и записывает `submission.csv` в папку с данными (`demo-data/submission.csv`). Прогнозы записываются в секундах со знаком без дополнительного округления. Для другого пути к CSV используйте `--output`.
+The first command applies the saved model to the `validate` points and writes `submission.csv` into the data directory (`demo-data/submission.csv`). Forecasts are written as signed seconds with no extra rounding. Use `--output` for another CSV path.
 
-Вторая команда проверяет UTF-8, заголовок `sample_id;prediction`, покрытие ID из `demo-data/validate/points.csv` без дублей и конечность всех прогнозов. Для текущей модели ожидается сообщение `285 valid predictions, 46 negative`.
+The second command checks UTF-8, the `sample_id;prediction` header, coverage of the IDs from `demo-data/validate/points.csv` without duplicates, and that all forecasts are finite. For the current model the expected message is `285 valid predictions, 53 negative`.
 
-## Вероятность задержки свыше 120 секунд
+## Probability of a delay over 120 seconds
 
-Из корня проекта запустите `.venv/bin/python -m scripts.train_probability`. Скрипт берёт настройки из сохранённых регрессий и пишет две таблицы: [историческую](../models/delay_probability.json) и [живую](../models/delay_probability_live.json). Пути меняются аргументами `--model-out` и `--live-model-out`.
+From the project root, run `.venv/bin/python -m scripts.train_probability`. The script takes its settings from the saved regressions and writes two tables: the [history one](../models/delay_probability.json) and the [live one](../models/delay_probability_live.json). Change the paths with `--model-out` and `--live-model-out`.
 
-Для события `target_delay_s > 120` оценка равна доле таких опозданий на `train` в одном из пяти диапазонов входа в секундах: `≤ 0`, `(0, 60]`, `(60, 120]`, `(120, 180]`, `> 180`. Вход (прогноз задержки или текущее отклонение) выбирается по Brier score на кросс-валидации по ТС. Выбран прогноз. Таблица по прогнозу строится на прогнозах для ТС, не участвовавших в обучении регрессии. Результаты в [DEMO.md](../DEMO.md#как-измерено-качество).
+For the event `target_delay_s > 120` the estimate is the share of such late arrivals on `train` within one of five ranges of the input, in seconds: `≤ 0`, `(0, 60]`, `(60, 120]`, `(120, 180]`, `> 180`. The input (delay forecast or current deviation) is chosen by Brier score in cross-validation grouped by vehicle. The forecast was chosen. The table by forecast is built on forecasts for vehicles that did not take part in training the regression. The results are in [DEMO.md](../DEMO.md#how-quality-was-measured).
 
-Для ТС 7001 в первом срезе (`07:30:00`) ожидается `probability ≈ 0.125` (12% в карточке).
+For vehicle 7001 in the first snapshot (`07:30:00`) the expected value is `probability ≈ 0.088` (9% on the card).
 
-## Воспроизведение истории
+## Replaying history
 
-Из корня проекта запустите:
+From the project root, run:
 
 ```sh
 python3 -B -m backend.history --at '2026-03-06 07:35:00' --step-s 300 --steps 2 --vehicle 7001
 python3 -B -m unittest backend.test_history
 ```
 
-Первая команда печатает по одному JSON-снимку на шаг. Ожидаются два снимка ТС `7001`:
+The first command prints one JSON snapshot per step. Expect two snapshots of vehicle `7001`:
 
-| Время снимка `T` | Время пакета `event_time` | Широта | Долгота |
+| Snapshot time `T` | Packet `event_time` | Latitude | Longitude |
 | --- | --- | ---: | ---: |
-| `2026-03-06 07:35:00` | `2026-03-06 07:34:50.148038` | 55.656849 | 37.5516791 |
-| `2026-03-06 07:40:00` | `2026-03-06 07:39:46.278291` | 55.6592548 | 37.5496511 |
+| `2026-03-06 07:35:00` | `2026-03-06 07:34:50.148038` | 43.713849 | -79.4063706 |
+| `2026-03-06 07:40:00` | `2026-03-06 07:39:46.278291` | 43.7162548 | -79.4079535 |
 
-Уберите `--vehicle 7001`, чтобы увидеть все ТС, от которых к моменту снимка получен хотя бы один пакет. По умолчанию источник читает `demo-data/validate/traffic.csv`. Параметр `--traffic` задаёт путь к другому CSV с той же схемой.
+Drop `--vehicle 7001` to see every vehicle that had sent at least one packet by the snapshot time. By default the source reads `demo-data/validate/traffic.csv`. `--traffic` points to another CSV with the same schema.
 
-`HistorySource.snapshot(at_ns)` из `backend.history` принимает момент на шкале датасета, полученный через `parse_timestamp_ns(T)`. Для каждого ТС источник выбирает последний пакет с `event_time ≤ T`, при равных отметках — последнюю строку файла. Если GPS в выбранном пакете невалиден, координаты, скорость и курс отсутствуют. Поле `event_time` позволяет определить возраст пакета.
+`HistorySource.snapshot(at_ns)` from `backend.history` takes a moment on the dataset scale, obtained with `parse_timestamp_ns(T)`. For each vehicle the source picks the last packet with `event_time ≤ T`; for equal timestamps, the last line in the file. If the GPS in that packet is invalid, coordinates, speed and heading are absent. The `event_time` field tells you the age of the packet.
 
-Тест проверяет неотсортированный CSV, включение пакета ровно в `T`, исключение пакета на наносекунду позже, обработку невалидного GPS и возврат к предыдущему времени. Ожидаемый результат — `OK`.
+The test covers an unsorted CSV, including a packet exactly at `T`, excluding a packet one nanosecond later, invalid GPS and going back to an earlier time. The expected result is `OK`.
 
-## HTTP API истории
+## History HTTP API
 
-Из корня проекта запустите `python3 -B -m backend.api`. В другом терминале выполните:
+From the project root, run `python3 -B -m backend.api`. In another terminal, run:
 
 ```sh
 curl -fsS http://127.0.0.1:8000/api/v1/snapshot
@@ -102,50 +102,51 @@ curl -fsS http://127.0.0.1:8000/api/v1/status
 curl -fsS -G http://127.0.0.1:8000/api/v1/alerts --data-urlencode 'at=2026-03-06 07:45:00'
 ```
 
-В первом ответе `snapshotT` равен `2026-03-06 07:30:00`. У ТС `7001` цель «ост. «Каток»» с плановым прибытием в `07:42:00`, горизонт 720 с и прогноз около +23,1 с. Во втором ответе (`07:40:00`) прогноз для этого ТС около +158,9 с на цель «ост. «Поликлиника»» в `07:52:00`, горизонт 720 с. В статусе ожидаются `source: "history"`, `maeScope: "offline"`, `maeSplit: "test"`, MAE модели около 56,74 с и MAE `cur_dev_s` около 98,95 с (724 точки `test` синтетики).
+In the first response `snapshotT` is `2026-03-06 07:30:00`. Vehicle `7001` has the target stop "Ice Rink" with a planned arrival at `07:42:00`, a horizon of 720 s and a forecast of about −0.16 s. In the second response (`07:40:00`) the forecast for this vehicle is about +202.95 s to the target "Health Clinic" at `07:52:00`, horizon 720 s. The status is expected to show `source: "history"`, `maeScope: "offline"`, `maeSplit: "test"`, a model MAE of about 56.94 s and a `cur_dev_s` MAE of about 98.94 s (724 synthetic `test` points).
 
-Запрос к `/alerts` в `07:45:00` возвращает 15 записей, 12 активных, две из них по ТС `7001` (остановки «ост. «Обсерватория»» и «ост. «Поликлиника»»). Повтор запроса возвращает те же записи с теми же `id`. В `07:30:00` записей три.
+A request to `/alerts` at `07:45:00` returns 13 records, 11 active, two of them for vehicle `7001` (stops "Observatory" and "Health Clinic"). Repeating the request returns the same records with the same `id`. At `07:30:00` there are two records.
 
-Параметр `at` поддерживают все три метода. Без него сервер использует время первой прогнозной точки или время, заданное при запуске через `--at`. Запрос с `at` выбирает срез для этого запроса. Если на выбранное время есть телеметрия ТС, но отсутствует его прогнозная точка, машина остаётся в ответе с `forecastS: null`. Поля ответа описаны в [контракте API](../frontend/docs/api-contract.md#исторический-http-api-t06).
+All three methods accept `at`. Without it the server uses the time of the first forecast point, or the time given at startup with `--at`. A request with `at` picks the snapshot for that request only. If a vehicle has telemetry for the chosen time but no forecast point, it stays in the response with `forecastS: null`. The response fields are described in the [API contract](../frontend/docs/api-contract.md#historical-http-api-t06).
 
-### Проверка деградации (T10)
+### Degradation check (T10)
 
-Из корня проекта запустите backend, из `frontend/` запустите `npm run dev`. Откройте [карту](http://127.0.0.1:5173/) в Google Chrome. Для каждого запуска с параметрами сначала остановите свой предыдущий процесс backend.
+From the project root, start the backend; from `frontend/`, run `npm run dev`. Open [the map](http://127.0.0.1:5173/) in Google Chrome. Before each run with different parameters, stop your previous backend process.
 
-1. **Потеря источника.** Запустите `python3 -B -m backend.api`, откройте карточку ТС 7001 из списка на карте в `07:30:00`. Остановите backend и нажмите «Следующий срез». Карточка сохранит измеренное отклонение, а прогноз и вероятность исчезнут. Баннер укажет время последнего полученного среза. Запустите backend снова и нажмите «Повторить». В `07:35:00` карточка покажет прогноз около +37 с и вероятность 12%.
-2. **Пустой срез.** Запустите `python3 -B -m backend.api --at '2026-03-05 00:00:00'` и обновите карту. В списке появится «В этом срезе нет транспорта», система будет в сети. Нажмите «Следующий срез», чтобы увидеть ТС в `07:30:00`.
-3. **Отказ модели.** Запустите `python3 -B -m backend.api --at '2026-03-06 07:45:00' --model-path models/missing-t10.json` и обновите карту. Откройте карточку ТС 7001. Видны баннер о модели и отклонение на последней остановке. Прогноз и вероятность отсутствуют, журнал сообщает о недоступности алертов. Запустите backend с обычной командой и в той же вкладке нажмите «Повторить проверку». Карточка восстановит прогноз и вероятность на `07:45:00`. «Следующий срез» продвинет время дальше.
+1. **Source loss.** Run `python3 -B -m backend.api` and open the card of vehicle 7001 from the list on the map at `07:30:00`. Stop the backend and press "Next snapshot". The card keeps the measured deviation, while the forecast and probability disappear. A banner shows the time of the last snapshot received. Start the backend again and press "Try again". At `07:35:00` the card shows a forecast of about +27 s and 12% probability.
+2. **Empty snapshot.** Run `python3 -B -m backend.api --at '2026-03-05 00:00:00'` and reload the map. The list says "No vehicles in this snapshot." and the system stays online. Press "Next snapshot" to see the vehicles at `07:30:00`.
+3. **Model failure.** Run `python3 -B -m backend.api --at '2026-03-06 07:45:00' --model-path models/missing-t10.json` and reload the map. Open the card of vehicle 7001. You see the model banner and the deviation at the last stop. There is no forecast or probability, and the log says alerts are unavailable. Start the backend with the usual command and press "Check again" in the same tab. The card gets back the forecast and probability at `07:45:00`. "Next snapshot" moves time forward.
 
-Из корня проекта команда `python3 -B -m unittest backend.test_api` проверяет ответ API на пустой срез и сохранение телеметрии с измеренным отклонением при отсутствии файла модели.
-## Приём живой телеметрии NDTP (T11)
+From the project root, `python3 -B -m unittest backend.test_api` checks the API response for an empty snapshot and that telemetry with the measured deviation survives a missing model file.
 
-Все команды запускаются из корня проекта. Тест:
+## Receiving live NDTP telemetry (T11)
+
+All commands run from the project root. Test:
 
 ```sh
 python3 -B -m unittest backend.test_ndtp
 ```
 
-Ожидается `OK` (4 теста). В тестах используются байты handshake и realtime-пакета синтетического устройства 500001. Проверяются разбор кадров при чтении по три байта, несколько кадров в одном потоке, обрыв посередине кадра, CRC и привязка пакета к устройству из handshake.
+Expected: `OK` (8 tests). The tests use the bytes of a handshake and a realtime packet from synthetic device 500001. They check frame parsing when reading three bytes at a time, several frames in one stream, a break in the middle of a frame, CRC, and binding a packet to the device from the handshake.
 
-Для живой проверки в первом терминале запустите приёмник:
+For a live check, start the receiver in the first terminal:
 
 ```sh
 python3 -B -m backend.ndtp
 ```
 
-Во втором терминале отправьте трек демо-ТС 7001 (нужны данные из `python3 -m scripts.generate_data`):
+In the second terminal, send the track of demo vehicle 7001 (needs the data from `python3 -m scripts.generate_data`):
 
 ```sh
 python3 -B -m scripts.replay_ndtp --delay-s 0.05
 ```
 
-В терминале приёмника ожидается `Handshake accepted: unit_id=500001`, затем JSON на каждый пакет: `unit_id`, `timestamp` (Unix-секунды из пакета), `lat`, `lon`, `location_valid`, `speed_kmh` и `heading_deg`. Остановите приёмник через `Ctrl+C`. Любой другой отправитель NDTP 6.2 подключается так же: адрес `127.0.0.1:9201`, первая ячейка пакета `G6CellNav00`.
+The receiver terminal should show `Handshake accepted: unit_id=500001`, then JSON for each packet: `unit_id`, `timestamp` (Unix seconds from the packet), `lat`, `lon`, `location_valid`, `speed_kmh` and `heading_deg`. Stop the receiver with `Ctrl+C`. Any other NDTP 6.2 sender connects the same way: address `127.0.0.1:9201`, first cell of the packet `G6CellNav00`.
 
-Модуль `backend.ndtp` отдаёт события `Telemetry` из `read_telemetry(stream)`. Для географических расчётов используйте координаты только при `location_valid: true`. TCP может доставить один кадр по частям или несколько подряд, поэтому приёмник дочитывает сначала заголовок NPL, затем указанную в нём длину. CRC проверяется по NPH и всему телу, хотя из тела декодируется только первая ячейка `G6CellNav00`.
+The `backend.ndtp` module yields `Telemetry` events from `read_telemetry(stream)`. Use the coordinates for geographic calculations only when `location_valid: true`. TCP can deliver one frame in pieces or several in a row, so the receiver reads the NPL header first, then the length it states. The CRC covers NPH and the whole body, although only the first `G6CellNav00` cell is decoded from the body.
 
-## Сопоставление потока с расписанием (T12)
+## Matching the stream to the timetable (T12)
 
-Из корня проекта запустите приёмник с сопоставлением в первом терминале и проигрыватель трека во втором:
+From the project root, start the receiver with matching in the first terminal and the track player in the second:
 
 ```sh
 python3 -B -m backend.matching
@@ -155,35 +156,35 @@ python3 -B -m backend.matching
 python3 -B -m scripts.replay_ndtp
 ```
 
-По умолчанию отправляется трек ТС 7001 за `06:00–07:45` 6 марта 2026 года. На каждый пакет приёмник печатает JSON со статусом: `unknown_unit`, `stale_gps`, `no_passed_stop`, `no_target` или `ready`. Тесты: `python3 -B -m unittest backend.test_matching`.
+By default the track of vehicle 7001 for 06:00 to 07:45 on March 6, 2026 is sent. For each packet the receiver prints JSON with a status: `unknown_unit`, `stale_gps`, `no_passed_stop`, `no_target` or `ready`. Tests: `python3 -B -m unittest backend.test_matching`.
 
-Отклонение считается только по пакетам до `T` и плановому расписанию. Оно отличается от `cur_dev_s` из датасета, который берётся с последней по плану остановки, даже если ТС приедет на неё позже `T`.
+The deviation is computed only from packets before `T` and the planned timetable. It differs from the dataset's `cur_dev_s`, which is taken from the last stop by plan, even if the vehicle reaches it after `T`.
 
-Живая модель обучается отдельно и не меняет модель для `submission.csv`:
+The live model is trained separately and does not change the model for `submission.csv`:
 
 ```sh
 .venv/bin/python -m scripts.train_live
 ```
 
-Окружение то же, что для `train_regression`. Скрипт выбирает радиус, тип модели и признаки кросс-валидацией на `train` с разбиением по ТС и сохраняет `models/delay_regression_live.json`. После него перезапустите `train_probability`.
+The environment is the same as for `train_regression`. The script chooses the radius, model type and features by cross-validation on `train` grouped by vehicle and saves `models/delay_regression_live.json`. Run `train_probability` again after it.
 
-## Живой прогноз (T13)
+## Live forecast (T13)
 
-`backend.api` поднимает и HTTP API, и приёмник NDTP на `127.0.0.1:9201` (`--ndtp-port`, `--ndtp-host`). Отдельный `backend.matching` на том же порту в это время не запускайте. Из корня проекта:
+`backend.api` starts both the HTTP API and the NDTP receiver on `127.0.0.1:9201` (`--ndtp-port`, `--ndtp-host`). Do not run a separate `backend.matching` on the same port meanwhile. From the project root:
 
 ```sh
 python3 -B -m backend.api
 ```
 
-Во втором терминале запустите `npm run dev` из `frontend/`, откройте [карту](http://127.0.0.1:5173/) и переключите источник на «Эмулятор» (так в интерфейсе называется живой поток NDTP). Переключатель хранится до перезагрузки страницы. Затем отправьте трек ТС 7001:
+In a second terminal run `npm run dev` from `frontend/`, open [the map](http://127.0.0.1:5173/) and switch the source to "Emulator" (the interface's name for the live NDTP stream). The switch holds until you reload the page. Then send the track of vehicle 7001:
 
 ```sh
 python3 -B -m scripts.replay_ndtp --delay-s 0.02
 ```
 
-Ожидается: ТС 7001 на карте, в карточке цель «ост. «Речной спуск»», прогноз около +3 мин 57 с, вероятность 96%, тост и шесть активных алертов в журнале. Для повторного прогона перезапустите backend: он помнит самое позднее время каждого устройства.
+Expected: vehicle 7001 on the map, the target stop "River Steps" on the card, a forecast of about +4 min 14 s, 94% probability, a toast and six active alerts in the log. Restart the backend before a second run: it remembers the latest time of each device.
 
-То же через API:
+The same through the API:
 
 ```sh
 curl -fsS 'http://127.0.0.1:8000/api/v1/snapshot?source=emulator'
@@ -191,23 +192,23 @@ curl -fsS 'http://127.0.0.1:8000/api/v1/status?source=emulator'
 curl -fsS 'http://127.0.0.1:8000/api/v1/alerts?source=emulator'
 ```
 
-Пакеты неизвестных устройств backend пропускает с записью в лог. Если отправитель ставит в пакет своё текущее время, а расписание относится к марту 2026 года, запускайте API с `--ndtp-clock '2026-03-06 07:15:00'`: первый пакет известного устройства получит это время, дальше разница сохранится (скорость задаёт `--ndtp-speed`).
+The backend skips packets from unknown devices and logs them. If a sender puts its own current time in the packet while the timetable is for March 2026, start the API with `--ndtp-clock '2026-03-06 07:15:00'`: the first packet from a known device gets that time, and later differences are preserved (`--ndtp-speed` sets the rate).
 
-Если устройство молчит больше 120 секунд по часам сервера, его прогноз скрывается. Ограничения: вероятность берётся из отдельной таблицы по прогнозу живой модели; MAE в статусе относится к 724 точкам `test`, база в нём равна отклонению по GPS, перенесённому на цель. Состояние потока живёт в памяти процесса.
+If a device is silent for more than 120 seconds by the server clock, its forecast is hidden. Limitations: the probability comes from a separate table over the live model's forecast; the MAE in the status refers to 724 `test` points, and its baseline is the GPS deviation carried forward to the target. Stream state lives in the process memory.
 
-Тесты живого контура: `python3 -B -m unittest backend.test_live`.
+Tests of the live path: `python3 -B -m unittest backend.test_live`.
 
-## Объяснение алерта (T14)
+## Alert explanation (T14)
 
-Тесты и проверяемый кейс (ТС 7001 в 07:45, участок «ост. «Школа искусств»» – «ост. «Ореховый сад»»), из корня проекта:
+Tests and the case they check (vehicle 7001 at 07:45, segment “Art School” – “Walnut Garden”), from the project root:
 
 ```sh
 python3 -B -m unittest backend.test_explain
 ```
 
-В браузере: запустите `python3 -B -m backend.api` и `npm run dev` из `frontend/`, откройте [карточку](http://127.0.0.1:5173/incident/7001?at=2026-03-06+07%3A45%3A00). Для живого источника повторите команды из раздела T13, переключитесь на «Эмулятор» и откройте алерт ТС 7001.
+In the browser: run `python3 -B -m backend.api` and `npm run dev` from `frontend/`, open [the card](http://127.0.0.1:5173/incident/7001?at=2026-03-06+07%3A45%3A00). For the live source, repeat the commands from the T13 section, switch to "Emulator" and open the alert for vehicle 7001.
 
-Все тесты:
+All tests:
 
 ```sh
 python3 -B -m unittest backend.test_{alerts,api,explain,history,live,matching,ndtp,whatif} ml.test_{boundary,features,models,route}

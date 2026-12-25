@@ -1,101 +1,102 @@
-# Диспетчерский дашборд: раннее прогнозирование задержек транспорта
+# Dispatcher dashboard: early forecasting of transit delays
 
-Фронтенд проекта: карта, карточка инцидента, алерты, транспорт, сценарии «что если».
-Стек: **React 19 + TypeScript + Vite**, карта на **MapLibre GL**, тесты на **Vitest**. Карта и карточка по умолчанию получают телеметрию и прогнозы из исторического API.
+The project frontend: map, incident card, alerts, vehicles, "what if" scenarios.
+Stack: **React 19 + TypeScript + Vite**, map on **MapLibre GL**, tests on **Vitest**. By default the map and the card get telemetry and forecasts from the history API.
 
-## Быстрый старт
+## Quick start
 
-Нужны Python 3.10 или новее и [Node.js](https://nodejs.org) версии из файла `.nvmrc` или новее. Из корня проекта запустите API в отдельном терминале.
+You need Python 3.10 or newer and [Node.js](https://nodejs.org) of the version in `.nvmrc` or newer. From the project root, start the API in a separate terminal.
 
 ```bash
 python3 -B -m backend.api
 ```
 
-В каталоге `frontend/`:
+In `frontend/`:
 
 ```bash
-npm ci             # устанавливает зависимости по package-lock.json
-npm run dev        # запускает сервер разработки
+npm ci             # installs dependencies from package-lock.json
+npm run dev        # starts the dev server
 ```
 
-Откройте в Google Chrome **http://127.0.0.1:5173/**. Проверьте сценарий:
+Open **http://127.0.0.1:5173/** in Google Chrome and check the scenario:
 
-1. На «Карте» источник — «История», время в записи — `07:30:00`, покрытие — «15 из 16».
-2. Откройте ТС **7001** с карты или из списка. Цель — «ост. «Каток»», горизонт — 12 мин, вероятность 12%.
-3. Нажмите «Следующий срез». На `07:35:00` маркер сместится, карточка покажет «ост. «Библиотека»» и горизонт 11 мин. «Воспроизвести» запрашивает следующий срез каждые 5 секунд, «Пауза» останавливает автоматический переход.
-4. Если на каком-то срезе у ТС нет прогнозной точки, открытая карточка покажет «Нет прогноза» и «Нет оценки». «В начало» возвращает исходный срез.
+1. On "Map" the source is "History", the recording time is `07:30:00`, and "Vehicles with forecast" shows "15 of 16".
+2. Open vehicle **7001** from the map or the list. The target stop is "Ice Rink", the horizon 12 min, the probability 9%.
+3. Press "Next snapshot". At `07:35:00` the marker moves and the card shows "Library" and an 11 min horizon. "Play" requests the next snapshot every 5 seconds, "Pause" stops the automatic advance.
+4. If a vehicle has no forecast point in some snapshot, the open card shows "No forecast" and "No estimate". "Restart" returns to the first snapshot.
 
-Для автономного демо с прежними заглушками запустите `VITE_API_MODE=mock npm run dev`. Полный сценарий с алертами и живым потоком описан в [DEMO.md](../DEMO.md).
+For the standalone demo with mock data, run `VITE_API_MODE=mock npm run dev`. The full scenario with alerts and the live stream is described in [DEMO.md](../DEMO.md).
 
-Сервер разработки компилирует TypeScript и JSX и отдаёт страницу по HTTP.
-Для просмотра готовой сборки выполните `npm run build && npm run preview` и откройте [предпросмотр](http://127.0.0.1:4173/).
+The dev server compiles TypeScript and JSX and serves the page over HTTP.
+To view the production build, run `npm run build && npm run preview` and open [the preview](http://127.0.0.1:4173/).
 
-## Команды
+## Commands
 
-| Команда | Что делает |
+| Command | What it does |
 |---|---|
-| `npm run dev` | сервер разработки с горячей перезагрузкой |
-| `npm run build` | проверка типов и сборка в `dist/` |
-| `npm run preview` | локальный просмотр сборки |
-| `npm run typecheck` | проверка типов TypeScript |
-| `npm run lint` | ESLint (в том числе правила безопасности) |
-| `npm test` | все тесты (юнит и безопасность) |
-| `npm run security` | линтер + `npm audit` + тесты безопасности |
-| `npm run security:full` | плюс поиск секретов (gitleaks) и semgrep, если установлены |
-| `npm run mock` | пересобрать мок-данные из синтетических данных (нужен Python 3 и папка `demo-data`: `python3 -m scripts.generate_data` в корне) |
+| `npm run dev` | dev server with hot reload |
+| `npm run build` | type check and build into `dist/` |
+| `npm run preview` | view the build locally |
+| `npm run typecheck` | TypeScript type check |
+| `npm run lint` | ESLint (including security rules) |
+| `npm test` | all tests (unit and security) |
+| `npm run security` | linter + `npm audit` + security tests |
+| `npm run security:full` | also secret search (gitleaks) and semgrep, if installed |
+| `npm run mock` | rebuild the mock data from the synthetic data (needs Python 3 and the `demo-data` directory: `python3 -m scripts.generate_data` in the root) |
 
-## Что открыть в браузере
+## What to open in the browser
 
-| Адрес | Экран |
+| Address | Screen |
 |---|---|
-| `/` | Карта: KPI, карта с ТС, список по убыванию риска |
-| `/incident/7001` | Карточка инцидента (клик по ТС на карте или в списке) |
-| `/alerts` | Активные алерты и история |
-| `/transport` | Таблица по ТС |
-| `/scenarios` | Сценарии «что если» |
-| `/?state=offline` | Демо в mock-режиме: нет связи с живым потоком |
-| `/?state=modelDown` | Демо в mock-режиме: модель прогноза недоступна |
+| `/` | Map: KPIs, map with vehicles, list sorted by risk |
+| `/incident/7001` | Incident card (click a vehicle on the map or in the list) |
+| `/alerts` | Active alerts and history |
+| `/transport` | Vehicle table |
+| `/scenarios` | "What if" scenarios |
+| `/?state=offline` | Mock mode demo: no connection to the live stream |
+| `/?state=modelDown` | Mock mode demo: forecast model unavailable |
 
-## Структура проекта
+## Project structure
 
 ```
 src/
-  styles/        tokens.css (цвета, шрифты, отступы из Figma), base.css, components.css, screens.css
-  types/         domain.ts: типы данных, общий контракт с backend и ML
-  lib/           risk.ts (пороги и классы риска), format.ts (задержки, время), useAsync.ts
-  data/          api.ts (интерфейс), mockApi.ts (синтетические данные), httpApi.ts (backend), mock/*.json
+  styles/        tokens.css (colors, fonts, spacing from Figma), base.css, components.css, screens.css
+  types/         domain.ts: data types, the shared contract with backend and ML
+  lib/           risk.ts (risk thresholds and classes), format.ts (delays, time), useAsync.ts
+  data/          api.ts (interface), mockApi.ts (synthetic data), httpApi.ts (backend), mock/*.json
   components/    RiskBadge, RiskIcon, Button, KpiCard, VehicleRow, ConnectionStatus, Toast, Modal, DeviationChart
   features/map/  MapView (MapLibre), MapLegend
-  layout/        AppShell: меню, шапка, баннеры состояний
+  layout/        AppShell: menu, header, state banners
   screens/       Dashboard, Incident, Alerts, Transport, Scenarios
-  security/      тесты безопасности (проверяют исходники и CSP)
-scripts/         build_mock_data.py (мок из синтетических данных), security-scan.sh
+  security/      security tests (check the sources and the CSP)
+scripts/         build_mock_data.py (mock from synthetic data), security-scan.sh
 docs/            frontend-guide.md, api-contract.md, security.md
 ```
 
-## Как это устроено (главное за минуту)
+## How it works (the essentials in a minute)
 
-1. **Данные.** `AppShell` загружает один снимок и статус на то же время записи, затем передаёт их всем экранам. Vite проксирует `/api/v1` на `127.0.0.1:8000`; в развёрнутой сборке нужен прокси по тому же пути.
-2. **Риск.** Пороги (−60 / +120 / +300 с) и классы в `src/lib/risk.ts`. Риск всегда показывается значком (форма) и словом, не только цветом.
-3. **Карта.** Один компонент `src/features/map/MapView.tsx`. Подложка по умолчанию OpenStreetMap (только для демо).
-   Для Яндекс Карт или 2ГИС переписывается только этот файл.
-4. **Стили.** Значения (цвета, шрифты, отступы) только в `src/styles/tokens.css`. Шрифты (Oswald, Source Sans 3, Overpass Mono)
-   лежат в проекте (пакеты `@fontsource`), из интернета не грузятся.
-5. **Адаптивность.** Целевой размер 1440 px. До 1279 px меню сворачивается, сетки идут в колонку. Меньше 1024 px показывается заглушка.
+1. **Data.** `AppShell` loads one snapshot and the status for the same recording time, then passes them to all screens. Vite proxies `/api/v1` to `127.0.0.1:8000`; a deployed build needs a proxy on the same path.
+2. **Risk.** Thresholds (−60 / +120 / +300 s) and classes are in `src/lib/risk.ts`. Risk is always shown with an icon (shape) and a word, not color alone.
+3. **Map.** One component, `src/features/map/MapView.tsx`. The default basemap is OpenStreetMap (demo only).
+   Switching to a hosted map service means rewriting only this file.
+4. **Styles.** Values (colors, fonts, spacing) live only in `src/styles/tokens.css`. The fonts (Oswald, Source Sans 3, Overpass Mono)
+   are part of the project (`@fontsource` packages) and are not loaded from the internet.
+5. **Responsiveness.** The target width is 1440 px. Up to 1279 px the menu collapses and grids stack into one column. Below 1024 px a "wider screen needed" notice is shown.
 
-## Что ещё не сделано
+## Not done yet
 
-Список в [docs/frontend-guide.md](docs/frontend-guide.md): продовая подложка Москвы (план: [docs/basemap-plan.md](docs/basemap-plan.md)), проверка схемы ответов,
-упрощённый экран «Транспорт», оценка эффекта диспетчерских мер (в «Сценариях» модель пересчитывает прогноз только по своим входам).
+The list is in [docs/frontend-guide.md](docs/frontend-guide.md): a production basemap of Toronto (plan: [docs/basemap-plan.md](docs/basemap-plan.md)), response schema validation,
+a simplified "Vehicles" screen, estimating the effect of dispatcher actions (on "Scenarios" the model recalculates the forecast only from its own inputs).
 
-## Документация
+## Documentation
 
-- [docs/frontend-guide.md](docs/frontend-guide.md): руководство и список задач
-- [docs/api-contract.md](docs/api-contract.md): какие данные нужны интерфейсу (для backend и ML)
-- [docs/basemap-plan.md](docs/basemap-plan.md): план подложки Москвы (PMTiles), пока не реализован
-- [docs/security.md](docs/security.md): что сделано по безопасности и что нужно на сервере
-- [CONTRIBUTING.md](CONTRIBUTING.md): правила работы в команде
-- Дизайн: Figma-файл проекта (палитра «Эмаль»)
+- [docs/frontend-guide.md](docs/frontend-guide.md): guide and task list
+- [docs/api-contract.md](docs/api-contract.md): what data the interface needs (for backend and ML)
+- [docs/basemap-plan.md](docs/basemap-plan.md): plan for a Toronto basemap (PMTiles), not implemented yet
+- [docs/security.md](docs/security.md): what is done for security and what the server needs
+- [CONTRIBUTING.md](CONTRIBUTING.md): team working rules
+- Design: the project's Figma file ("Enamel" palette)
 
-## Данные и лицензии
-Тайлы OpenStreetMap © участники OpenStreetMap, ODbL.
+## Data and licenses
+
+OpenStreetMap tiles © OpenStreetMap contributors, ODbL.

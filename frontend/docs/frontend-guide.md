@@ -1,51 +1,51 @@
-# Руководство для фронтендера
+# Frontend developer guide
 
-## Быстрый старт
+## Quick start
 
-Запустите исторический API из корня проекта: `python3 -B -m backend.api`. Из `frontend/`:
+Start the history API from the project root: `python3 -B -m backend.api`. From `frontend/`:
 
 ```bash
 npm install
 npm run dev        # http://127.0.0.1:5173
-npm run test       # юнит-тесты и тесты безопасности
+npm run test       # unit and security tests
 npm run lint
 npm run build
 ```
 
-## Структура
+## Structure
 ```
 src/
-  styles/        tokens.css (цвета, шрифты, отступы из Figma), base.css, components.css, screens.css
-  types/         domain.ts: типы данных (контракт с backend, см. docs/api-contract.md)
-  lib/           risk.ts (пороги и классы риска), format.ts (задержки, время), useAsync.ts
-  data/          api.ts (интерфейс), mockApi.ts (синтетические данные), httpApi.ts (backend), mock/*.json
+  styles/        tokens.css (colors, fonts, spacing from Figma), base.css, components.css, screens.css
+  types/         domain.ts: data types (the contract with backend, see docs/api-contract.md)
+  lib/           risk.ts (risk thresholds and classes), format.ts (delays, time), useAsync.ts
+  data/          api.ts (interface), mockApi.ts (synthetic data), httpApi.ts (backend), mock/*.json
   components/    RiskBadge, RiskIcon, Button, KpiCard, VehicleRow, ConnectionStatus, Toast, Modal, DeviationChart, States
   features/map/  MapView (MapLibre), MapLegend, labels
-  layout/        AppShell: меню, шапка, баннеры состояний
+  layout/        AppShell: menu, header, state banners
   screens/       Dashboard (01), Incident (02), Alerts (03), Transport (05), Scenarios (06)
 ```
-Названия компонентов совпадают с компонентами в Figma (страница Components): проще искать соответствие.
+Component names match the components in Figma (the Components page), so they are easy to match up.
 
-## Как это устроено
-- **Данные:** `AppShell` загружает общий снимок и статус через `useHistoryReplay`. Реализацию выбирает `src/data/index.ts` по `VITE_API_MODE`; по умолчанию используется HTTP.
-  Мок собирается скриптом `npm run mock` из `demo-data/validate` (синтетика, прогноз в нём имитация).
-- **Риск:** `classifyRisk()` в `lib/risk.ts` (пороги: −60 / +120 / +300 с). Риск всегда показывается
-  формой значка и словом, а не только цветом.
-- **Состояния:** в mock-режиме добавьте к адресу `?state=offline`, `?state=modelDown` или `?state=degraded`, чтобы посмотреть демо деградации.
-- **Карта:** `features/map/MapView.tsx`. Подложка включается переменной `VITE_MAP_TILES_URL`. Для российской интеграции
-  (Яндекс Карты, 2ГИС) достаточно переписать этот один компонент, его props менять не нужно.
-- **Токены:** менять цвета и шрифты только в `styles/tokens.css`.
+## How it works
+- **Data:** `AppShell` loads a shared snapshot and status through `useHistoryReplay`. `src/data/index.ts` picks the implementation by `VITE_API_MODE`; HTTP is the default.
+  The mock is built by `npm run mock` from `demo-data/validate` (synthetic data, with an imitated forecast).
+- **Risk:** `classifyRisk()` in `lib/risk.ts` (thresholds: −60 / +120 / +300 s). Risk is always shown
+  by the icon shape and a word, not color alone.
+- **States:** in mock mode add `?state=offline`, `?state=modelDown` or `?state=degraded` to the address to see the degradation demo.
+- **Map:** `features/map/MapView.tsx`. The basemap is set by the `VITE_MAP_TILES_URL` variable. Switching to a hosted map
+  service only needs this one component rewritten; its props do not have to change.
+- **Tokens:** change colors and fonts only in `styles/tokens.css`.
 
-## Адаптивность
-Целевой размер 1440 px. До 1279 px меню сворачивается, KPI идут 2×2, карта и список складываются в колонку.
-Меньше 1024 px показывается заглушка «нужен экран шире»: мобильной версии нет намеренно (рабочее место диспетчера).
+## Responsiveness
+The target width is 1440 px. Up to 1279 px the menu collapses, KPIs go 2×2, and the map and list stack into one column.
+Below 1024 px a "wider screen needed" notice is shown: there is no mobile version on purpose (this is a dispatcher's workstation).
 
-## Что осталось сделать
-- Подложка карты: сейчас демо-тайлы OpenStreetMap (только для разработки). Подробный план замены на PMTiles: `docs/basemap-plan.md`. Для продакшена: PMTiles/свой tile-сервер под палитру «Эмаль»
-  или Яндекс Карты / 2ГИС (заменить только `features/map/MapView.tsx`). Адрес тайлов: `VITE_MAP_TILES_URL`, домен добавить в CSP.
-- Добавить проверку схемы ответов.
-- В mock-режиме вероятность, причина, паттерны, рекомендация и прогноз считаются простыми правилами в `scripts/build_mock_data.py` (имитация).
-  В HTTP-режиме эти поля приходят от backend.
-- Уведомление «Новый алерт» появляется, если `/alerts` вернул событие текущего среза. Уведомление и ссылка в журнале открывают карточку на момент срабатывания.
-- Мок: «сейчас» = 12:30, у части ТС прогнозные точки есть только в другое время дня, поэтому у них короткая история на графике.
-- Экран «Транспорт» проще, чем в Figma. «Сценарии» отличаются от Figma: вместо выбора меры три входа модели и пересчёт прогноза, в макете мер числа иллюстративные.
+## What is left to do
+- Basemap: for now the OpenStreetMap demo tiles (development only). The detailed plan for moving to PMTiles is in `docs/basemap-plan.md`. For production: PMTiles or your own tile server in the "Enamel" palette,
+  or a hosted map service (replace only `features/map/MapView.tsx`). The tile address is `VITE_MAP_TILES_URL`; add the domain to the CSP.
+- Add response schema validation.
+- In mock mode, probability, cause, patterns, recommendation and forecast are computed by simple rules in `scripts/build_mock_data.py` (an imitation).
+  In HTTP mode these fields come from the backend.
+- The "New alert" notification appears when `/alerts` returns an event for the current snapshot. The notification and the link in the log open the card at the trigger moment.
+- Mock: "now" is 07:45, shortly after the forecast points begin at 07:30, so the deviation charts have a short history.
+- The "Vehicles" screen is simpler than in Figma. "Scenarios" differs from Figma: instead of choosing a measure there are three model inputs and a forecast recalculation; the figures for measures in the mockup are illustrative.

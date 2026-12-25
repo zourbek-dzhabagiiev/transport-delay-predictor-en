@@ -1,125 +1,138 @@
-[English version](README.en.md) · Русский
+[Russian version](https://github.com/zourbek-dzhabagiiev/transport-delay-predictor)
 
-# Предиктор задержек транспорта
+# Transport Delay Predictor
 
-Диспетчерская панель, которая заранее показывает, какой автобус или трамвай опоздает на остановку через 10–15 минут, пока ещё можно что-то изменить. К прогнозу прилагаются вероятность опоздания, причина («стоит на месте», «едет медленно», «отставание растёт») и проблемный участок маршрута.
+A dispatcher dashboard that shows which bus or tram will be late to a stop 10 to 15 minutes from now, while there is still time to do something about it. Each forecast comes with a probability of delay, a plain-language reason ("standing still", "low speed", "growing delay") and the segment of the route where the problem is.
 
-Это учебный проект, который я сделал целиком сам: дизайн, фронтенд, бэкенд, модель, упаковка в Docker. Путь данных собран от начала до конца: приём пакетов от трекеров, сопоставление с расписанием, прогноз, API, карта и алерты.
+It is built for dispatchers at a city transit operator: someone who watches dozens of vehicles at once and needs to see a growing delay early.
 
-**Автор:** Zourbek Dzhabagiiev. **Стек:** Python, CatBoost, React 19, TypeScript, MapLibre, Docker, nginx, GitHub Actions.
+This is a learning project, and I built all of it myself: the design, frontend, backend, model and Docker packaging. The full data path works end to end: tracker packets come in, get matched to the timetable, produce a forecast, and reach the API, the map and the alerts.
 
-Данные в репозитории синтетические: маршруты, остановки и треки выдуманы генератором ([docs/demo-data.md](docs/demo-data.md)), реальных перевозок здесь нет. Почему так, написано в разделе «Частые вопросы».
+**Stack:** Python, CatBoost, React 19, TypeScript, Vite, MapLibre, Docker, nginx, GitHub Actions.
 
-![Карта маршрутной сети: ТС с цветом риска, маршруты по плановым остановкам, список транспорта по убыванию риска](docs/img/map.png)
+The data in this repository is synthetic. Routes, stops and tracks are invented by a generator ([docs/demo-data.md](docs/demo-data.md)), and there is no real transit data here. The "Data" section below explains why.
+
+![Route network map: vehicles colored by risk, routes drawn through their scheduled stops, and a list of vehicles sorted by risk](docs/img/map.png)
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/incident-card.png" alt="Карточка ТС 7001: прогноз +4 мин 34 с, вероятность 96%, маршрут и график отклонения"><br><sub>Карточка ТС: прогноз, вероятность, причина и график отклонения</sub></td>
-<td width="50%"><img src="docs/img/alerts.png" alt="Журнал алертов с рисками и паттернами"><br><sub>Журнал алертов с фильтрами и выгрузкой в CSV</sub></td>
+<td width="50%"><img src="docs/img/incident-card.png" alt="Vehicle 7001 card: forecast +4 min 57 s, 99% probability, route and a deviation chart"><br><sub>Incident card: forecast, probability, reason and deviation chart</sub></td>
+<td width="50%"><img src="docs/img/alerts.png" alt="Alert log with risk levels and patterns"><br><sub>Alert log with filters and CSV export</sub></td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/img/scenarios.png" alt="Экран «Что если»: прогноз пересчитывается моделью при другом отклонении"><br><sub>«Что если»: модель заново считает прогноз при другом отклонении, скорости или стоянке</sub></td>
+<td colspan="2"><img src="docs/img/scenarios.png" alt="What-if screen: the model recalculates the forecast for a different deviation"><br><sub>"What if": the model recalculates the forecast for a different deviation, speed or idle time</sub></td>
 </tr>
 </table>
 
-## Что я сделал
+## What I built
 
-- **Дизайн.** Дизайн-система «Эмаль» в Figma: палитра, шрифты, сетка, компоненты и четыре экрана (карта, карточка ТС, журнал алертов, состояние деградации). Цвета риска проверены на контраст по WCAG, у каждого риска есть не только цвет, но и значок. Описание системы лежит в [frontend/DESIGN.md](frontend/DESIGN.md).
-- **Фронтенд** ([frontend/](frontend/)). React 19, TypeScript, Vite, карта на MapLibre GL. Пять экранов: карта, список транспорта, карточка ТС, журнал алертов, «Что если». Состояния «нет связи», «нет GPS», «модель недоступна» показываются явно. Есть тесты на Vitest и проверки безопасности (CSP, запрет `innerHTML`).
-- **Бэкенд** ([backend/](backend/)). Python на одной стандартной библиотеке. Приёмник бинарного протокола трекеров NDTP по TCP (разбор кадров, контрольные суммы, защита от плохих пакетов и пакетов из будущего), воспроизведение записи по времени, HTTP API (`/snapshot`, `/status`, `/alerts`, `/what-if`), правило алерта и объяснение алерта.
-- **ML** ([ml/](ml/), [scripts/](scripts/)). Признаки по телеметрии (скорость, простой, свежесть GPS, участок до остановки), сопоставление GPS с остановками, CatBoost против линейной регрессии с выбором по кросс-валидации с разбиением по ТС, вероятность опоздания, пересчёт «что если». Модель считается на чистом Python из JSON, CatBoost для запуска не нужен.
-- **Инфраструктура.** Запуск одной командой через Docker Compose, nginx, описание API в OpenAPI, CI в GitHub Actions (Python 3.10 и 3.12, типы, линтер, тесты и сборка фронтенда), генератор синтетических данных.
+- **Design.** A design system in Figma: palette, typefaces, grid, components and four screens (map, incident card, alert history, degraded state). Risk colors are checked for WCAG contrast, and every risk level has an icon as well as a color. The system is described in [frontend/DESIGN.md](frontend/DESIGN.md).
+- **Frontend** ([frontend/](frontend/)). React 19, TypeScript, Vite and a MapLibre GL map. Five screens: map, vehicle list, incident card, alert log and "What if". "Emulator offline", "No coordinates" and "Model unavailable" are shown explicitly. Tested with Vitest, plus security checks (CSP, no `innerHTML`).
+- **Backend** ([backend/](backend/)). Pure Python, standard library only. A TCP receiver for the binary NDTP tracker protocol (frame parsing, checksums, protection against malformed packets and packets from the future), time-accurate replay of recorded tracks, an HTTP API (`/snapshot`, `/status`, `/alerts`, `/what-if`), the alert rule and the explanation behind each alert.
+- **ML** ([ml/](ml/), [scripts/](scripts/)). Features from telemetry (speed, idle time, GPS freshness, distance to the stop), GPS-to-stop matching, CatBoost against linear regression with model choice by cross-validation grouped by vehicle, delay probability, and the what-if recalculation. The model runs in plain Python from JSON, so CatBoost is not needed to run the project.
+- **Infrastructure.** One-command start with Docker Compose, nginx, an OpenAPI description, CI on GitHub Actions (Python 3.10 and 3.12, type checks, linter, tests and the frontend build), and a synthetic data generator.
 
-В проекте около 2700 строк Python, около 1800 строк TypeScript и около 1200 строк тестов: 57 тестов Python и 22 теста фронтенда.
+The project is about 2,800 lines of Python, 1,800 lines of TypeScript and 1,200 lines of tests: 57 Python tests and 31 frontend tests.
 
-## Запуск одной командой
+## Run it with one command
 
-Нужны Git и Docker с Compose. Python и Node.js на машине не нужны.
+You need Git and Docker with Compose. No Python or Node.js on your machine.
 
 ```bash
-git clone https://github.com/zourbek-dzhabagiiev/transport-delay-predictor.git
-cd transport-delay-predictor
+git clone https://github.com/zourbek-dzhabagiiev/transport-delay-predictor-en.git
+cd transport-delay-predictor-en
 docker compose up --build
 ```
 
-Карта откроется на [127.0.0.1:8080](http://127.0.0.1:8080/), API на `127.0.0.1:8000`, приёмник NDTP на `127.0.0.1:9201`. Первая сборка скачивает базовые образы и пакеты npm и занимает несколько минут. Образ `api` сам создаёт синтетические данные.
+The map opens at [127.0.0.1:8080](http://127.0.0.1:8080/), the API is on `127.0.0.1:8000` and the NDTP receiver on `127.0.0.1:9201`. The first build pulls base images and npm packages and takes a few minutes. The `api` image generates the synthetic data itself.
 
-## Повторить сценарии
+## Try the two scenarios
 
-**Исторический.** На карте источник «История», срез `07:30:00`. Откройте ТС **7001**: прогноз около +23 с, алерта нет. Нажмите «Следующий срез» дважды: на `07:40:00` прогноз около +2 мин 39 с, вероятность 52% и появляется алерт. Такой исход заложен в синтетических данных: ТС 7001 к 07:36 встаёт на 4,5 минуты.
+**Historical.** On the map, keep the "History" source at recording time `07:30:00`. Open vehicle **7001**: forecast about 0 s, no alert. Press "Next snapshot" twice. At `07:40:00` the forecast is about +3 min 23 s with 99% probability, and an alert appears. This outcome is built into the synthetic data: vehicle 7001 stops for about 4.5 minutes at 07:36.
 
-**Живой.** Переключите источник на «Эмулятор» и отправьте записанный трек этого ТС кадрами NDTP 6.2 по спецификации:
+**Live.** Switch the source to "Emulator" and send the recorded track of the same vehicle as NDTP 6.2 frames:
 
 ```bash
 docker compose exec api python -m scripts.replay_ndtp --delay-s 0.02
 ```
 
-На карте появится ТС 7001 и уведомление о новом алерте. В карточке цель «ост. «Речной спуск»», прогноз около +3 мин 57 с, в журнале шесть активных алертов. Режим называется «Эмулятор», потому что принимает поток так же, как принял бы его от эмулятора трекеров. В репозитории поток играет скрипт `replay_ndtp`.
+Vehicle 7001 appears on the map with a notification about the new alert. Its card shows the target stop "River Steps", a forecast of about +4 min 14 s with 94% probability, and there are six active alerts for it in the log. The mode is called "Emulator" because the receiver takes the stream exactly as it would from a tracker emulator. In this repository the `replay_ndtp` script plays the stream.
 
-Пошаговое описание обоих сценариев, запуск без Docker и команды проверок: [DEMO.md](DEMO.md).
+A step-by-step description of both scenarios, running without Docker and the check commands are in [DEMO.md](DEMO.md).
 
-## Частые вопросы
+## Data: what is real and what is not
 
-**Где версия на реальных данных?** Проект делался по учебной задаче на закрытом датасете городской телеметрии. У него нет лицензии для публикации, поэтому ни он, ни модели, обученные на нём, в репозиторий не вошли. Чтобы любой мог запустить и проверить весь путь, я написал генератор с теми же форматами и обучил модели на нём. На закрытом датасете средняя ошибка прогноза была около 66 с против 93 с у простого правила «задержка останется такой же», живой поток давал около 73 с. Эти числа в репозитории не воспроизвести, показать их можно только вживую.
+The project was built for a hackathon-style task on a closed dataset of city transit telemetry. That dataset has no license for publication, so neither it nor the models trained on it are in this repository.
 
-**Почему на синтетике ошибка 56,7 с, это хорошо?** Это ничего не говорит о качестве на реальных данных. Связь признаков с задержкой задаёт сам генератор, цифра лишь доказывает, что контур работает: данные, обучение, прогноз и API согласованы.
+So that anyone can run and check the whole pipeline, I wrote a generator that produces data in the same formats and trained the models on that instead. Everything you see here runs on synthetic data.
 
-**Можно ли посмотреть без установки Docker?** Онлайн-версии нет, потому что нужен работающий backend. Проект запускается одной командой, а вживую его можно показать на созвоне.
+On the closed dataset, the mean absolute error was about 66 s, against 93 s for the naive rule "the delay stays what it is now". The live stream gave about 73 s. You cannot reproduce these numbers from this repository. I can only show them live.
 
-**Что дальше сделал бы с реальным заказчиком?** Обучил бы модель на его данных и проверил на других днях и маршрутах, хранил бы состояние в базе, измерил бы долю ложных алертов и подобрал пороги, добавил бы авторизацию. Эти границы описаны ниже.
+The synthetic numbers (below) say nothing about quality on real data. The generator decides how features relate to delay, so the figure only shows that the pipeline is consistent: data, training, forecast and API fit together.
 
-## Как устроено
+## FAQ
+
+**Where is the version on real data?** See the section above. The real dataset and its models stay private.
+
+**Is an MAE of 56.94 s on synthetic data good?** It tells you nothing about real-world quality. It only shows the pipeline works.
+
+**Can I see it without installing Docker?** There is no hosted version because it needs a running backend. The project starts with one command, and I can demo it live on a call.
+
+**What would you do next with a real customer?** Train on their data and test on other days and routes, keep state in a database, measure the false-alert rate and tune thresholds, and add authentication. The current limits are listed below.
+
+## How it is built
 
 ```mermaid
 flowchart LR
-    data[("синтетические<br>телеметрия и расписание")] --> api
-    device["трекер / replay_ndtp"] -- "NDTP, TCP 9201" --> api
-    subgraph api["api: Python, стандартная библиотека"]
+    data[("synthetic<br>telemetry and timetable")] --> api
+    device["tracker / replay_ndtp"] -- "NDTP, TCP 9201" --> api
+    subgraph api["api: Python, standard library"]
         direction TB
-        ndtp["приём NDTP"] --> live["сопоставление с расписанием<br>и живое состояние"]
-        ml["ml/: признаки, инференс,<br>объяснение, что если"]
+        ndtp["NDTP receiver"] --> live["timetable matching<br>and live state"]
+        ml["ml/: features, inference,<br>explanation, what-if"]
     end
     api -- "HTTP /api/v1" --> web["web: nginx + React"]
 ```
 
-- **Backend** ([backend/](backend/)): приёмник NDTP, воспроизведение записи, HTTP API.
-- **ML-модуль** ([ml/](ml/)) не зависит от backend: признаки движения и участка, сопоставление GPS с остановками, инференс, паттерны алертов, пересчёт «что если».
-- **Модели** ([models/](models/)) лежат в JSON. Вероятность считается по таблице из пяти диапазонов прогноза.
-- **Фронтенд** ([frontend/](frontend/)): React, TypeScript, MapLibre, тесты на Vitest.
+- **Backend** ([backend/](backend/)): NDTP receiver, replay of recorded tracks, HTTP API.
+- **ML module** ([ml/](ml/)) does not depend on the backend: movement and leg features, GPS-to-stop matching, inference, alert patterns, what-if recalculation.
+- **Models** ([models/](models/)) are stored as JSON. Probability comes from a table over five forecast ranges.
+- **Frontend** ([frontend/](frontend/)): React, TypeScript, MapLibre, Vitest tests.
 
-Подробнее: [docs/architecture.md](docs/architecture.md), описание API: [docs/openapi.yaml](docs/openapi.yaml), формат данных: [docs/demo-data.md](docs/demo-data.md), приём NDTP и скрипты: [scripts/README.md](scripts/README.md).
+More detail: [docs/architecture.md](docs/architecture.md), the API: [docs/openapi.yaml](docs/openapi.yaml), data format: [docs/demo-data.md](docs/demo-data.md), NDTP receiver and scripts: [scripts/README.md](scripts/README.md).
 
-## Постановка задачи
+## The task
 
-На момент `T` по пакетам телеметрии с `event_time ≤ T` и плановому расписанию нужно оценить задержку ТС на ближайшей остановке в окне `(T+10 мин, T+15 мин]`. Метрика: средняя абсолютная ошибка (MAE) в секундах. Использовать данные из будущего нельзя, это проверяет тест. Диспетчеру важнее заранее увидеть рост отставания и причину, чем получить число, поэтому к прогнозу добавлены вероятность задержки больше 2 минут, паттерны и проблемный участок.
+At time `T`, given telemetry packets with `event_time ≤ T` and the planned timetable, estimate the vehicle's delay at its next stop in the window `(T+10 min, T+15 min]`. The metric is mean absolute error (MAE) in seconds. Using data from the future is not allowed, and a test checks that. A dispatcher needs to see a growing delay and its cause early, so the forecast also carries the probability of a delay over 2 minutes, patterns and the problem segment.
 
-## Качество и ограничения
+## Quality and limits
 
-На синтетическом `test` (724 точки) выбранная модель даёт MAE 56,7 с. Константа по медиане задержки даёт 84,3 с, перенос текущего отклонения 99,0 с. Живая модель на отклонении, оценённом по GPS, даёт 57,1 с. Эти числа проверяют, что контур работает, и не говорят о качестве на реальных данных.
+On the synthetic `test` split (724 points) the chosen model gets an MAE of 56.94 s. A constant at the median delay gets 84.28 s, and carrying the current deviation forward gets 98.94 s. The live model, using a deviation estimated from GPS, gets 56.8 s. These numbers check that the pipeline works. They do not describe quality on real data.
 
-Другие границы:
+Other limits:
 
-- Состояние потока и журнал алертов живут в памяти и пропадают при перезапуске API.
-- У правила алерта (прогноз больше 2 минут и вероятность от 50%) и порогов паттернов значения подобраны вручную, доля ложных срабатываний не измерялась.
-- Подложка карты: OpenStreetMap, без интернета она не загрузится.
-- Авторизации в API нет, порты опубликованы только на `127.0.0.1`.
-- В экране «Что если» прогноз может не измениться или сдвинуться в неожиданную сторону: модель училась предсказывать задержку, а не измерять действия. Эффект резервного ТС, нового интервала и объезда не оценивается, у модели нет таких входов.
+- Stream state and the alert log live in memory and disappear when the API restarts.
+- The alert rule (forecast over 2 minutes and probability of 50% or more) and the pattern thresholds were tuned by hand. The false-alert rate has not been measured.
+- The map background is OpenStreetMap and will not load offline. The invented stops sit on top of real Toronto streets and do not match them.
+- The API has no authentication. Ports are published on `127.0.0.1` only.
+- On the "What if" screen the forecast may not change, or may move in an unexpected direction. The model learned to predict delay, not to measure the effect of actions. The effect of a spare vehicle, a new headway or a detour is not estimated, because the model has no inputs for them.
 
-Полный список границ: [DEMO.md](DEMO.md#границы-модели).
+The full list of limits is in [DEMO.md](DEMO.md#model-limits).
 
-## Словарь
+## Glossary
 
-| Термин | Что значит |
+| Term | Meaning |
 | --- | --- |
-| ТС | транспортное средство: автобус, трамвай |
-| Телеметрия | пакеты от трекера на ТС: время, координаты, скорость, признак валидности GPS |
-| Отклонение | на сколько секунд ТС опаздывает (плюс) или опережает (минус) расписание |
-| Целевая остановка | ближайшая остановка, которую ТС достигнет в окне `(T+10 мин, T+15 мин]` |
-| NDTP | бинарный протокол, которым трекеры отправляют телеметрию по TCP |
-| MAE | средняя абсолютная ошибка прогноза в секундах |
-| Алерт | уведомление: прогноз больше 2 минут и вероятность опоздания от 50% |
+| Vehicle | a bus or tram |
+| Telemetry | packets from the tracker on the vehicle: time, coordinates, speed, a GPS-validity flag |
+| Deviation | how many seconds the vehicle is late (positive) or ahead (negative) against the timetable |
+| Target stop | the next stop the vehicle will reach in the window `(T+10 min, T+15 min]` |
+| Snapshot | the state of all vehicles at one moment of the recording or the stream |
+| NDTP | the binary protocol trackers use to send telemetry over TCP |
+| MAE | mean absolute error of the forecast, in seconds |
+| Alert | a notification: forecast over 2 minutes and probability of delay of 50% or more |
 
-## Проверки
+## Checks
 
 ```bash
 python3 -m scripts.generate_data
@@ -128,8 +141,8 @@ python3 -m scripts.generate_submission && python3 -m scripts.generate_submission
 npm --prefix frontend ci && npm --prefix frontend run typecheck && npm --prefix frontend run lint && npm --prefix frontend test && npm --prefix frontend run build
 ```
 
-Те же шаги выполняет [CI](.github/workflows/ci.yml). Нужны Python 3.10+ и Node.js 22+.
+[CI](.github/workflows/ci.yml) runs the same steps. You need Python 3.10+ and Node.js 22+.
 
-## Лицензия
+## License
 
 [MIT](LICENSE).

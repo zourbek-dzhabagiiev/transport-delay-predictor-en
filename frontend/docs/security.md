@@ -1,32 +1,32 @@
-# Безопасность фронтенда
+# Frontend security
 
-## Что сделано
-| Риск | Мера |
+## What is done
+| Risk | Measure |
 |---|---|
-| XSS | React экранирует вывод; `dangerouslySetInnerHTML`, `innerHTML`, `eval`, `new Function` запрещены ESLint и тестами (`src/security`). Маркеры карты строятся через DOM API и `textContent` |
-| Внедрение скриптов | CSP в `index.html`: скрипты и стили только со своего origin, без `unsafe-eval`, `object-src 'none'`, `base-uri 'self'` |
-| Шрифты и сторонние ресурсы | Шрифты локально (`@fontsource`), без CDN: нет утечки IP и зависимости от чужих серверов |
-| Небезопасный адрес API | `httpApi.ts` принимает только `http(s)` или относительный путь; проверено тестом |
-| Секреты | В коде секретов нет (`gitleaks`), `.env` в `.gitignore`. Всё с префиксом `VITE_` публично: секретов туда не класть |
-| Уязвимые зависимости | `npm audit` (порог high), версии зафиксированы `package-lock.json` |
-| Пользовательский ввод | Поиск ТС принимает только цифры, длина ограничена, значение не попадает в HTML |
-| Утечка referrer | `strict-origin-when-cross-origin`: наружу уходит только origin, не полный адрес (нужно тайл-серверу OSM) |
-| Лишние права | Нет `localStorage` с данными, нет cookies, `credentials: 'same-origin'` |
+| XSS | React escapes output; `dangerouslySetInnerHTML`, `innerHTML`, `eval` and `new Function` are banned by ESLint and tests (`src/security`). Map markers are built through the DOM API and `textContent` |
+| Script injection | CSP in `index.html`: scripts and styles from our own origin only, no `unsafe-eval`, `object-src 'none'`, `base-uri 'self'` |
+| Fonts and third-party resources | Fonts are local (`@fontsource`), no CDN: no IP leak and no dependency on other servers |
+| Unsafe API address | `httpApi.ts` accepts only `http(s)` or a relative path; covered by a test |
+| Secrets | There are no secrets in the code, `.env` is in `.gitignore`. Anything prefixed `VITE_` is public: do not put secrets there |
+| Vulnerable dependencies | `npm audit` (high threshold), versions pinned in `package-lock.json` |
+| User input | Vehicle search accepts only digits, the length is limited, and the value never reaches HTML |
+| Referrer leak | `strict-origin-when-cross-origin`: only the origin goes out, not the full address (the OSM tile server needs it) |
+| Excess privileges | No data in `localStorage`, no cookies, `credentials: 'same-origin'` |
 
-## Как проверить
+## How to check
 ```bash
-npm run security        # ESLint + npm audit + тесты безопасности
-npm run security:full   # плюс gitleaks (секреты) и semgrep (OWASP, React, TypeScript)
+npm run security        # ESLint + npm audit + security tests
+npm run security:full   # also gitleaks (secrets) and semgrep (OWASP, React, TypeScript)
 ```
-Результат последнего прогона: 0 находок по gitleaks и semgrep (117 правил), 0 уязвимостей npm audit.
+`security:full` skips gitleaks and semgrep if they are not installed.
 
-## Что нужно на стороне сервера (фронтенд сам этого не сделает)
-- Заголовки ответа: `Content-Security-Policy` (включая `frame-ancestors 'none'`, в `<meta>` он не работает), `X-Content-Type-Options: nosniff`,
+## What the server side has to provide (the frontend cannot do it)
+- Response headers: `Content-Security-Policy` (including `frame-ancestors 'none'`, which does not work in `<meta>`), `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: no-referrer`, `Strict-Transport-Security` (HTTPS).
-- Аутентификация и авторизация диспетчеров, CORS только для своего домена, ограничение частоты запросов.
-- Валидация всех данных на backend: фронтенд считает ответы сервера недоверенными, но схему стоит проверять и там.
-- Действия диспетчера (выпуск резервного ТС) должны требовать подтверждённого пользователя и писаться в журнал.
+- Dispatcher authentication and authorization, CORS for your own domain only, rate limiting.
+- Validation of all data on the backend: the frontend treats server responses as untrusted, but the schema is worth checking there too.
+- Dispatcher actions (sending a spare vehicle) must require a confirmed user and be written to a log.
 
-## Что открыто
-- Ответы API не проверяются схемой (например, zod) на клиенте. Стоит добавить при подключении backend.
-- Если подключите тайлы карты с другого домена, добавьте его в CSP (`connect-src`, `img-src`).
+## Open items
+- API responses are not validated against a schema (for example zod) on the client. Worth adding when connecting a backend.
+- If you use map tiles from another domain, add it to the CSP (`connect-src`, `img-src`).

@@ -1,28 +1,28 @@
 openapi: 3.1.0
 info:
-  title: Предиктор задержек транспорта
+  title: Transport Delay Predictor
   version: "1.0"
   description: |
-    Четыре метода только для чтения. Время везде строкой `YYYY-MM-DD HH:MM:SS` на шкале данных
-    (у времени пакета бывают доли секунды), задержки в секундах: плюс означает опоздание, минус опережение.
-    Правила заполнения полей подробнее описаны в `frontend/docs/api-contract.md`.
+    Four read-only methods. Times are strings `YYYY-MM-DD HH:MM:SS` on the data scale
+    (packet times may carry fractions of a second), delays are in seconds: plus means late, minus early.
+    The rules for filling in the fields are described in `frontend/docs/api-contract.md`.
 servers:
   - url: http://127.0.0.1:8000
-    description: backend напрямую
+    description: backend directly
   - url: http://127.0.0.1:8080
-    description: через nginx из compose.yaml
+    description: through nginx from compose.yaml
 
 paths:
   /api/v1/snapshot:
     get:
       operationId: getSnapshot
-      summary: Положение ТС и прогнозы на выбранный момент
+      summary: Vehicle positions and forecasts at a chosen moment
       parameters:
         - $ref: "#/components/parameters/source"
         - $ref: "#/components/parameters/at"
       responses:
         "200":
-          description: Срез. Пустой список `vehicles` тоже нормальный ответ.
+          description: Snapshot. An empty `vehicles` list is also a normal response.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Snapshot" }
@@ -31,13 +31,13 @@ paths:
   /api/v1/status:
     get:
       operationId: getStatus
-      summary: Состояние источника и офлайн-оценка модели
+      summary: Source state and offline evaluation of the model
       parameters:
         - $ref: "#/components/parameters/source"
         - $ref: "#/components/parameters/at"
       responses:
         "200":
-          description: Состояние системы
+          description: System state
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SystemStatus" }
@@ -46,14 +46,14 @@ paths:
   /api/v1/alerts:
     get:
       operationId: getAlerts
-      summary: Журнал алертов, начиная с новых
-      description: Алерт создаётся при прогнозе больше 120 с и вероятности не ниже 0,5. Чтение журнала не создаёт событий.
+      summary: Alert log, newest first
+      description: An alert is created when the forecast is over 120 s and the probability is at least 0.5. Reading the log creates no events.
       parameters:
         - $ref: "#/components/parameters/source"
         - $ref: "#/components/parameters/at"
       responses:
         "200":
-          description: Записи со временем срабатывания не позже выбранного момента
+          description: Records with a trigger time no later than the chosen moment
           content:
             application/json:
               schema:
@@ -64,12 +64,12 @@ paths:
   /api/v1/what-if:
     get:
       operationId: getWhatIf
-      summary: Прогноз при изменённых наблюдениях
+      summary: Forecast for changed observations
       description: |
-        Та же модель заново считает прогноз для одного ТС с заменёнными входами. Это оценка по модели,
-        а не эффект диспетчерской меры. Без параметров замены `changed` совпадает с `base`.
-        Если прогноза нет (ТС неизвестно, нет прогнозной точки, поток молчит, модель не загружена),
-        ответ 200 с `null` во всех полях, кроме `trId`.
+        The same model recalculates the forecast for one vehicle with replaced inputs. This is a model
+        estimate, not the effect of a dispatcher action. Without replacement parameters `changed` equals `base`.
+        If there is no forecast (unknown vehicle, no forecast point, silent stream, model not loaded),
+        the response is 200 with `null` in every field except `trId`.
       parameters:
         - name: trId
           in: query
@@ -78,22 +78,22 @@ paths:
         - name: curDevS
           in: query
           description: >-
-            Отклонение на последней остановке, с. Вместе с ним заново считается участок до цели,
-            а в потоке на ту же величину сдвигается медиана отклонений.
+            Deviation at the last stop, s. The leg to the target is recalculated with it,
+            and in the stream the median deviation shifts by the same amount.
           schema: { type: number, minimum: -3600, maximum: 3600 }
         - name: meanSpeedKmh
           in: query
-          description: Средняя скорость за 5 минут, км/ч.
+          description: Average speed over 5 minutes, km/h.
           schema: { type: number, minimum: 0, maximum: 120 }
         - name: idleS
           in: query
-          description: Стоянка за 5 минут, с.
+          description: Idle time over 5 minutes, s.
           schema: { type: number, minimum: 0, maximum: 300 }
         - $ref: "#/components/parameters/source"
         - $ref: "#/components/parameters/at"
       responses:
         "200":
-          description: Прогноз по наблюдаемым и по изменённым входам
+          description: Forecast for the observed and the changed inputs
           content:
             application/json:
               schema: { $ref: "#/components/schemas/WhatIf" }
@@ -104,12 +104,12 @@ components:
     source:
       name: source
       in: query
-      description: "`history` воспроизводит запись, `emulator` отдаёт текущее состояние потока NDTP."
+      description: "`history` replays the recording, `emulator` returns the current state of the NDTP stream."
       schema: { type: string, enum: [history, emulator], default: history }
     at:
       name: at
       in: query
-      description: Момент среза, только для `source=history`. Без него берётся время первой прогнозной точки или `--at` сервера.
+      description: Snapshot moment, only for `source=history`. Without it, the first forecast point or the server `--at` time is used.
       schema:
         type: string
         pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,9})?$'
@@ -117,7 +117,7 @@ components:
 
   responses:
     BadRequest:
-      description: Неверный, повторный или неизвестный параметр, значение вне диапазона, неизвестный `source`, `at` вместе с `source=emulator`
+      description: Invalid, repeated or unknown parameter, value out of range, unknown `source`, or `at` together with `source=emulator`
       content:
         application/json:
           schema:
@@ -138,7 +138,7 @@ components:
             - $ref: "#/components/schemas/TargetStop"
             - type: "null"
         inputs:
-          description: Наблюдаемые значения заменяемых входов. `null` у входа означает, что телеметрия его не дала и модель берёт типичное значение.
+          description: Observed values of the replaceable inputs. `null` for an input means telemetry did not provide it and the model uses a typical value.
           type: [object, "null"]
           required: [curDevS, meanSpeedKmh, idleS]
           properties:
@@ -167,10 +167,10 @@ components:
       properties:
         snapshotT:
           type: string
-          description: Время среза. Пустая строка, пока от эмулятора не было пакетов.
+          description: Snapshot time. An empty string until the emulator sends a packet.
         nextReplayT:
           type: [string, "null"]
-          description: Следующая прогнозная точка записи. В конце записи и у потока `null`.
+          description: Next forecast point of the recording. `null` at the end of the recording and for the stream.
         isMock: { type: boolean }
         vehicles:
           type: array
@@ -185,7 +185,7 @@ components:
         trId: { type: integer }
         pointT:
           type: [string, "null"]
-          description: Момент прогноза. Используются только пакеты не позже него.
+          description: Forecast moment. Only packets no later than it are used.
         locationValid: { type: boolean }
         lat: { type: [number, "null"] }
         lon: { type: [number, "null"] }
@@ -194,26 +194,26 @@ components:
         lastFixAt: { type: [string, "null"] }
         curDevS:
           type: [number, "null"]
-          description: Отклонение на последней пройденной остановке.
+          description: Deviation at the last passed stop.
         forecastS:
           type: [number, "null"]
-          description: Прогноз задержки на целевой остановке. `0` означает прибытие по графику, `null` отсутствие прогноза.
+          description: Delay forecast at the target stop. `0` means arrival on schedule, `null` means no forecast.
         probability:
           type: [number, "null"]
           minimum: 0
           maximum: 1
-          description: Вероятность задержки больше 120 с.
+          description: Probability of a delay over 120 s.
         target:
           oneOf:
             - $ref: "#/components/schemas/TargetStop"
             - type: "null"
         horizonS:
           type: [number, "null"]
-          description: Секунды до планового прибытия на целевую остановку, больше 600 и не больше 900.
+          description: Seconds until the planned arrival at the target stop, over 600 and at most 900.
         liveStatus:
           type: string
           enum: [ready, stale_gps, no_passed_stop, no_target, no_signal]
-          description: Только для `source=emulator`.
+          description: Only for `source=emulator`.
         patterns:
           type: array
           items: { type: string }
@@ -233,11 +233,11 @@ components:
         recommendation: { type: [string, "null"] }
         route:
           type: array
-          description: Плановые остановки за 20 минут до и после момента среза.
+          description: Scheduled stops within 20 minutes before and after the snapshot moment.
           items: { $ref: "#/components/schemas/RoutePoint" }
         devHistory:
           type: array
-          description: Отклонения на остановках, пройденных по GPS за 30 минут.
+          description: Deviations at stops passed according to GPS in the last 30 minutes.
           items:
             type: object
             required: [t, devS]
@@ -261,10 +261,10 @@ components:
         address: { type: string }
         delayS:
           type: integer
-          description: Задержка участка, который заканчивается этой остановкой. Нет поля, если неизвестна.
+          description: Delay of the segment that ends at this stop. Absent if unknown.
         forecast:
           type: boolean
-          description: "`true`, если `delayS` взят из прогноза, а не из GPS."
+          description: "`true` if `delayS` comes from the forecast, not GPS."
 
     TargetStop:
       type: object
@@ -283,7 +283,7 @@ components:
         connection:
           type: string
           enum: [online, offline, modelDown]
-          description: "`offline` бывает только у потока: пакетов ещё не было или все устройства молчат больше 120 с."
+          description: "`offline` happens only for the stream: no packets yet, or all devices silent for more than 120 s."
         source: { type: string, enum: [history, emulator] }
         lastUpdateAt: { type: string }
         maeS: { type: [number, "null"] }
@@ -298,7 +298,7 @@ components:
       properties:
         id:
           type: string
-          description: Стабильный идентификатор. У потока начинается с `live:`.
+          description: Stable identifier. For the stream it starts with `live:`.
         trId: { type: integer }
         t: { type: string }
         targetAddress: { type: string }
@@ -307,4 +307,4 @@ components:
         pattern: { type: string }
         active:
           type: boolean
-          description: Истинно до планового прибытия на целевую остановку.
+          description: True until the planned arrival at the target stop.

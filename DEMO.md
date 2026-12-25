@@ -1,101 +1,101 @@
-# Демо: телеметрия, прогноз, алерт
+# Demo: telemetry, forecast, alert
 
-**Данные.** Демо, тесты и модели в `models/` работают на синтетической телеметрии и расписании: их создаёт [scripts/generate_data.py](scripts/generate_data.py) в папку `demo-data/` (формат и устройство описаны в [docs/demo-data.md](docs/demo-data.md)). Маршруты, остановки, идентификаторы и треки выдуманы. Цифры качества ниже измерены на синтетике, если не сказано иное. Это проверка работы всего контура, а не оценка качества на реальных перевозках. Docker-образ создаёт эти данные при сборке, без Docker их нужно создать один раз:
+**Data.** The demo, the tests and the models in `models/` run on synthetic telemetry and a synthetic timetable. [scripts/generate_data.py](scripts/generate_data.py) creates them in `demo-data/` (the format is described in [docs/demo-data.md](docs/demo-data.md)). Routes, stops, identifiers and tracks are invented. The quality figures below are measured on synthetic data unless stated otherwise. They check that the whole pipeline works and do not estimate quality in real service. The Docker image creates this data during the build. Without Docker you create it once:
 
 ```bash
 python3 -m scripts.generate_data
 ```
 
-Команды запускаются из корня проекта.
+Run commands from the project root.
 
-## Запуск в Docker
+## Running in Docker
 
-Нужны только Git и Docker с Compose, Python и Node.js не нужны. Из корня проекта:
+You only need Git and Docker with Compose, not Python or Node.js. From the project root:
 
 ```bash
 docker compose up --build
 ```
 
-Первая сборка скачивает базовые образы и пакеты npm. Карта открывается на [127.0.0.1:8080](http://127.0.0.1:8080/), API на `127.0.0.1:8000`, приёмник NDTP на `127.0.0.1:9201`. Занятый порт меняется переменными `WEB_PORT`, `API_PORT`, `NDTP_PORT`. Остановить: `Ctrl+C`, убрать контейнеры: `docker compose down`.
+The first build pulls base images and npm packages. The map opens at [127.0.0.1:8080](http://127.0.0.1:8080/), the API is on `127.0.0.1:8000` and the NDTP receiver on `127.0.0.1:9201`. If a port is taken, change it with `WEB_PORT`, `API_PORT` or `NDTP_PORT`. Stop with `Ctrl+C`, remove the containers with `docker compose down`.
 
-Сценарии ниже повторяются так же, меняется только адрес карты. Вместо перезапуска API используйте `docker compose restart api`, а трек отправляйте из контейнера:
+The scenarios below work the same way, only the map address differs. To restart the API use `docker compose restart api`, and send the track from inside the container:
 
 ```bash
 docker compose exec api python -m scripts.replay_ndtp --delay-s 0.02
 ```
 
-## Запуск без Docker
+## Running without Docker
 
-| Для чего | Что поставить |
+| For | Install |
 | --- | --- |
-| API, приёмник NDTP, тесты Python | Python 3.10 или новее, только стандартная библиотека |
-| Карта | Node.js 22 или новее и npm. Версии пакетов зафиксированы в `frontend/package-lock.json` |
-| Переобучение моделей | Python 3.12 и пакеты из [requirements-train.txt](requirements-train.txt) |
+| API, NDTP receiver, Python tests | Python 3.10 or newer, standard library only |
+| Map | Node.js 22 or newer and npm. Package versions are pinned in `frontend/package-lock.json` |
+| Retraining the models | Python 3.12 and the packages from [requirements-train.txt](requirements-train.txt) |
 
-Порты 8000 (API), 9201 (NDTP) и 5173 (Vite) должны быть свободны. Проверить можно так:
+Ports 8000 (API), 9201 (NDTP) and 5173 (Vite) must be free. You can check with:
 
 ```bash
 ss -ltn | grep -E ':(8000|9201|5173)\b'
 ```
 
-Пустой вывод означает, что порты свободны. На macOS нет `ss`: используйте `lsof -iTCP -sTCP:LISTEN -nP | grep -E ":(8000|9201|5173)"`. Если 8000 занят, запустите API с `--port 8100` и на время замените порт прокси в `frontend/vite.config.ts`. Без этого карта будет опрашивать чужой сервер.
+Empty output means the ports are free. macOS has no `ss`: use `lsof -iTCP -sTCP:LISTEN -nP | grep -E ":(8000|9201|5173)"`. If 8000 is taken, start the API with `--port 8100` and change the proxy port in `frontend/vite.config.ts` for the time being. Otherwise the map will query someone else's server.
 
-## Подготовка
+## Setup
 
-Клонируйте репозиторий:
+Clone the repository:
 
 ```bash
-git clone https://github.com/zourbek-dzhabagiiev/transport-delay-predictor.git demo
+git clone https://github.com/zourbek-dzhabagiiev/transport-delay-predictor-en.git
 ```
 
-В первом терминале:
+In the first terminal:
 
 ```bash
-cd demo
+cd transport-delay-predictor-en
 python3 -m scripts.generate_data
 python3 -B -m backend.api
 ```
 
-Во втором:
+In the second:
 
 ```bash
-cd demo
+cd transport-delay-predictor-en
 npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-Откройте [карту](http://127.0.0.1:5173/). Страницу не перезагружайте до конца сценария: перезагрузка возвращает часы записи на `07:30:00`, а источник на «Историю». Между экранами переходите по меню и карточкам.
+Open [the map](http://127.0.0.1:5173/). Do not reload the page until the end of the scenario: a reload returns the recording time to `07:30:00` and the source to "History". Move between screens with the menu and the cards.
 
-## Исторический сценарий
+## Historical scenario
 
-Данные: синтетическая телеметрия `demo-data/validate/traffic.csv`, день 6 марта 2026 года. Демо-ТС 7001 к 07:36 встаёт на 4,5 минуты, потом едет медленно.
+Data: the synthetic telemetry in `demo-data/validate/traffic.csv`, March 6, 2026. Demo vehicle 7001 stops for about 4.5 minutes at 07:36, then drives slowly.
 
-1. На карте источник «История», время записи `07:30:00`, покрытие «15 из 16».
-2. Откройте ТС **7001**. Цель «ост. «Каток»», горизонт 12 мин, прогноз около +23 с, вероятность 12%. Алерта по этому ТС нет: прогноз не больше 2 мин (в журнале на этот момент три алерта по другим ТС). На карте маршрут по плановым остановкам: сплошные участки окрашены по отклонению по GPS, пунктир до целевой остановки по прогнозу, серые без оценки. В карточке график отклонения за 30 минут.
-3. Нажмите «Следующий срез» дважды: `07:40:00`, прогноз около +2 мин 39 с, вероятность 52%, паттерны «Отставание растёт», «Стоянка» и «Низкая скорость». Появляется алерт. Ещё один шаг: на `07:45:00` прогноз около +4 мин 34 с, вероятность 96%, цель «ост. «Обсерватория»», участок «ост. «Школа искусств»» – «ост. «Ореховый сад»».
-4. Откройте «Алерты» в меню. На `07:45:00` в журнале 15 записей, 12 активных, две из них по ТС 7001.
+1. On the map the source is "History", the recording time is `07:30:00`, and "Vehicles with forecast" shows "15 of 16".
+2. Open vehicle **7001**. The target stop is "Ice Rink", the horizon 12 min, the forecast about 0 s, the probability 9%. There is no alert for this vehicle because the forecast is not over 2 min (the log holds two alerts for other vehicles at this moment). The map shows the route through the scheduled stops: solid segments are colored by the GPS deviation, the dashed line to the target stop by the forecast, and gray segments have no estimate. The card has a deviation chart for the last 30 minutes.
+3. Press "Next snapshot" twice. At `07:40:00` the forecast is about +3 min 23 s with 99% probability, the patterns are "Growing delay", "Standing still" and "Low speed", and the problem segment is “Sunny Hill” – “Birch Grove”. An alert appears. One more step: at `07:45:00` the forecast is about +4 min 57 s with 99% probability, the target stop is "Observatory", and the segment is “Art School” – “Walnut Garden”.
+4. Open "Alerts" in the menu. At `07:45:00` the "Active" tab lists 11 alerts and "History" lists 13. Two of them are for vehicle 7001.
 
-Второй случай показывает объяснение с остановкой, пройденной не по плану. Откройте [карточку ТС 7012 в 08:55](http://127.0.0.1:5173/incident/7012?at=2026-03-06+08%3A55%3A00): паттерны «Остановка не пройдена по плану», «Отставание растёт», «Стоянка» и «Низкая скорость», участок «ост. «Звёздный корпус»» – «ост. «Кузнечная слобода»», прогноз около +6 мин 21 с.
+The second case shows an explanation for a stop that was not passed on time. Open [the card of vehicle 7012 at 08:55](http://127.0.0.1:5173/incident/7012?at=2026-03-06+08%3A55%3A00): patterns "Planned stop not passed", "Growing delay", "Standing still" and "Low speed", segment “Star Block” – “Blacksmith Quarter”, forecast about +6 min 17 s.
 
-## Живой сценарий
+## Live scenario
 
-Путь данных: пакет NDTP по TCP, сопоставление с расписанием по GPS, признаки, живая модель, правило алерта, карта.
+The data path: an NDTP packet over TCP, matching to the timetable by GPS, features, the live model, the alert rule, the map.
 
-1. Перезапустите API: он помнит самое позднее время каждого устройства.
-2. На карте переключите источник на «Эмулятор». Появится сообщение, что пакетов ещё не было.
-3. В третьем терминале отправьте записанный трек:
+1. Restart the API: it remembers the latest time of each device.
+2. On the map, switch the source to "Emulator". A message says there are no packets yet.
+3. In a third terminal, send the recorded track:
 
 ```bash
 python3 -B -m scripts.replay_ndtp --delay-s 0.02
 ```
 
-4. Ожидаемая строка: `Sent 466 packets for vehicle 7001, unit 500001`. На карте появятся ТС 7001 и уведомление о новом алерте.
-5. В карточке цель «ост. «Речной спуск»», прогноз около +3 мин 57 с, вероятность 96%, участок «ост. «Школа искусств»» – «ост. «Ореховый сад»».
-6. В «Алертах» шесть активных записей по ТС 7001, последняя в `07:44:03`.
+4. Expected line: `Sent 466 packets for vehicle 7001, unit 500001`. Vehicle 7001 appears on the map with a notification about the new alert.
+5. The card shows the target stop "River Steps", a forecast of about +4 min 14 s, 94% probability and the segment “Art School” – “Walnut Garden”.
+6. "Alerts" has six active records for vehicle 7001, the latest at `07:44:03`.
 
-Через 120 секунд без пакетов карточка скрывает прогноз. Это ожидаемое поведение.
+After 120 seconds without packets the card hides the forecast. This is expected.
 
-Тот же результат без браузера:
+The same result without a browser:
 
 ```bash
 curl -fsS 'http://127.0.0.1:8000/api/v1/snapshot?source=emulator'
@@ -105,85 +105,83 @@ curl -fsS 'http://127.0.0.1:8000/api/v1/snapshot?source=emulator'
 curl -fsS 'http://127.0.0.1:8000/api/v1/alerts?source=emulator'
 ```
 
-`scripts.replay_ndtp` играет роль устройства: он отправляет записанный трек кадрами NDTP 6.2, собранными по спецификации. С настоящим трекером или внешним эмулятором эта версия не проверялась.
+`scripts.replay_ndtp` plays the part of the device: it sends the recorded track as NDTP 6.2 frames built to the specification. This version has not been tried with a real tracker or a third-party emulator.
 
-## Как измерено качество
+## How quality was measured
 
-Метрика: MAE, средняя абсолютная ошибка прогноза задержки в секундах. Прогнозные точки и ответы берутся из `demo-data/labels`, обучение идёт на `train` (три синтетических дня), оценка на `test` (четвёртый день). Модель и настройки выбираются кросс-валидацией на `train` из пяти фолдов, разбитых по ТС: прогнозы каждого ТС проверяет модель, не видевшая его точек. `test` в выборе не участвует.
+The metric is MAE, the mean absolute error of the delay forecast in seconds. Forecast points and answers come from `demo-data/labels`. Training uses `train` (three synthetic days), evaluation uses `test` (the fourth day). The model and its settings are chosen by five-fold cross-validation on `train`, grouped by vehicle: each vehicle's forecasts are checked by a model that has not seen its points. `test` takes no part in the choice.
 
-Кандидаты: медианная линейная регрессия и CatBoost (глубина 4 или 6, 300 или 1000 деревьев, функция потерь MAE), каждый с признаками участка и без них. Признаки участка описывают плановый путь от положения ТС на `T` до целевой остановки: число остановок, длину, самый долгий перегон и плановую скорость. Положение берётся из расписания и текущего отклонения, фактические прибытия не используются.
+The candidates are median linear regression and CatBoost (depth 4 or 6, 300 or 1000 trees, MAE loss), each with and without leg features. Leg features describe the planned path from the vehicle's position at `T` to the target stop: number of stops, length, longest leg and timetable speed. The position is taken from the timetable and the current deviation; actual arrivals are not used.
 
-**На чём измерено.** Все таблицы относятся к моделям из `models/` и воспроизводятся командами из раздела «Проверки». Связь признаков с задержкой задаёт генератор, поэтому цифры показывают, что контур работает, и ничего не говорят о качестве на реальных перевозках.
+**What it was measured on.** All tables refer to the models in `models/` and can be reproduced with the commands in "Checks". The generator sets delays through the timetable speed of each leg, dwell times and random incidents, so leg features predict them easily. The gap to the simple rules below shows that training and inference work and says nothing about quality in real service.
 
-Генератор задаёт задержки через плановую скорость участков, стоянки и случайные инциденты, поэтому признаки участка предсказывают их легко. Разрыв с простыми правилами ниже говорит о том, что обучение и вывод работают, а не о качестве на реальных перевозках.
+**Historical model** (724 `test` points):
 
-**Историческая модель** (724 точки `test`):
-
-| Прогноз | CV на `train`, с | MAE на `test`, с |
+| Forecast | CV on `train`, s | MAE on `test`, s |
 | --- | ---: | ---: |
-| Всегда по графику (`0`) | | 102,0 |
-| Константа: медиана задержки на `train` (лучшее простое правило) | | 84,3 |
-| Перенос `cur_dev_s` | 93,1 | 99,0 |
-| Линейная регрессия | 74,3 | 77,9 |
-| CatBoost | 70,2 | 72,5 |
-| Линейная регрессия с признаками участка | 62,5 | 60,3 |
-| CatBoost с признаками участка (**выбран**) | **57,2** | **56,7** |
+| Always on schedule (`0`) | | 102.06 |
+| Constant: median delay on `train` (best simple rule) | | 84.28 |
+| Carry `cur_dev_s` forward | 93.17 | 98.94 |
+| Linear regression | 74.22 | 78.01 |
+| CatBoost | 70.18 | 72.59 |
+| Linear regression with leg features | 62.50 | 60.17 |
+| CatBoost with leg features (**chosen**) | **57.08** | **56.94** |
 
-**Живая модель** (724 точки `test`, радиус сопоставления 50 м выбран кросс-валидацией):
+**Live model** (724 `test` points, a 50 m matching radius chosen by cross-validation):
 
-| Прогноз | CV на `train`, с | MAE на `test`, с |
+| Forecast | CV on `train`, s | MAE on `test`, s |
 | --- | ---: | ---: |
-| Перенос GPS-отклонения | | 108,2 |
-| Всегда по графику (`0`) | | 102,0 |
-| Константа: медиана задержки на `train` (лучшее простое правило) | | 84,3 |
-| Линейная регрессия, история отклонений | 74,1 | 78,0 |
-| CatBoost, история отклонений | 68,6 | 70,5 |
-| CatBoost с признаками участка | 58,7 | 57,5 |
-| CatBoost с историей и признаками участка (**выбран**) | **57,1** | **57,1** |
+| Carry the GPS deviation forward | | 108.29 |
+| Always on schedule (`0`) | | 102.06 |
+| Constant: median delay on `train` (best simple rule) | | 84.28 |
+| Linear regression, deviation history | 74.07 | 78.09 |
+| CatBoost, deviation history | 68.38 | 70.50 |
+| CatBoost with leg features | 58.32 | 57.35 |
+| CatBoost with history and leg features (**chosen**) | **56.86** | **56.80** |
 
-**Вероятность** (Brier score на `test`, меньше лучше; частота события на `train` даёт 0,199):
+**Probability** (Brier score on `test`, lower is better; the event rate on `train` gives 0.199):
 
-| Режим | Таблица по отклонению | Таблица по прогнозу (**выбрана**) |
+| Mode | Table by deviation | Table by forecast (**chosen**) |
 | --- | ---: | ---: |
-| История | 0,178 | **0,145** |
-| Живой поток | 0,186 | **0,144** |
+| History | 0.177 | **0.144** |
+| Live stream | 0.187 | **0.144** |
 
-Средняя знаковая ошибка исторической модели −29,8 с, на 198 точках `test` с задержкой свыше 120 с MAE 132,9 с: резкий рост задержки модель занижает и на синтетике.
+The mean signed error of the historical model is −30.50 s, and MAE on the 198 `test` points delayed by more than 120 s is 134.03 s: the model underestimates a sharp rise in delay even on synthetic data.
 
-## Границы модели
+## Model limits
 
-- Модель всё ещё занижает резкий рост задержки. Средняя знаковая ошибка и MAE на точках с задержкой свыше 120 с приведены выше.
-- Вклады в карточке считаются как изменение прогноза, когда один вход заменён типичным значением. CatBoost учитывает совместное влияние входов, поэтому вклады не складываются точно и остаток показан отдельной строкой.
-- Диапазоны вероятности выше 120 с дают не меньше 52%, поэтому условие «вероятность от 50%» сейчас не отсекает ни одного прогноза больше 120 с: алерт фактически определяется прогнозом.
-- GPS-сопоставление может засчитать остановку из другого захода маршрута. Участок в объяснении отбрасывает пары не в порядке расписания, живая модель такие проходы учитывает.
-- Пороги паттернов в `ml/explain.py` и правило алерта (прогноз больше 120 с, вероятность от 50%) выбраны вручную. Доля ложных и пропущенных алертов не измерялась.
-- Устройство без записанного трека маршрута не знает: координаты для прогноза берутся из записи. Если отправитель ставит в пакет своё текущее время, а расписание относится к другой дате, время переносится параметром `--ndtp-clock`.
-- Приёмник отбрасывает пакеты с координатами вне ±90/±180 и пакеты, время которых опережает часы сервера больше чем на 5 минут, и пишет об этом в лог. Старые пакеты принимаются, чтобы работало проигрывание записи. Поэтому в проигрывании пакет с сегодняшней датой того же устройства заслонит записанный трек до перезапуска API.
-- Соединение NDTP без данных закрывается через 120 с, одновременных соединений не больше 256. GPS-трек устройства хранится за последние 6 часов.
-- Непригодная живая модель (`--live-model-path`, `--probability-model-path`) проверяется при старте: в режиме «Эмулятор» (живой поток NDTP) статус «Модель недоступна», телеметрия и карта работают. Если расчёт падает уже на пакете, ТС остаётся на карте без прогноза или без объяснения, соединение NDTP не рвётся, ошибка пишется в лог.
-- Состояние потока и журнал живых алертов хранятся в памяти и пропадают при перезапуске API.
-- В журнале алертов «Паттерн» записан на момент срабатывания, а карточка живого алерта показывает текущее состояние.
-- Маршрут на карте соединяет плановые остановки прямыми и показывает окно в 20 минут до и после момента среза. Отклонения на участках и графике оценены по GPS.
-- Подложка карты демонстрационная (OpenStreetMap), без интернета она не загрузится.
+- The model still underestimates a sharp rise in delay. The mean signed error and the MAE on points delayed by more than 120 s are given above.
+- The contributions on the card are the change in the forecast when one input is replaced with a typical value. CatBoost accounts for inputs jointly, so the contributions do not add up exactly and the remainder is shown on its own line.
+- Every probability range above 120 s gives at least 54% in history mode and 51% in the live stream. So the "probability of 50% or more" condition currently rejects no forecast over 120 s, and the forecast alone decides the alert.
+- GPS matching can credit a stop from another visit of the route. The problem segment drops pairs that are out of timetable order; the live model does count such passes.
+- The pattern thresholds in `ml/explain.py` and the alert rule (forecast over 120 s, probability of 50% or more) were chosen by hand. The rate of false and missed alerts has not been measured.
+- A device without a recorded track does not know its route: the coordinates for the forecast come from the recording. If a sender puts its own current time in the packet while the timetable is for another date, shift the time with `--ndtp-clock`.
+- The receiver drops packets with coordinates outside ±90/±180 and packets more than 5 minutes ahead of the server clock, and logs this. Old packets are accepted so that replaying a recording works. As a result, a packet with today's date from the same device will hide the recorded track until the API restarts.
+- An NDTP connection without data closes after 120 s, and there are at most 256 simultaneous connections. A device's GPS track is kept for the last 6 hours.
+- An unusable live model (`--live-model-path`, `--probability-model-path`) is detected at startup: in "Emulator" mode (the live NDTP stream) the status is "Model unavailable", while telemetry and the map keep working. If the calculation fails on a particular packet, the vehicle stays on the map without a forecast or without an explanation, the NDTP connection is kept and the error is logged.
+- Stream state and the live alert log are kept in memory and are lost when the API restarts.
+- In the alert log, "Pattern" is recorded at the moment the alert fired, while the card of a live alert shows the current state.
+- The route on the map joins the scheduled stops with straight lines and covers 20 minutes before and after the snapshot. Deviations on segments and on the chart are estimated from GPS.
+- The map background is a demo one (OpenStreetMap) and will not load offline. The invented stops do not match the real streets under them.
 
-## Выводы
+## Conclusions
 
-- Полный путь от пакета телеметрии до алерта на карте работает: приём NDTP, сопоставление с расписанием, прогноз, вероятность, алерт и карточка с объяснением.
-- На синтетике CatBoost с признаками участка даёт MAE 56,7 с против 84,3 с у константы и 99,0 с у переноса текущего отклонения. Живая модель на GPS-отклонении почти не уступает: 57,1 с.
-- Эти числа проверяют контур. Связь признаков с задержкой задаёт генератор, поэтому на реальных данных результат будет другим, и модель нужно переобучать и проверять заново.
-- Дальше стоит улучшать сопоставление остановок с учётом захода маршрута и проверить модель на другом дне и других маршрутах.
+- The whole path from a telemetry packet to an alert on the map works: NDTP intake, timetable matching, forecast, probability, alert and a card with an explanation.
+- On synthetic data CatBoost with leg features gets an MAE of 56.94 s, against 84.28 s for the constant and 98.94 s for carrying the current deviation forward. The live model on the GPS deviation is about the same: 56.8 s.
+- These figures check the pipeline. The generator sets how features relate to delay, so on real data the result will differ and the model has to be retrained and checked again.
+- Next steps: improve stop matching to take the route visit into account, and test the model on another day and other routes.
 
-## Проверки
+## Checks
 
-Тесты, базовые правила и проверку CSV [CI](.github/workflows/ci.yml) запускает на каждый push на Python 3.10 и 3.12, сначала создавая синтетические данные. Переобучение в CI не входит. Сохранённые модели обучены на синтетике (`python -m scripts.generate_data`, затем команды переобучения ниже, `--seed 25`).
+[CI](.github/workflows/ci.yml) runs the tests, the baselines and the CSV check on every push on Python 3.10 and 3.12, creating the synthetic data first. Retraining is not part of CI. The saved models are trained on synthetic data (`python3 -m scripts.generate_data`, then the retraining commands below, `--seed 25`).
 
-Тесты backend и ML-модуля, ожидается `OK` (57 тестов), нужны данные из `python3 -m scripts.generate_data`:
+Backend and ML tests need the data from `python3 -m scripts.generate_data`. Expected: `OK` (57 tests).
 
 ```bash
 python3 -B -m unittest backend.test_{alerts,api,explain,history,live,matching,ndtp,whatif} ml.test_{boundary,features,models,route}
 ```
 
-Фронтенд (22 теста, типы, линтер, сборка):
+Frontend (31 tests, types, linter, build):
 
 ```bash
 npm --prefix frontend test
@@ -197,7 +195,7 @@ npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
 
-Базовые правила и CSV (ожидается `285 valid predictions, 46 negative`):
+Baselines and CSV (expected: `285 valid predictions, 53 negative`):
 
 ```bash
 python3 -m scripts.evaluate_baseline
@@ -211,7 +209,7 @@ python3 -m scripts.generate_submission
 python3 -m scripts.generate_submission --check
 ```
 
-Переобучение без перезаписи сохранённых моделей. Сначала окружение:
+Retraining without overwriting the saved models. First the environment:
 
 ```bash
 python3 -m venv .venv
@@ -221,7 +219,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-train.txt
 ```
 
-В Debian и Ubuntu первой команде нужен пакет `python3.12-venv`. С [uv](https://docs.astral.sh/uv/) можно обойтись без него: `uv venv --python 3.12 .venv`, затем `uv pip install -r requirements-train.txt --python .venv/bin/python`.
+On Debian and Ubuntu the first command needs the `python3.12-venv` package. With [uv](https://docs.astral.sh/uv/) you can do without it: `uv venv --python 3.12 .venv`, then `uv pip install -r requirements-train.txt --python .venv/bin/python`.
 
 ```bash
 .venv/bin/python -m scripts.train_regression --model-out /tmp/regression.json
@@ -235,6 +233,6 @@ python3 -m venv .venv
 .venv/bin/python -m scripts.train_probability --model-out /tmp/probability.json --live-model-out /tmp/probability_live.json
 ```
 
-Команды печатают MAE и Brier score из таблиц выше. Обучение обеих регрессий занимает несколько минут.
+The commands print the MAE and Brier scores from the tables above. Training both regressions takes several minutes.
 
-Проверка деградации (обрыв источника, пустой срез, отказ модели) описана в [scripts/README.md](scripts/README.md#проверка-деградации-t10).
+The degradation check (source loss, empty snapshot, model failure) is described in [scripts/README.md](scripts/README.md#degradation-check-t10).

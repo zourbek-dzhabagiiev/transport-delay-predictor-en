@@ -1,23 +1,23 @@
-# Что сделано и что дальше
+# Done and next
 
-Проект прошёл путь от оценки простого правила на размеченных точках до алерта на карте по живому потоку. Ниже этапы в порядке выполнения и идеи, до которых руки не дошли.
+The project went from scoring a simple rule on labeled points to an alert on the map from a live stream. Below are the stages in order and the ideas I have not got to.
 
-## Сделано
+## Done
 
-| Этап | Что получилось |
+| Stage | Result |
 | --- | --- |
-| Офлайн-прогноз | Baseline и MAE на размеченных точках, признаки движения по окну телеметрии, регрессия задержки, проверка формата CSV (`scripts/`) |
-| Дашборд на истории | Воспроизведение записи по времени, прогноз и вероятность задержки через API, карта и карточка ТС, алерты, деградация и восстановление |
-| Живая телеметрия | Приём NDTP 6.2 по TCP, сопоставление пакетов с расписанием по GPS, живая модель, объяснение алерта с паттернами и проблемным участком |
-| Надёжность и ML | Защита от плохих пакетов, отдельный модуль `ml/`, выбор модели кросс-валидацией, маршрут и график отклонения на карте |
-| Упаковка | Запуск одной командой в Docker, OpenAPI, описание архитектуры, «что если» через пересчёт моделью |
-| Свои данные | Генератор синтетической телеметрии и расписания (`scripts/generate_data.py`), на нём обучены сохранённые модели и работают тесты и демо |
+| Offline forecast | Baseline and MAE on labeled points, movement features over a telemetry window, delay regression, CSV format check (`scripts/`) |
+| Dashboard on history | Time-based replay of the recording, delay forecast and probability through the API, map and incident card, alerts, degradation and recovery |
+| Live telemetry | NDTP 6.2 intake over TCP, packet-to-timetable matching by GPS, live model, alert explanation with patterns and a problem segment |
+| Reliability and ML | Protection against bad packets, a separate `ml/` module, model choice by cross-validation, route and deviation chart on the map |
+| Packaging | One-command start in Docker, OpenAPI, architecture description, "what if" by rerunning the model |
+| Own data | Synthetic telemetry and timetable generator (`scripts/generate_data.py`); the saved models are trained on it, and the tests and demo run on it |
 
-Подробности: [DEMO.md](DEMO.md), [docs/architecture.md](docs/architecture.md).
+Details: [DEMO.md](DEMO.md), [docs/architecture.md](docs/architecture.md).
 
-## Идеи на потом
+## Ideas for later
 
-- **Геометрия на карте.** Сравнить привязку GPS к участкам с прямыми линиями между остановками на одном рейсе.
-- **Локальная подложка карты.** Сейчас карта берёт тайлы OpenStreetMap, без интернета она не загрузится. План: [frontend/docs/basemap-plan.md](frontend/docs/basemap-plan.md).
-- **Онлайн-демо.** Чтобы открыть проект по ссылке без установки.
-- **Проверка на другом дне и других маршрутах.** Сейчас обучение и оценка идут на синтетике с общим расписанием.
+- **Geometry on the map.** Compare snapping GPS to segments with straight lines between stops on one trip.
+- **Local basemap.** The map now takes OpenStreetMap tiles and will not load offline. Plan: [frontend/docs/basemap-plan.md](frontend/docs/basemap-plan.md).
+- **Online demo.** Open the project from a link without installing anything.
+- **Testing on another day and other routes.** Training and evaluation now use synthetic data with a shared timetable.
